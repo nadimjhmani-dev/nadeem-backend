@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>Nadeem — نديم</title>
+  <style>
+    :root {
+      --bg-app: #f3f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef1f6;
+      --bg-input: #f7f8fb;
+      --text-main: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --accent: #0ea5e9;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --nav-height: 66px;
+      --header-height: 58px;
+      --tab-mauve-bg: #f3ebff;
+      --tab-mauve-border: #d4b8ff;
+      --tab-mauve-active-bg: #e2cbff;
+      --tab-mauve-text: #2e1065;
+      --tab-mauve-muted: #4c1d95;
+      --tab-mauve-active-text: #19053d;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b0f17;
+      --bg-card: #131a26;
+      --bg-subtle: #1c2536;
+      --bg-input: #18202f;
+      --text-main: #f3f4f6;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #243044;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --tab-mauve-bg: rgba(168, 130, 250, 0.20);
+      --tab-mauve-border: rgba(216, 180, 254, 0.36);
+      --tab-mauve-active-bg: rgba(216, 180, 254, 0.34);
+      --tab-mauve-text: #f7f2ff;
+      --tab-mauve-muted: #e9d8ff;
+      --tab-mauve-active-text: #ffffff;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background-color: var(--bg-app); color: var(--text-main); font-family: var(--font-sans); line-height: 1.5; overflow-x: hidden; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { border: none; background: transparent; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    img, video { display: block; max-width: 100%; }
+
+    .app-shell { max-width: 540px; min-height: 100dvh; margin: 0 auto; background-color: var(--bg-app); display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-md); }
+    .top-header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background-color: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 8px; }
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #4c1d95, #7e22ce); color: #ffffff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; border: 1.5px solid var(--tab-mauve-border); box-shadow: var(--shadow-sm); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-btn { position: relative; width: 38px; height: 38px; border-radius: var(--radius-full); background-color: var(--bg-subtle); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 17px; transition: transform 0.14s ease, background-color 0.14s ease; }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .circle-badge { position: absolute; top: -3px; inset-inline-end: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-full); background-color: var(--danger); color: #ffffff; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; line-height: 1; border: 2px solid var(--bg-card); }
+    .circle-badge.inline-badge { position: static; border-color: transparent; flex-shrink: 0; }
+    .live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background-color: var(--success-soft); color: var(--success); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--success); flex-shrink: 0; }
+
+    .main-content { flex: 1; padding: 12px 12px calc(var(--nav-height) + 18px); display: flex; flex-direction: column; gap: 12px; }
+    html.chat-lock, body.chat-lock { overflow: hidden; overscroll-behavior: none; height: var(--vv-height, 100dvh); }
+    .main-content.chat-full-active { padding: 0; gap: 0; height: var(--vv-height, 100dvh); overflow: hidden; }
+
+    .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; box-shadow: var(--shadow-sm); }
+    .section-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+
+    .auth-wrapper { flex: 1; padding: 20px 16px 28px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .auth-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; }
+    .auth-hero .brand-logo { width: 54px; height: 54px; border-radius: 16px; font-size: 24px; }
+    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background-color: var(--tab-mauve-bg); padding: 5px; border-radius: var(--radius-md); border: 1px solid var(--tab-mauve-border); }
+    .auth-tab-btn { padding: 8px 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 800; color: var(--tab-mauve-muted); text-align: center; transition: background-color 0.15s ease, color 0.15s ease; }
+    .auth-tab-btn.active { background-color: var(--tab-mauve-active-bg); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); border: 1px solid var(--tab-mauve-border); }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .input, .textarea, .select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--text-main); }
+    .textarea { min-height: 90px; resize: vertical; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; transition: opacity 0.14s ease, transform 0.12s ease, background-color 0.14s ease; white-space: nowrap; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-secondary { background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger-soft { background-color: var(--danger-soft); color: var(--danger); }
+    .btn-success-soft { background-color: var(--success-soft); color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .otp-box { padding: 10px 12px; border-radius: var(--radius-sm); background-color: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .composer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .composer-trigger { flex: 1; text-align: start; padding: 10px 14px; border-radius: var(--radius-full); background-color: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; }
+    .composer-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+    .stories-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .stories-row::-webkit-scrollbar { display: none; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 66px; max-width: 74px; text-align: center; flex-shrink: 0; }
+    .story-ring { width: 58px; height: 58px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; position: relative; }
+    .story-ring.add-ring { background: var(--bg-subtle); border: 1.5px dashed var(--primary); }
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; background-color: var(--bg-card); color: var(--text-main); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--bg-card); }
+    .story-plus { position: absolute; bottom: -2px; inset-inline-end: -2px; width: 20px; height: 20px; border-radius: 50%; background-color: var(--primary); color: #ffffff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); }
+    .story-label { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+
+    .mode-tabs.three { grid-template-columns: repeat(3, 1fr); }
+    .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background-color: var(--tab-mauve-bg); padding: 5px; border-radius: var(--radius-md); border: 1px solid var(--tab-mauve-border); }
+    .mode-tab { padding: 7px 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 800; color: var(--tab-mauve-muted); text-align: center; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+    .mode-tab.active { background-color: var(--tab-mauve-active-bg); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); border: 1px solid var(--tab-mauve-border); }
+
+    .pills-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pills-row::-webkit-scrollbar { display: none; }
+    .pill { padding: 6px 13px; border-radius: var(--radius-full); background-color: var(--tab-mauve-bg); border: 1px solid var(--tab-mauve-border); font-size: 12px; font-weight: 800; color: var(--tab-mauve-text); white-space: nowrap; flex-shrink: 0; transition: background-color 0.15s ease, color 0.15s ease; }
+    .pill.active { background-color: var(--tab-mauve-active-bg); border-color: var(--primary); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); }
+
+    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .author-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .author-link-btn { display: inline-flex; align-items: center; gap: 9px; min-width: 0; text-align: start; }
+    .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #ffffff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative; }
+    .avatar-circle.sm { width: 34px; height: 34px; font-size: 12px; }
+    .avatar-circle.lg { width: 74px; height: 74px; font-size: 26px; }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .online-dot { position: absolute; bottom: 0; inset-inline-end: 0; width: 11px; height: 11px; border-radius: 50%; background-color: var(--success); border: 2px solid var(--bg-card); }
+    .author-meta { min-width: 0; }
+    .author-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .author-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .more-dots-btn { width: 34px; height: 34px; border-radius: var(--radius-full); background-color: var(--bg-subtle); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; letter-spacing: 1px; flex-shrink: 0; }
+    .post-feeling { font-size: 11.5px; color: var(--primary); background-color: var(--primary-soft); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); margin-bottom: 6px; font-weight: 700; }
+    .post-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
+    .post-media-box { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); margin-bottom: 10px; }
+    .post-media-box img { width: 100%; max-height: 340px; object-fit: cover; cursor: zoom-in; }
+    .post-media-box video { width: 100%; max-height: 340px; background-color: #000000; }
+
+    .reactions-bar { display: flex; gap: 6px; padding: 6px 0 8px; overflow-x: auto; scrollbar-width: none; }
+    .react-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-full); background-color: var(--bg-subtle); font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
+    .react-chip.active { background-color: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .post-actions { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 8px; gap: 4px; }
+    .action-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .action-btn:hover { background-color: var(--bg-subtle); }
+    .action-btn.liked, .action-btn.saved { color: var(--primary); }
+
+    .full-chat-shell { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; height: var(--vv-height, 100dvh); width: 100%; max-width: 540px; background-color: var(--bg-card); z-index: 40; overflow: hidden; }
+    .chat-list-header { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background-color: var(--bg-card); }
+    .chat-list-scroll { flex: 1; overflow-y: auto; padding: 10px 12px calc(var(--nav-height) + 16px); display: flex; flex-direction: column; gap: 6px; }
+    .chat-row-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-md); text-align: start; width: 100%; transition: background-color 0.14s ease; }
+    .chat-row-item:hover { background-color: var(--bg-subtle); }
+    .chat-row-meta { flex: 1; min-width: 0; }
+    .chat-row-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .chat-row-preview { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .chat-row-preview.unread { color: var(--text-main); font-weight: 700; }
+
+    .chat-room-header { height: 60px; padding: 0 10px; border-bottom: 1px solid var(--border); background-color: var(--bg-card); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .chat-messages-area { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px; background-color: var(--bg-app); display: flex; flex-direction: column; gap: 8px; }
+    .chat-pinned-bar { padding: 7px 12px; background-color: var(--tab-mauve-bg); border-bottom: 1px solid var(--tab-mauve-border); color: var(--tab-mauve-text); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+
+    .chat-messages-area.theme-mauve { background: linear-gradient(180deg, #f5efff 0%, #ede2ff 100%); }
+    [data-theme="dark"] .chat-messages-area.theme-mauve { background: linear-gradient(180deg, #1a1229 0%, #241838 100%); }
+    .chat-messages-area.theme-ocean { background: linear-gradient(180deg, #e8f6ff 0%, #dcf0ff 100%); }
+    [data-theme="dark"] .chat-messages-area.theme-ocean { background: linear-gradient(180deg, #0d1d2c 0%, #12273b 100%); }
+    .chat-messages-area.theme-mint { background: linear-gradient(180deg, #e9fbf4 0%, #d8f6ea 100%); }
+    [data-theme="dark"] .chat-messages-area.theme-mint { background: linear-gradient(180deg, #0d241c 0%, #123126 100%); }
+
+    .chat-messages-area.font-sm .msg-bubble { font-size: 12.5px; }
+    .chat-messages-area.font-lg .msg-bubble { font-size: 15.5px; }
+
+    .msg-bubble { max-width: 80%; padding: 9px 12px; border-radius: 16px; font-size: 13.5px; word-break: break-word; position: relative; box-shadow: var(--shadow-sm); }
+    .msg-pin-mini { font-size: 10.5px; opacity: 0.75; margin-top: 3px; display: inline-block; cursor: pointer; }
+    .msg-bubble.me { align-self: flex-start; background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #ffffff; border-bottom-right-radius: 4px; }
+    .msg-bubble.them { align-self: flex-end; background-color: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-bottom-left-radius: 4px; }
+    .msg-bubble img, .msg-bubble video { margin-top: 6px; border-radius: 10px; max-height: 220px; }
+    .msg-footer { font-size: 10px; opacity: 0.78; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+    .chat-composer-bar { padding: 8px 10px 10px; background-color: var(--bg-card); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .chat-composer-controls { display: flex; align-items: center; gap: 6px; }
+    .quick-emoji-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .quick-emoji-btn { font-size: 17px; padding: 2px 6px; border-radius: 8px; background-color: var(--bg-subtle); }
+
+    .profile-banner { height: 112px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--primary), var(--accent)); margin-bottom: -40px; position: relative; overflow: hidden; }
+    .profile-cover-tag { position: absolute; top: 10px; inset-inline-end: 10px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(15, 23, 42, 0.45); color: #ffffff; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px); }
+    .profile-top-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 4px; }
+    .profile-top-bar .avatar-circle.lg { border: 4px solid var(--bg-card); }
+    .profile-badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .info-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-full); background-color: var(--bg-subtle); color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; text-align: center; }
+    .stat-box { background-color: var(--bg-subtle); border-radius: var(--radius-sm); padding: 8px 6px; }
+    .stat-num { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); }
+
+    .profile-detail-list { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .profile-detail-item { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+    .friends-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .friend-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; display: flex; align-items: center; gap: 8px; text-align: start; }
+    .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .media-tile { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); aspect-ratio: 16 / 10; }
+    .media-tile img, .media-tile video { width: 100%; height: 100%; object-fit: cover; }
+
+    .settings-group-title { font-size: 11.5px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 12px 0 6px; padding: 0 2px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background-color: var(--border); border-radius: var(--radius-full); transition: 0.2s; cursor: pointer; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; inset-inline-start: 3px; bottom: 3px; background-color: #ffffff; border-radius: 50%; transition: 0.2s; }
+    .switch input:checked + .slider { background-color: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    [dir="rtl"] .switch input:checked + .slider::before { transform: translateX(-20px); }
+
+    .menu-action-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-action-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: var(--radius-sm); background-color: var(--bg-subtle); color: var(--text-main); font-size: 13px; font-weight: 700; text-align: start; }
+    .menu-action-item.danger { background-color: var(--danger-soft); color: var(--danger); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; height: var(--nav-height); background-color: var(--tab-mauve-bg); border-top: 1px solid var(--tab-mauve-border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 4px 4px; gap: 2px; z-index: 35; }
+    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; color: var(--tab-mauve-muted); padding: 4px 2px; border-radius: 10px; transition: background-color 0.15s ease, color 0.15s ease; }
+    .nav-btn .nav-icon { position: relative; font-size: 18px; line-height: 1; }
+    .nav-btn.active { background-color: var(--tab-mauve-active-bg); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); }
+
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+    .modal-sheet { width: 100%; max-width: 540px; max-height: 90dvh; background-color: var(--bg-card); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); padding: 14px 14px 24px; overflow-y: auto; box-shadow: var(--shadow-md); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); position: sticky; top: -14px; background-color: var(--bg-card); z-index: 5; padding-top: 6px; }
+
+    .story-viewer-overlay { position: fixed; inset: 0; background-color: #090d16; color: #ffffff; z-index: 75; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; max-width: 540px; margin: 0 auto; }
+    .story-progress-track { height: 3px; background-color: rgba(255, 255, 255, 0.3); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+    .story-progress-fill { height: 100%; width: 100%; background-color: #ffffff; }
+    .story-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; border-radius: var(--radius-md); padding: 16px; margin: 8px 0; }
+
+    .lightbox-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.92); z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
+    .lightbox-overlay img { max-width: 100%; max-height: 80dvh; border-radius: var(--radius-md); object-fit: contain; }
+
+    .toast-banner { position: fixed; bottom: calc(var(--nav-height) + 14px); left: 50%; transform: translateX(-50%); background-color: #111827; color: #ffffff; padding: 9px 16px; border-radius: var(--radius-full); font-size: 12.5px; font-weight: 700; z-index: 90; box-shadow: var(--shadow-md); max-width: calc(100% - 28px); text-align: center; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--text-muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "nadeem_social_state_v6";
+      const APP_ICON_SRC = "1000159717.jpg";
+
+      const favLink = document.createElement("link");
+      favLink.rel = "icon";
+      favLink.type = "image/jpeg";
+      favLink.href = APP_ICON_SRC;
+      document.head.appendChild(favLink);
+
+      const DB_NAME = "nadeem_db_v7";
+      const DB_VERSION = 1;
+      const DB_STORE = "app_state";
+      const REMOTE_SYNC_KEY = "nadeem_remote_db_config_v7";
+
+      const memoryFallback = {};
+      function safeGetItem(key) {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(key);
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+      }
+
+      function safeSetItem(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (e) {}
+        memoryFallback[key] = value;
+        return false;
+      }
+
+      const NadeemDB = (() => {
+        let dbInstance = null;
+        let syncStatus = "local_ready";
+
+        function openDB() {
+          return new Promise((resolve) => {
+            if (dbInstance) { resolve(dbInstance); return; }
+            if (!window.indexedDB) { resolve(null); return; }
+            try {
+              const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = (evt) => {
+                const db = evt.target.result;
+                if (!db.objectStoreNames.contains(DB_STORE)) {
+                  db.createObjectStore(DB_STORE, { keyPath: "id" });
+                }
+              };
+              req.onsuccess = (evt) => { dbInstance = evt.target.result; resolve(dbInstance); };
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+        }
+
+        async function putStateToIDB(snapshotObj) {
+          const db = await openDB();
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(DB_STORE, "readwrite");
+              tx.objectStore(DB_STORE).put({ id: STORAGE_KEY, updatedAt: new Date().toISOString(), data: snapshotObj });
+              tx.oncomplete = () => { syncStatus = "idb_synced"; resolve(true); };
+              tx.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+          });
+        }
+
+        async function getStateFromIDB() {
+          const db = await openDB();
+          if (!db) return null;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(DB_STORE, "readonly");
+              const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+              req.onsuccess = () => { const rec = req.result; resolve(rec && rec.data ? rec.data : null); };
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+        }
+
+        function getRemoteConfig() {
+          try {
+            const raw = safeGetItem(REMOTE_SYNC_KEY);
+            return raw ? JSON.parse(raw) : { endpoint: "", apiKey: "", autoSync: false };
+          } catch (e) { return { endpoint: "", apiKey: "", autoSync: false }; }
+        }
+
+        function setRemoteConfig(cfg) {
+          safeSetItem(REMOTE_SYNC_KEY, JSON.stringify({
+            endpoint: String((cfg && cfg.endpoint) || "").trim(),
+            apiKey: String((cfg && cfg.apiKey) || "").trim(),
+            autoSync: Boolean(cfg && cfg.autoSync)
+          }));
+        }
+
+        async function pushRemote(snapshotObj) {
+          const cfg = getRemoteConfig();
+          if (!cfg.endpoint) return { ok: false, reason: "no_endpoint" };
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (cfg.apiKey) headers["Authorization"] = "Bearer " + cfg.apiKey;
+            const res = await fetch(cfg.endpoint, {
+              method: "PUT",
+              headers,
+              body: JSON.stringify({ app: "nadeem", key: STORAGE_KEY, updatedAt: new Date().toISOString(), state: snapshotObj })
+            });
+            if (!res.ok) { syncStatus = "remote_error"; return { ok: false, reason: "http_" + res.status }; }
+            syncStatus = "remote_synced";
+            return { ok: true };
+          } catch (e) { syncStatus = "remote_error"; return { ok: false, reason: "network_error" }; }
+        }
+
+        async function pullRemote() {
+          const cfg = getRemoteConfig();
+          if (!cfg.endpoint) return { ok: false, reason: "no_endpoint" };
+          try {
+            const headers = {};
+            if (cfg.apiKey) headers["Authorization"] = "Bearer " + cfg.apiKey;
+            const res = await fetch(cfg.endpoint, { method: "GET", headers });
+            if (!res.ok) return { ok: false, reason: "http_" + res.status };
+            const json = await res.json();
+            const remoteState = (json && json.state) ? json.state : json;
+            if (remoteState && typeof remoteState === "object") { syncStatus = "remote_synced"; return { ok: true, state: remoteState }; }
+            return { ok: false, reason: "invalid_payload" };
+          } catch (e) { return { ok: false, reason: "network_error" }; }
+        }
+
+        function exportJSONFile(snapshotObj) {
+          const blob = new Blob([JSON.stringify(snapshotObj, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "nadeem-db-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function getStatus() { return syncStatus; }
+
+        return { putStateToIDB, getStateFromIDB, getRemoteConfig, setRemoteConfig, pushRemote, pullRemote, exportJSONFile, getStatus };
+      })();
+
+      const SERVER_URL_KEY = "nadeem_server_base_url_v1";
+
+      const NadeemApiClient = (() => {
+        let baseUrl = "https://nadeem-backend.onrender.com";
+
+        function loadSavedBaseUrl() {
+          try {
+            const saved = safeGetItem(SERVER_URL_KEY);
+            if (saved && String(saved).trim()) baseUrl = String(saved).trim().replace(/\/+$/, "");
+          } catch (_) {}
+          if (window.__NADEEM_SERVER_URL__) baseUrl = String(window.__NADEEM_SERVER_URL__).trim().replace(/\/+$/, "");
+        }
+
+        function configure(opts = {}) {
+          if (opts && opts.baseUrl) {
+            baseUrl = String(opts.baseUrl).trim().replace(/\/+$/, "");
+            safeSetItem(SERVER_URL_KEY, baseUrl);
+          }
+        }
+
+        async function request(path, options = {}) {
+          const cleanPath = path.startsWith("/") ? path : `/${path}`;
+          const url = `${baseUrl}${cleanPath}`;
+          const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+          const res = await fetch(url, Object.assign({}, options, { headers }));
+          const text = await res.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
+          if (!res.ok) {
+            const err = new Error(`HTTP ${res.status}`);
+            err.status = res.status;
+            err.data = data;
+            throw err;
+          }
+          return data;
+        }
+
+        loadSavedBaseUrl();
+
+        return {
+          configure,
+          getBaseUrl: () => baseUrl,
+          health: () => request("/api/health", { method: "GET" }),
+          getPosts: () => request("/api/posts", { method: "GET" }),
+          createPost: (payload) => request("/api/posts", { method: "POST", body: JSON.stringify(payload) }),
+          submitReport: (payload) => request("/api/reports", { method: "POST", body: JSON.stringify(payload) }),
+          pushSnapshot: (payload) => request("/api/sync/push", { method: "POST", body: JSON.stringify(payload) }),
+          pullSnapshot: (userId) => request(`/api/sync/pull?userId=${encodeURIComponent(userId || "u_me")}`, { method: "GET" })
+        };
+      })();
+
+      const NadeemNativeBridge = (() => {
+        function getAndroidInterface() {
+          if (window.NadeemAndroid && typeof window.NadeemAndroid.exitApp === "function") return window.NadeemAndroid;
+          if (window.Android && typeof window.Android.exitApp === "function") return window.Android;
+          return null;
+        }
+        function exitNativeApp() {
+          const bridge = getAndroidInterface();
+          if (bridge) {
+            try { bridge.exitApp(); return true; } catch (_) {}
+          }
+          return false;
+        }
+        return { exitNativeApp };
+      })();
+
+      const SoundEngine = (() => {
+        let ctx = null;
+        let ringTimer = null;
+
+        function ensureContext() {
+          if (!state || !state.settings || !state.settings.soundEffects) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, duration = 0.14, type = "sine", delay = 0, gainPeak = 0.08) {
+          const ac = ensureContext();
+          if (!ac) return;
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function playMessage(incoming = true) {
+          const style = (state && state.settings && state.settings.msgSoundTone) || "pop";
+          if (style === "chime") {
+            tone(incoming ? 660 : 587, 0.13, "sine", 0, 0.08);
+            tone(incoming ? 880 : 784, 0.16, "triangle", 0.09, 0.07);
+          } else if (style === "soft") {
+            tone(incoming ? 523 : 440, 0.18, "sine", 0, 0.06);
+          } else {
+            tone(incoming ? 580 : 460, 0.09, "sine", 0, 0.08);
+            tone(incoming ? 760 : 620, 0.11, "sine", 0.06, 0.07);
+          }
+        }
+
+        function playNotif() {
+          const style = (state && state.settings && state.settings.notifSoundTone) || "chime";
+          if (style === "pulse") {
+            tone(540, 0.1, "triangle", 0, 0.08);
+            tone(540, 0.1, "triangle", 0.14, 0.08);
+          } else if (style === "soft") {
+            tone(493.88, 0.2, "sine", 0, 0.06);
+          } else {
+            tone(587.33, 0.12, "sine", 0, 0.07);
+            tone(783.99, 0.14, "sine", 0.09, 0.07);
+            tone(1046.5, 0.18, "sine", 0.18, 0.06);
+          }
+        }
+
+        function playRingStep() {
+          tone(659.25, 0.16, "sine", 0, 0.08);
+          tone(587.33, 0.16, "sine", 0.18, 0.08);
+        }
+
+        function startRingtone() {
+          stopRingtone();
+          playRingStep();
+          ringTimer = setInterval(playRingStep, 1400);
+        }
+
+        function stopRingtone() {
+          if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+        }
+
+        return { playMessage, playNotif, startRingtone, stopRingtone };
+      })();
+
+      function createInitialState() {
+        return {
+          isAuthenticated: false,
+          accountPassword: "password123",
+          authTab: "login_email",
+          otpSent: false,
+          demoOtp: "4829",
+          activeTab: "home",
+          chatViewMode: "list",
+          chatSearchQuery: "",
+          profileSubTab: "posts",
+          feedMode: "all",
+          selectedCategory: "all",
+          searchQuery: "",
+          searchFilter: "all",
+          activeChatUserId: "u_salma",
+          activeStoryId: null,
+          lightboxSrc: null,
+          modal: null,
+          savedPostIds: ["p1"],
+          blockedUserIds: [],
+          currentUser: {
+            id: "u_me",
+            nameAr: "نديم العلي",
+            nameEn: "Nadeem Al-Ali",
+            handle: "@nadeem",
+            email: "nadeem@example.com",
+            phone: "+966500000000",
+            bioAr: "مطور ومنشئ محتوى على منصة نديم.",
+            bioEn: "Creator and builder on Nadeem.",
+            cityAr: "الرياض",
+            cityEn: "Riyadh",
+            workAr: "مطور ويب وتطبيقات",
+            workEn: "Web & App Developer",
+            educationAr: "علوم الحاسب",
+            educationEn: "Computer Science",
+            hometownAr: "دمشق",
+            hometownEn: "Damascus",
+            relationshipAr: "أعزب",
+            relationshipEn: "Single",
+            website: "https://nadeem.app",
+            followers: 248,
+            following: 96
+          },
+          settings: {
+            lang: "ar",
+            theme: "light",
+            autoPlayMedia: true,
+            dataSaver: false,
+            soundEffects: true,
+            notifSoundTone: "chime",
+            msgSoundTone: "pop",
+            privateAccount: false,
+            defaultPostAudience: "public",
+            friendRequestPolicy: "everyone",
+            showActiveStatus: true,
+            readReceipts: true,
+            searchByEmail: true,
+            searchByPhone: true,
+            twoFactorAuth: false,
+            loginAlerts: true,
+            saveLoginInfo: true,
+            allowTagging: true,
+            reviewTagsBeforeShow: false,
+            allowWallPosts: true,
+            notifLikes: true,
+            notifFollows: true,
+            notifMessages: true,
+            notifGroups: true,
+            notifBirthdays: true,
+            allowCalls: true
+          },
+          users: [
+            { id: "u_salma", nameAr: "سلمى حسن", nameEn: "Salma Hassan", handle: "@salma.h", bioAr: "مصورة فوتوغرافية ومهتمة بالتصميم.", bioEn: "Photographer and design enthusiast.", cityAr: "عمّان", cityEn: "Amman", workAr: "مصورة ومصممة", workEn: "Photographer & Designer", followers: 512, following: 180, online: true, following: true },
+            { id: "u_tariq", nameAr: "طارق منصور", nameEn: "Tariq Mansour", handle: "@tariq.m", bioAr: "مطور واجهات وتقنيات حديثة.", bioEn: "Frontend & modern tech builder.", cityAr: "دبي", cityEn: "Dubai", workAr: "مهندس برمجيات", workEn: "Software Engineer", followers: 830, following: 210, online: true, following: false },
+            { id: "u_layla", nameAr: "ليلى كريم", nameEn: "Layla Karim", handle: "@layla.k", bioAr: "كاتبة ومهتمة بالقراءة وأسلوب الحياة.", bioEn: "Writer interested in books and lifestyle.", cityAr: "القاهرة", cityEn: "Cairo", workAr: "كاتبة محتوى", workEn: "Content Writer", followers: 390, following: 145, online: false, following: true }
+          ],
+          groups: [
+            { id: "g1", nameAr: "مجتمع مطوري الويب", nameEn: "Web Developers Community", members: 1240, joined: true },
+            { id: "g2", nameAr: "عشاق التصوير والضوء", nameEn: "Photography & Light Club", members: 860, joined: false },
+            { id: "g3", nameAr: "نادي القراءة والمشاريع", nameEn: "Reading & Makers Hub", members: 540, joined: false }
+          ],
+          stories: [
+            { id: "s1", authorId: "u_salma", textAr: "لقطة صباحية جديدة ✨", textEn: "Fresh morning shot ✨", bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: "منذ 25 د" },
+            { id: "s2", authorId: "u_tariq", textAr: "نعمل على تحسين تجربة نديم 🚀", textEn: "Polishing Nadeem experience 🚀", bg: "linear-gradient(135deg, #0f766e, #10b981)", time: "منذ ساعة" },
+            { id: "s3", authorId: "u_layla", textAr: "اقتباس اليوم: البساطة تصنع الوضوح.", textEn: "Quote of the day: Simplicity brings clarity.", bg: "linear-gradient(135deg, #7c3aed, #db2777)", time: "منذ ساعتين" }
+          ],
+          posts: [
+            {
+              id: "p1",
+              authorId: "u_salma",
+              category: "photography",
+              audience: "public",
+              feeling: "متحمس 🚀",
+              textAr: "أهلاً بكم في نديم! شاركونا أحدث أعمالكم ولحظاتكم اليومية.",
+              textEn: "Welcome to Nadeem! Share your latest work and daily moments.",
+              mediaType: "none",
+              mediaUrl: "",
+              likes: 24,
+              liked: false,
+              userReaction: null,
+              reactions: { like: 24, love: 8, haha: 2, wow: 3 },
+              trending: true,
+              time: "منذ 15 د",
+              comments: [
+                { id: "c1", authorName: "طارق منصور", text: "بداية رائعة جداً!" }
+              ]
+            },
+            {
+              id: "p2",
+              authorId: "u_tariq",
+              category: "tech",
+              audience: "public",
+              feeling: "مبدع ✨",
+              textAr: "واجهة سريعة ومرتبة تدعم العربية والإنجليزية والوضع الليلي والمحادثات الفورية.",
+              textEn: "Fast clean interface with Arabic/English, dark mode, and instant chat.",
+              mediaType: "none",
+              mediaUrl: "",
+              likes: 41,
+              liked: false,
+              userReaction: null,
+              reactions: { like: 41, love: 12, haha: 4, wow: 6 },
+              trending: true,
+              time: "منذ 45 د",
+              comments: []
+            }
+          ],
+          chats: {
+            u_salma: [
+              { id: "m1", sender: "them", text: "أهلاً بك في نديم! كيف يمكنني مساعدتك اليوم؟", time: "10:00 ص", read: true }
+            ],
+            u_tariq: [
+              { id: "m2", sender: "them", text: "جرّب قسم المجموعات والبحث والمحادثات.", time: "أمس", read: true }
+            ],
+            u_layla: [
+              { id: "m3", sender: "them", text: "هل أعجبك التصميم الجديد؟", time: "أمس", read: false }
+            ]
+          },
+          chatSettings: {
+            u_salma: { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" },
+            u_tariq: { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" },
+            u_layla: { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" }
+          },
+          notifications: [
+            { id: "n1", actorId: "u_salma", type: "like", textAr: "أعجبت سلمى حسن بمنشورك", textEn: "Salma Hassan liked your post", time: "منذ 10 د", unread: true },
+            { id: "n2", actorId: "u_tariq", type: "follow", textAr: "بدأ طارق منصور بمتابعتك", textEn: "Tariq Mansour started following you", time: "منذ 30 د", unread: true },
+            { id: "n3", actorId: "u_layla", type: "comment", textAr: "علّقت ليلى كريم على منشورك", textEn: "Layla Karim commented on your post", time: "منذ ساعة", unread: false }
+          ]
+        };
+      }
+
+      function loadState() {
+        const base = createInitialState();
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          return {
+            ...base,
+            ...parsed,
+            modal: null,
+            activeStoryId: null,
+            lightboxSrc: null,
+            settings: { ...base.settings, ...(parsed.settings || {}) },
+            currentUser: { ...base.currentUser, ...(parsed.currentUser || {}) }
+          };
+        } catch (e) {
+          return base;
+        }
+      }
+
+      let state = loadState();
+      let toastMessage = "";
+      let toastTimer = null;
+      let isNetworkOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
+
+      function syncNetworkStatus() {
+        isNetworkOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
+        render();
+      }
+      window.addEventListener("online", syncNetworkStatus);
+      window.addEventListener("offline", syncNetworkStatus);
+
+      function updateVisualViewportHeight() {
+        const vv = window.visualViewport;
+        const h = vv ? Math.round(vv.height) : window.innerHeight;
+        document.documentElement.style.setProperty("--vv-height", `${h}px`);
+        const isChatRoom = Boolean(state && state.isAuthenticated && state.activeTab === "chat" && state.chatViewMode === "room");
+        document.documentElement.classList.toggle("chat-lock", isChatRoom);
+        document.body.classList.toggle("chat-lock", isChatRoom);
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", updateVisualViewportHeight);
+        window.visualViewport.addEventListener("scroll", updateVisualViewportHeight);
+      }
+      window.addEventListener("resize", updateVisualViewportHeight);
+
+      function saveState() {
+        try {
+          const serialized = JSON.stringify(state);
+          safeSetItem(STORAGE_KEY, serialized);
+          NadeemDB.putStateToIDB(state);
+          const rCfg = NadeemDB.getRemoteConfig();
+          if (rCfg && rCfg.autoSync && rCfg.endpoint) { NadeemDB.pushRemote(state); }
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        toastMessage = msg;
+        render();
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastMessage = ""; render(); }, 2400);
+      }
+
+      function isAr() { return state.settings.lang === "ar"; }
+      function t(arText, enText) { return isAr() ? arText : enText; }
+
+      function applyDocumentDirectionAndTheme() {
+        const lang = state.settings.lang === "en" ? "en" : "ar";
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.documentElement.setAttribute("data-theme", state.settings.theme === "dark" ? "dark" : "light");
+        updateVisualViewportHeight();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function escapeAttr(str) { return escapeHtml(str); }
+
+      function getUserById(id) {
+        if (id === state.currentUser.id) return state.currentUser;
+        return state.users.find((u) => u.id === id) || {
+          id,
+          nameAr: "مستخدم نديم",
+          nameEn: "Nadeem User",
+          handle: "@user",
+          bioAr: "",
+          bioEn: "",
+          cityAr: "",
+          cityEn: "",
+          workAr: "",
+          workEn: "",
+          followers: 0,
+          following: 0,
+          online: false,
+          following: false
+        };
+      }
+
+      function getUserDisplayName(user) { return isAr() ? (user.nameAr || user.nameEn) : (user.nameEn || user.nameAr); }
+      function getUserBio(user) { return isAr() ? (user.bioAr || user.bioEn || "") : (user.bioEn || user.bioAr || ""); }
+      function getUserCity(user) { return isAr() ? (user.cityAr || user.cityEn || "") : (user.cityEn || user.cityAr || ""); }
+      function getUserRole(user) { return isAr() ? (user.workAr || user.workEn || "") : (user.workEn || user.workAr || ""); }
+      function isBlocked(userId) { return Array.isArray(state.blockedUserIds) && state.blockedUserIds.includes(userId); }
+
+      function getUnreadNotificationsCount() {
+        return state.notifications.filter((n) => n.unread && !isBlocked(n.actorId)).length;
+      }
+
+      function getUnreadChatsCount() {
+        let count = 0;
+        Object.keys(state.chats || {}).forEach((uid) => {
+          if (isBlocked(uid)) return;
+          const cs = state.chatSettings && state.chatSettings[uid];
+          if (cs && cs.muted) return;
+          const msgs = state.chats[uid] || [];
+          msgs.forEach((m) => { if (m.sender === "them" && !m.read) count += 1; });
+        });
+        return count;
+      }
+
+      function cleanupExpiredMessages(silent = true) {
+        const now = Date.now();
+        let changed = false;
+        Object.keys(state.chats || {}).forEach((uid) => {
+          const list = state.chats[uid];
+          if (!Array.isArray(list)) return;
+          const kept = list.filter((m) => !(m.expiresAt && m.expiresAt <= now));
+          if (kept.length !== list.length) { state.chats[uid] = kept; changed = true; }
+        });
+        if (changed) {
+          saveState();
+          if (!silent) render();
+        }
+      }
+
+      function setPostReaction(postId, reactionType) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        if (!post.reactions) post.reactions = { like: post.likes || 0, love: 0, haha: 0, wow: 0 };
+        const prev = post.userReaction || (post.liked ? "like" : null);
+        if (prev && post.reactions[prev] > 0) post.reactions[prev] -= 1;
+        if (prev === reactionType) {
+          post.userReaction = null;
+          post.liked = false;
+        } else {
+          post.userReaction = reactionType;
+          post.reactions[reactionType] = (post.reactions[reactionType] || 0) + 1;
+          post.liked = reactionType === "like";
+          if (state.settings.notifLikes) SoundEngine.playNotif();
+        }
+        post.likes = post.reactions.like || 0;
+        saveState();
+      }
+
+      function toggleSavePost(postId) {
+        const idx = state.savedPostIds.indexOf(postId);
+        if (idx >= 0) {
+          state.savedPostIds.splice(idx, 1);
+          showToast(t("تمت الإزالة من المحفوظات", "Removed from saved"));
+        } else {
+          state.savedPostIds.push(postId);
+          showToast(t("تم حفظ المنشور", "Post saved"));
+        }
+        saveState();
+      }
+
+      function toggleFollowUser(userId) {
+        if (userId === state.currentUser.id) return;
+        const user = state.users.find((u) => u.id === userId);
+        if (!user) return;
+        user.following = !user.following;
+        user.followers = Math.max(0, (user.followers || 0) + (user.following ? 1 : -1));
+        state.currentUser.following = Math.max(0, (state.currentUser.following || 0) + (user.following ? 1 : -1));
+        if (user.following && state.settings.notifFollows) SoundEngine.playNotif();
+        saveState();
+        showToast(user.following ? t("تمت متابعة ", "Following ") + getUserDisplayName(user) : t("تم إلغاء المتابعة", "Unfollowed"));
+      }
+
+      function toggleBlockUser(userId) {
+        if (!userId || userId === state.currentUser.id) return;
+        const idx = state.blockedUserIds.indexOf(userId);
+        const user = getUserById(userId);
+        if (idx >= 0) {
+          state.blockedUserIds.splice(idx, 1);
+          saveState();
+          showToast(t("تم إلغاء حظر ", "Unblocked ") + getUserDisplayName(user));
+        } else {
+          state.blockedUserIds.push(userId);
+          if (state.activeChatUserId === userId) {
+            state.activeChatUserId = "u_salma";
+            state.chatViewMode = "list";
+          }
+          saveState();
+          showToast(t("تم حظر ", "Blocked ") + getUserDisplayName(user));
+        }
+      }
+
+      function deletePost(postId) {
+        state.posts = state.posts.filter((p) => p.id !== postId);
+        state.savedPostIds = state.savedPostIds.filter((id) => id !== postId);
+        state.modal = null;
+        saveState();
+        showToast(t("تم حذف المنشور", "Post deleted"));
+      }
+
+      function editPost(postId, newText) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        if (isAr()) post.textAr = newText; else post.textEn = newText;
+        state.modal = null;
+        saveState();
+        showToast(t("تم تحديث المنشور", "Post updated"));
+      }
+
+      function reportPost(postId, reason) {
+        state.modal = null;
+        saveState();
+        showToast(t("تم استلام بلاغك وسيتم مراجعته", "Report submitted for review"));
+        if (window.NadeemApiClient && typeof window.NadeemApiClient.submitReport === "function") {
+          window.NadeemApiClient.submitReport({ postId, reason: reason || "user_report", reporterId: state.currentUser ? state.currentUser.id : "u_me" }).catch(() => {});
+        }
+      }
+
+      function toggleGroupJoin(groupId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+        grp.joined = !grp.joined;
+        grp.members = Math.max(1, (grp.members || 0) + (grp.joined ? 1 : -1));
+        if (grp.joined && state.settings.notifGroups) SoundEngine.playNotif();
+        saveState();
+        showToast(grp.joined ? t("تم الانضمام إلى المجموعة", "Joined group") : t("تمت مغادرة المجموعة", "Left group"));
+      }
+
+      function createGroup(nameText) {
+        const clean = String(nameText || "").trim();
+        if (!clean) return;
+        state.groups.unshift({ id: "g_" + Date.now(), nameAr: clean, nameEn: clean, members: 1, joined: true });
+        saveState();
+        showToast(t("تم إنشاء المجموعة", "Group created"));
+      }
+
+      function addComment(postId, text) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post || !text.trim()) return;
+        post.comments.push({ id: "c_" + Date.now(), authorName: getUserDisplayName(state.currentUser), text: text.trim() });
+        if (state.settings.notifLikes) SoundEngine.playNotif();
+        saveState();
+      }
+
+      function sendChatMessage(targetUserId, text, mediaType = "text", mediaUrl = "") {
+        if (!targetUserId || isBlocked(targetUserId)) return;
+        const cleanText = (text || "").trim();
+        if (!cleanText && !mediaUrl) return;
+        if (!state.chats[targetUserId]) state.chats[targetUserId] = [];
+        const cs = (state.chatSettings && state.chatSettings[targetUserId]) || {};
+        const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        state.chats[targetUserId].push({
+          id: "m_" + Date.now(),
+          sender: "me",
+          type: mediaUrl ? mediaType : "text",
+          text: cleanText,
+          mediaUrl: mediaUrl || "",
+          time: nowLabel,
+          read: true,
+          expiresAt: cs.disappearing ? (Date.now() + 30000) : null
+        });
+        if (!cs.muted && state.settings.notifMessages) SoundEngine.playMessage(false);
+        saveState();
+      }
+
+      function deleteMessage(targetUserId, messageId) {
+        if (!state.chats[targetUserId]) return;
+        state.chats[targetUserId] = state.chats[targetUserId].filter((m) => m.id !== messageId);
+        saveState();
+        showToast(t("تم حذف الرسالة", "Message deleted"));
+      }
+
+      function readMediaFile(file, callback) {
+        if (!file) return;
+        const isVideo = file.type.startsWith("video/");
+        const reader = new FileReader();
+        reader.onload = () => callback(isVideo ? "video" : "image", reader.result);
+        reader.readAsDataURL(file);
+      }
+
+      function renderAuthScreen() {
+        return `
+          <div class="auth-wrapper">
+            <div class="auth-hero">
+              <div class="brand-logo"><img src="${APP_ICON_SRC}" alt="Nadeem" onerror="this.style.display='none';this.parentNode.textContent='ن';" /></div>
+              <div style="font-size:22px;font-weight:800;">${t("نديم • Nadeem", "Nadeem • نديم")}</div>
+              <div class="muted">${t("تواصل اجتماعي سريع وآمن بالعربية والإنجليزية", "Fast, clean social space in Arabic & English")}</div>
+            </div>
+
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab-btn ${state.authTab === "login_email" ? "active" : ""}" data-auth-tab="login_email">${t("البريد", "Email")}</button>
+              <button type="button" class="auth-tab-btn ${state.authTab === "login_phone" ? "active" : ""}" data-auth-tab="login_phone">${t("الهاتف", "Phone")}</button>
+              <button type="button" class="auth-tab-btn ${state.authTab === "signup" ? "active" : ""}" data-auth-tab="signup">${t("حساب جديد", "Sign Up")}</button>
+            </div>
+
+            <div class="card">
+              ${state.authTab === "login_email" ? `
+                <form id="loginEmailForm">
+                  <div class="form-group">
+                    <label class="form-label" for="loginEmail">${t("البريد الإلكتروني", "Email")}</label>
+                    <input id="loginEmail" class="input" type="email" value="${escapeAttr(state.currentUser.email)}" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="loginPassword">${t("كلمة المرور", "Password")}</label>
+                    <input id="loginPassword" class="input" type="password" value="${escapeAttr(state.accountPassword || "password123")}" required />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">${t("تسجيل الدخول", "Sign In")}</button>
+                </form>
+              ` : ""}
+
+              ${state.authTab === "login_phone" ? `
+                <form id="loginPhoneForm">
+                  <div class="form-group">
+                    <label class="form-label" for="loginPhone">${t("رقم الهاتف", "Phone Number")}</label>
+                    <input id="loginPhone" class="input" type="tel" value="${escapeAttr(state.currentUser.phone)}" required />
+                  </div>
+                  ${state.otpSent ? `
+                    <div class="otp-box">
+                      <span>${t("رمز التحقق التجريبي:", "Demo OTP:")} <strong>${escapeHtml(state.demoOtp)}</strong></span>
+                      <button type="button" class="btn btn-secondary btn-sm" id="resendOtpBtn">${t("إعادة إرسال", "Resend")}</button>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="otpInput">${t("أدخل الرمز", "Enter Code")}</label>
+                      <input id="otpInput" class="input" type="text" inputmode="numeric" placeholder="4829" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">${t("تأكيد الدخول", "Verify & Sign In")}</button>
+                  ` : `
+                    <button type="button" class="btn btn-primary btn-block" id="sendOtpBtn">${t("إرسال رمز التحقق", "Send Code")}</button>
+                  `}
+                </form>
+              ` : ""}
+
+              ${state.authTab === "signup" ? `
+                <form id="signupForm">
+                  <div class="form-group">
+                    <label class="form-label" for="signupName">${t("الاسم الكامل", "Full Name")}</label>
+                    <input id="signupName" class="input" type="text" placeholder="${t("مثال: نديم العلي", "e.g. Nadeem Al-Ali")}" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="signupHandle">${t("اسم المستخدم", "Username")}</label>
+                    <input id="signupHandle" class="input" type="text" placeholder="@nadeem" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="signupEmail">${t("البريد الإلكتروني", "Email")}</label>
+                    <input id="signupEmail" class="input" type="email" placeholder="name@example.com" required />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">${t("إنشاء الحساب", "Create Account")}</button>
+                </form>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
