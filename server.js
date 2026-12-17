@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -262,6 +264,21 @@ app.post("/api/social/block/:targetId", requireAuth, (req, res) => {
     blocked = false;
   }
   res.json({ ok: true, data: { targetId, blocked } });
+});
+
+// خدمة الملفات الثابتة وواجهة index.html على المسار الرئيسي
+app.use(express.static(__dirname));
+
+app.get("/", (req, res) => {
+  const indexPath = path.join(__dirname, "index.html");
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.json({
+    ok: true,
+    service: "nadeem-api",
+    time: new Date().toISOString()
+  });
 });
 
 app.listen(PORT, () => {
