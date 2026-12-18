@@ -12,10 +12,14 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
+const isRenderInternal =
+  databaseUrl.includes(".internal") ||
+  databaseUrl.includes("dpg-") && !databaseUrl.includes("onrender.com");
+
 const useSsl =
   process.env.PGSSL === "true" ||
   databaseUrl.includes("sslmode=require") ||
-  process.env.NODE_ENV === "production";
+  (process.env.NODE_ENV === "production" && !isRenderInternal);
 
 const pool = new Pool({
   connectionString: databaseUrl,
@@ -32,6 +36,14 @@ async function initDb() {
     );
   `);
 }
+
+app.get("/", (_req, res) => {
+  res.json({
+    ok: true,
+    service: "nadeem-backend",
+    endpoints: ["/health", "/records"],
+  });
+});
 
 app.get("/health", async (_req, res) => {
   try {
@@ -67,6 +79,10 @@ app.post("/records", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+app.use((_req, res) => {
+  res.status(404).json({ error: "Route not found" });
 });
 
 const port = Number(process.env.PORT) || 3000;
