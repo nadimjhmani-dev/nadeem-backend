@@ -133,6 +133,7 @@
     .story-ring { width: 58px; height: 58px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; position: relative; }
     .story-ring.add-ring { background: var(--bg-subtle); border: 1.5px dashed var(--primary); }
     .story-avatar { width: 100%; height: 100%; border-radius: 50%; background-color: var(--bg-card); color: var(--text-main); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--bg-card); }
+    .story-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .story-plus { position: absolute; bottom: -2px; inset-inline-end: -2px; width: 20px; height: 20px; border-radius: 50%; background-color: var(--primary); color: #ffffff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); }
     .story-label { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
 
@@ -162,8 +163,8 @@
     .post-feeling { font-size: 11.5px; color: var(--primary); background-color: var(--primary-soft); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); margin-bottom: 6px; font-weight: 700; }
     .post-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
     .post-media-box { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); margin-bottom: 10px; }
-    .post-media-box img { width: 100%; max-height: 340px; object-fit: cover; cursor: zoom-in; }
-    .post-media-box video { width: 100%; max-height: 340px; background-color: #000000; }
+    .post-media-box img { width: 100%; height: auto; max-height: none; object-fit: contain; cursor: zoom-in; }
+    .post-media-box video { width: 100%; max-height: 360px; background-color: #000000; }
 
     .reactions-bar { display: flex; gap: 6px; padding: 6px 0 8px; overflow-x: auto; scrollbar-width: none; }
     .react-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-full); background-color: var(--bg-subtle); font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
@@ -210,8 +211,8 @@
     .quick-emoji-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
     .quick-emoji-btn { font-size: 17px; padding: 2px 6px; border-radius: 8px; background-color: var(--bg-subtle); }
 
-    .profile-banner { height: 112px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--primary), var(--accent)); margin-bottom: -40px; position: relative; overflow: hidden; }
-    .profile-cover-tag { position: absolute; top: 10px; inset-inline-end: 10px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(15, 23, 42, 0.45); color: #ffffff; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px); }
+    .profile-banner { height: 128px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--primary), var(--accent)); background-size: cover; background-position: center; margin-bottom: -40px; position: relative; overflow: hidden; }
+    .profile-cover-tag { position: absolute; top: 10px; inset-inline-end: 10px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(15, 23, 42, 0.55); color: #ffffff; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px); }
     .profile-top-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 4px; }
     .profile-top-bar .avatar-circle.lg { border: 4px solid var(--bg-card); }
     .profile-badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -228,7 +229,11 @@
     .friend-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; display: flex; align-items: center; gap: 8px; text-align: start; }
     .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .media-tile { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); aspect-ratio: 16 / 10; }
-    .media-tile img, .media-tile video { width: 100%; height: 100%; object-fit: cover; }
+    .media-tile img, .media-tile video { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+
+    .editor-box { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; background-color: var(--bg-subtle); margin-bottom: 10px; }
+    .editor-preview-img { width: 100%; max-height: 210px; object-fit: contain; border-radius: var(--radius-sm); background-color: #0b0f17; margin-bottom: 8px; }
+    .editor-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .settings-group-title { font-size: 11.5px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 12px 0 6px; padding: 0 2px; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -495,22 +500,6 @@
 
       window.NadeemApiClient = NadeemApiClient;
 
-      const NadeemNativeBridge = (() => {
-        function getAndroidInterface() {
-          if (window.NadeemAndroid && typeof window.NadeemAndroid.exitApp === "function") return window.NadeemAndroid;
-          if (window.Android && typeof window.Android.exitApp === "function") return window.Android;
-          return null;
-        }
-        function exitNativeApp() {
-          const bridge = getAndroidInterface();
-          if (bridge) {
-            try { bridge.exitApp(); return true; } catch (_) {}
-          }
-          return false;
-        }
-        return { exitNativeApp };
-      })();
-
       const SoundEngine = (() => {
         let ctx = null;
         let ringTimer = null;
@@ -586,6 +575,100 @@
         return { playMessage, playNotif, startRingtone, stopRingtone };
       })();
 
+      function editImageOnCanvas(dataUrl, options = {}) {
+        return new Promise((resolve, reject) => {
+          const {
+            text = "",
+            position = "bottom",
+            textColor = "#ffffff",
+            bgOpacity = 0.48,
+            rotationDeg = 0,
+            maxWidth = 1080,
+            quality = 0.82
+          } = options;
+
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const srcW = Math.max(1, Math.round(img.width * scale));
+            const srcH = Math.max(1, Math.round(img.height * scale));
+
+            const normRot = ((Number(rotationDeg) % 360) + 360) % 360;
+            const rad = (normRot * Math.PI) / 180;
+            const swap = normRot === 90 || normRot === 270;
+            const canvasW = swap ? srcH : srcW;
+            const canvasH = swap ? srcW : srcH;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+            const ctx = canvas.getContext("2d");
+
+            ctx.save();
+            ctx.translate(canvasW / 2, canvasH / 2);
+            ctx.rotate(rad);
+            ctx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH);
+            ctx.restore();
+
+            const cleanText = String(text || "").trim();
+            if (cleanText) {
+              const fontSize = Math.max(18, Math.round(canvasW * 0.045));
+              ctx.font = `700 ${fontSize}px system-ui, "Noto Sans Arabic", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+
+              const padX = Math.round(fontSize * 0.8);
+              const boxH = Math.round(fontSize * 1.9);
+              const y =
+                position === "top"
+                  ? fontSize * 1.5
+                  : position === "center"
+                    ? canvasH / 2
+                    : canvasH - fontSize * 1.5;
+
+              ctx.fillStyle = `rgba(0, 0, 0, ${bgOpacity})`;
+              ctx.fillRect(0, y - boxH / 2, canvasW, boxH);
+
+              ctx.fillStyle = textColor || "#ffffff";
+              ctx.fillText(cleanText, canvasW / 2, y, canvasW - padX * 2);
+            }
+
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+      }
+
+      // حالة مؤقتة لمحرر الصور داخل النوافذ (لا تُحفظ في localStorage)
+      const editorDraft = {
+        composerMediaType: "none",
+        composerMediaUrl: "",
+        composerRotation: 0,
+        composerText: "",
+        composerTextPos: "bottom",
+        composerTextColor: "#ffffff",
+
+        editPostMediaType: "none",
+        editPostMediaUrl: "",
+        editPostRotation: 0,
+        editPostText: "",
+        editPostTextPos: "bottom",
+        editPostTextColor: "#ffffff",
+
+        profileAvatarUrl: "",
+        profileAvatarRotation: 0,
+        profileAvatarText: "",
+        profileAvatarPos: "bottom",
+        profileAvatarColor: "#ffffff",
+
+        profileCoverUrl: "",
+        profileCoverRotation: 0,
+        profileCoverText: "",
+        profileCoverPos: "bottom",
+        profileCoverColor: "#ffffff"
+      };
+
       function createInitialState() {
         return {
           isAuthenticated: false,
@@ -614,6 +697,8 @@
             handle: "@nadeem",
             email: "nadeem@example.com",
             phone: "+966500000000",
+            avatarUrl: "",
+            coverUrl: "",
             bioAr: "مطور ومنشئ محتوى على منصة نديم.",
             bioEn: "Creator and builder on Nadeem.",
             cityAr: "الرياض",
@@ -659,9 +744,9 @@
             allowCalls: true
           },
           users: [
-            { id: "u_salma", nameAr: "سلمى حسن", nameEn: "Salma Hassan", handle: "@salma.h", bioAr: "مصورة فوتوغرافية ومهتمة بالتصميم.", bioEn: "Photographer and design enthusiast.", cityAr: "عمّان", cityEn: "Amman", workAr: "مصورة ومصممة", workEn: "Photographer & Designer", followers: 512, following: 180, online: true, following: true },
-            { id: "u_tariq", nameAr: "طارق منصور", nameEn: "Tariq Mansour", handle: "@tariq.m", bioAr: "مطور واجهات وتقنيات حديثة.", bioEn: "Frontend & modern tech builder.", cityAr: "دبي", cityEn: "Dubai", workAr: "مهندس برمجيات", workEn: "Software Engineer", followers: 830, following: 210, online: true, following: false },
-            { id: "u_layla", nameAr: "ليلى كريم", nameEn: "Layla Karim", handle: "@layla.k", bioAr: "كاتبة ومهتمة بالقراءة وأسلوب الحياة.", bioEn: "Writer interested in books and lifestyle.", cityAr: "القاهرة", cityEn: "Cairo", workAr: "كاتبة محتوى", workEn: "Content Writer", followers: 390, following: 145, online: false, following: true }
+            { id: "u_salma", nameAr: "سلمى حسن", nameEn: "Salma Hassan", handle: "@salma.h", avatarUrl: "", bioAr: "مصورة فوتوغرافية ومهتمة بالتصميم.", bioEn: "Photographer and design enthusiast.", cityAr: "عمّان", cityEn: "Amman", workAr: "مصورة ومصممة", workEn: "Photographer & Designer", followers: 512, following: 180, online: true, following: true },
+            { id: "u_tariq", nameAr: "طارق منصور", nameEn: "Tariq Mansour", handle: "@tariq.m", avatarUrl: "", bioAr: "مطور واجهات وتقنيات حديثة.", bioEn: "Frontend & modern tech builder.", cityAr: "دبي", cityEn: "Dubai", workAr: "مهندس برمجيات", workEn: "Software Engineer", followers: 830, following: 210, online: true, following: false },
+            { id: "u_layla", nameAr: "ليلى كريم", nameEn: "Layla Karim", handle: "@layla.k", avatarUrl: "", bioAr: "كاتبة ومهتمة بالقراءة وأسلوب الحياة.", bioEn: "Writer interested in books and lifestyle.", cityAr: "القاهرة", cityEn: "Cairo", workAr: "كاتبة محتوى", workEn: "Content Writer", followers: 390, following: 145, online: false, following: true }
           ],
           groups: [
             { id: "g1", nameAr: "مجتمع مطوري الويب", nameEn: "Web Developers Community", members: 1240, joined: true },
@@ -819,6 +904,14 @@
 
       function escapeAttr(str) { return escapeHtml(str); }
 
+      function renderAvatarHtml(user, sizeClass = "") {
+        const label = escapeHtml(getUserDisplayName(user).slice(0, 1));
+        if (user && user.avatarUrl) {
+          return `<div class="avatar-circle ${sizeClass}"><img src="${escapeAttr(user.avatarUrl)}" alt="${escapeAttr(getUserDisplayName(user))}" /></div>`;
+        }
+        return `<div class="avatar-circle ${sizeClass}">${label}</div>`;
+      }
+
       function getUserById(id) {
         if (id === state.currentUser.id) return state.currentUser;
         return state.users.find((u) => u.id === id) || {
@@ -826,6 +919,7 @@
           nameAr: "مستخدم نديم",
           nameEn: "Nadeem User",
           handle: "@user",
+          avatarUrl: "",
           bioAr: "",
           bioEn: "",
           cityAr: "",
@@ -944,15 +1038,6 @@
         state.modal = null;
         saveState();
         showToast(t("تم حذف المنشور", "Post deleted"));
-      }
-
-      function editPost(postId, newText) {
-        const post = state.posts.find((p) => p.id === postId);
-        if (!post) return;
-        if (isAr()) post.textAr = newText; else post.textEn = newText;
-        state.modal = null;
-        saveState();
-        showToast(t("تم تحديث المنشور", "Post updated"));
       }
 
       function reportPost(postId, reason) {
@@ -1118,19 +1203,12 @@
         }
 
         let bodyHtml = "";
-        if (state.activeTab === "home") {
-          bodyHtml = renderHomeFeed();
-        } else if (state.activeTab === "groups") {
-          bodyHtml = renderGroupsTab();
-        } else if (state.activeTab === "chat") {
-          bodyHtml = renderChatListView();
-        } else if (state.activeTab === "search") {
-          bodyHtml = renderSearchTab();
-        } else if (state.activeTab === "profile") {
-          bodyHtml = renderProfileTab();
-        } else if (state.activeTab === "settings") {
-          bodyHtml = renderSettingsTab();
-        }
+        if (state.activeTab === "home") bodyHtml = renderHomeFeed();
+        else if (state.activeTab === "groups") bodyHtml = renderGroupsTab();
+        else if (state.activeTab === "chat") bodyHtml = renderChatListView();
+        else if (state.activeTab === "search") bodyHtml = renderSearchTab();
+        else if (state.activeTab === "profile") bodyHtml = renderProfileTab();
+        else if (state.activeTab === "settings") bodyHtml = renderSettingsTab();
 
         const headerTitle = state.activeTab === "chat"
           ? t("المحادثات", "Messages")
@@ -1167,30 +1245,12 @@
           </main>
 
           <nav class="bottom-nav" aria-label="${t("التنقل الرئيسي", "Primary Navigation")}">
-            <button type="button" class="nav-btn ${state.activeTab === "home" ? "active" : ""}" data-nav="home">
-              <span class="nav-icon">🏠</span>
-              <span>${t("الرئيسية", "Home")}</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "groups" ? "active" : ""}" data-nav="groups">
-              <span class="nav-icon">👥</span>
-              <span>${t("المجموعات", "Groups")}</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat">
-              <span class="nav-icon">💬${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span>
-              <span>${t("الدردشة", "Chat")}</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "search" ? "active" : ""}" data-nav="search">
-              <span class="nav-icon">🔍</span>
-              <span>${t("البحث", "Search")}</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile">
-              <span class="nav-icon">👤</span>
-              <span>${t("حسابي", "Profile")}</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "settings" ? "active" : ""}" data-nav="settings">
-              <span class="nav-icon">⚙️</span>
-              <span>${t("الإعدادات", "Settings")}</span>
-            </button>
+            <button type="button" class="nav-btn ${state.activeTab === "home" ? "active" : ""}" data-nav="home"><span class="nav-icon">🏠</span><span>${t("الرئيسية", "Home")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "groups" ? "active" : ""}" data-nav="groups"><span class="nav-icon">👥</span><span>${t("المجموعات", "Groups")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat"><span class="nav-icon">💬${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span><span>${t("الدردشة", "Chat")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "search" ? "active" : ""}" data-nav="search"><span class="nav-icon">🔍</span><span>${t("البحث", "Search")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">👤</span><span>${t("حسابي", "Profile")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "settings" ? "active" : ""}" data-nav="settings"><span class="nav-icon">⚙️</span><span>${t("الإعدادات", "Settings")}</span></button>
           </nav>
         `;
       }
@@ -1220,7 +1280,7 @@
         return `
           <div class="card">
             <div class="composer-row">
-              <div class="avatar-circle sm">${escapeHtml(getUserDisplayName(state.currentUser).slice(0, 1))}</div>
+              ${renderAvatarHtml(state.currentUser, "sm")}
               <button type="button" class="composer-trigger" id="openComposerBtn">
                 ${t("بماذا تفكر يا ", "What's on your mind, ")}${escapeHtml(getUserDisplayName(state.currentUser))}؟
               </button>
@@ -1240,7 +1300,7 @@
             <div class="stories-row">
               <button type="button" class="story-item" id="storyAddTile">
                 <div class="story-ring add-ring">
-                  <div class="story-avatar">${escapeHtml(getUserDisplayName(state.currentUser).slice(0, 1))}</div>
+                  <div class="story-avatar">${state.currentUser.avatarUrl ? `<img src="${escapeAttr(state.currentUser.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(state.currentUser).slice(0, 1))}</div>
                   <span class="story-plus">+</span>
                 </div>
                 <span class="story-label">${t("قصتك", "Your Story")}</span>
@@ -1250,7 +1310,7 @@
                 return `
                   <button type="button" class="story-item" data-open-story="${escapeAttr(s.id)}">
                     <div class="story-ring">
-                      <div class="story-avatar">${escapeHtml(getUserDisplayName(author).slice(0, 1))}</div>
+                      <div class="story-avatar">${author.avatarUrl ? `<img src="${escapeAttr(author.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(author).slice(0, 1))}</div>
                     </div>
                     <span class="story-label">${escapeHtml(getUserDisplayName(author))}</span>
                   </button>
@@ -1294,7 +1354,7 @@
             <div class="post-header">
               <div class="author-info">
                 <button type="button" class="author-link-btn" data-open-user="${escapeAttr(post.authorId)}">
-                  <div class="avatar-circle">${escapeHtml(getUserDisplayName(author).slice(0, 1))}</div>
+                  ${renderAvatarHtml(author)}
                   <div class="author-meta">
                     <div class="author-name">${escapeHtml(getUserDisplayName(author))}</div>
                     <div class="author-sub">${escapeHtml(author.handle)} • ${escapeHtml(post.time || "")}</div>
@@ -1327,20 +1387,10 @@
             </div>
 
             <div class="post-actions">
-              <button type="button" class="action-btn ${activeRx ? "liked" : ""}" data-react-post="${escapeAttr(post.id)}" data-react-type="like">
-                👍 ${t("إعجاب", "Like")} (${totalReacts})
-              </button>
-              <button type="button" class="action-btn" data-comment-post="${escapeAttr(post.id)}">
-                💬 ${t("تعليق", "Comment")} (${(post.comments || []).length})
-              </button>
-              <button type="button" class="action-btn ${isSaved ? "saved" : ""}" data-save-post="${escapeAttr(post.id)}">
-                ${isSaved ? "🔖" : "📑"} ${isSaved ? t("محفوظ", "Saved") : t("حفظ", "Save")}
-              </button>
-              ${!isOwn ? `
-                <button type="button" class="action-btn" data-report-post="${escapeAttr(post.id)}">
-                  🚩 ${t("بلاغ", "Report")}
-                </button>
-              ` : ""}
+              <button type="button" class="action-btn ${activeRx ? "liked" : ""}" data-react-post="${escapeAttr(post.id)}" data-react-type="like">👍 ${t("إعجاب", "Like")} (${totalReacts})</button>
+              <button type="button" class="action-btn" data-comment-post="${escapeAttr(post.id)}">💬 ${t("تعليق", "Comment")} (${(post.comments || []).length})</button>
+              <button type="button" class="action-btn ${isSaved ? "saved" : ""}" data-save-post="${escapeAttr(post.id)}">${isSaved ? "🔖" : "📑"} ${isSaved ? t("محفوظ", "Saved") : t("حفظ", "Save")}</button>
+              ${!isOwn ? `<button type="button" class="action-btn" data-report-post="${escapeAttr(post.id)}">🚩 ${t("بلاغ", "Report")}</button>` : ""}
             </div>
           </article>
         `;
@@ -1349,15 +1399,12 @@
       function renderGroupsTab() {
         return `
           <div class="card">
-            <div class="section-title">
-              <span>${t("إنشاء مجموعة جديدة", "Create New Group")}</span>
-            </div>
+            <div class="section-title"><span>${t("إنشاء مجموعة جديدة", "Create New Group")}</span></div>
             <form id="createGroupForm" style="display:flex;gap:8px;">
               <input id="newGroupNameInput" class="input" type="text" placeholder="${t("اسم المجموعة...", "Group name...")}" required />
               <button type="submit" class="btn btn-primary">${t("إنشاء", "Create")}</button>
             </form>
           </div>
-
           ${state.groups.map((g) => `
             <div class="card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -1379,9 +1426,7 @@
         const visibleUsers = state.users.filter((u) => {
           if (isBlocked(u.id)) return false;
           if (!q) return true;
-          const name = getUserDisplayName(u).toLowerCase();
-          const handle = (u.handle || "").toLowerCase();
-          return name.includes(q) || handle.includes(q);
+          return getUserDisplayName(u).toLowerCase().includes(q) || (u.handle || "").toLowerCase().includes(q);
         });
 
         return `
@@ -1402,8 +1447,8 @@
                 const preview = last ? (last.text || (last.type === "image" ? t("📷 صورة", "📷 Photo") : last.type === "video" ? t("🎥 فيديو", "🎥 Video") : "")) : t("ابدأ المحادثة الآن", "Start a conversation");
                 return `
                   <button type="button" class="chat-row-item" data-open-chat="${escapeAttr(u.id)}">
-                    <div class="avatar-circle">
-                      ${escapeHtml(getUserDisplayName(u).slice(0, 1))}
+                    <div style="position:relative;">
+                      ${renderAvatarHtml(u)}
                       ${u.online && state.settings.showActiveStatus ? `<span class="online-dot"></span>` : ""}
                     </div>
                     <div class="chat-row-meta">
@@ -1418,9 +1463,7 @@
                     </div>
                   </button>
                 `;
-              }).join("") : `
-                <div class="empty-state">${t("لا توجد محادثات مطابقة.", "No matching chats.")}</div>
-              `}
+              }).join("") : `<div class="empty-state">${t("لا توجد محادثات مطابقة.", "No matching chats.")}</div>`}
             </div>
           </div>
         `;
@@ -1439,7 +1482,7 @@
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                 <button type="button" class="icon-btn" id="backToChatListBtn" aria-label="${t("رجوع للمحادثات", "Back to chats")}">→</button>
                 <button type="button" class="author-link-btn" data-open-user="${escapeAttr(targetId)}">
-                  <div class="avatar-circle sm">${escapeHtml(getUserDisplayName(partner).slice(0, 1))}</div>
+                  ${renderAvatarHtml(partner, "sm")}
                   <div class="author-meta">
                     <div class="author-name">${escapeHtml(getUserDisplayName(partner))}</div>
                     <div class="author-sub">${partner.online && state.settings.showActiveStatus ? t("متصل الآن", "Online") : t("غير متصل", "Offline")}</div>
@@ -1475,16 +1518,12 @@
                     </div>
                   </div>
                 `;
-              }).join("") : `
-                <div class="empty-state">${t("ابدأ بإرسال رسالة إلى ", "Say hello to ")}${escapeHtml(getUserDisplayName(partner))}</div>
-              `}
+              }).join("") : `<div class="empty-state">${t("ابدأ بإرسال رسالة إلى ", "Say hello to ")}${escapeHtml(getUserDisplayName(partner))}</div>`}
             </div>
 
             <div class="chat-composer-bar">
               <div class="quick-emoji-row">
-                ${["👍", "❤️", "😂", "🔥", "👏", "🙏", "✨", "😊"].map((em) => `
-                  <button type="button" class="quick-emoji-btn" data-insert-emoji="${em}">${em}</button>
-                `).join("")}
+                ${["👍", "❤️", "😂", "🔥", "👏", "🙏", "✨", "😊"].map((em) => `<button type="button" class="quick-emoji-btn" data-insert-emoji="${em}">${em}</button>`).join("")}
               </div>
               <form id="chatSendForm" class="chat-composer-controls">
                 <button type="button" class="icon-btn" id="chatAttachBtn" aria-label="${t("إرفاق وسائط", "Attach media")}">📎</button>
@@ -1499,56 +1538,37 @@
 
       function renderSearchTab() {
         const q = (state.searchQuery || "").trim().toLowerCase();
-        const matchedUsers = state.users.filter((u) => {
-          if (isBlocked(u.id)) return false;
-          if (!q) return true;
-          return getUserDisplayName(u).toLowerCase().includes(q) || (u.handle || "").toLowerCase().includes(q);
-        });
-
-        const matchedPosts = state.posts.filter((p) => {
-          if (isBlocked(p.authorId)) return false;
-          if (!q) return true;
-          const txt = ((p.textAr || "") + " " + (p.textEn || "")).toLowerCase();
-          return txt.includes(q);
-        });
-
-        const matchedGroups = state.groups.filter((g) => {
-          if (!q) return true;
-          return ((g.nameAr || "") + " " + (g.nameEn || "")).toLowerCase().includes(q);
-        });
+        const matchedUsers = state.users.filter((u) => !isBlocked(u.id) && (!q || getUserDisplayName(u).toLowerCase().includes(q) || (u.handle || "").toLowerCase().includes(q)));
+        const matchedPosts = state.posts.filter((p) => !isBlocked(p.authorId) && (!q || ((p.textAr || "") + " " + (p.textEn || "")).toLowerCase().includes(q)));
+        const matchedGroups = state.groups.filter((g) => !q || ((g.nameAr || "") + " " + (g.nameEn || "")).toLowerCase().includes(q));
 
         return `
           <div class="card">
             <input id="globalSearchInput" class="input" type="search" value="${escapeAttr(state.searchQuery || "")}" placeholder="${t("ابحث عن أشخاص، منشورات، أو مجموعات...", "Search people, posts, or groups...")}" />
           </div>
-
           <div class="mode-tabs">
             <button type="button" class="mode-tab ${state.searchFilter === "all" ? "active" : ""}" data-search-filter="all">${t("الكل", "All")}</button>
             <button type="button" class="mode-tab ${state.searchFilter === "people" ? "active" : ""}" data-search-filter="people">${t("الأشخاص", "People")}</button>
             <button type="button" class="mode-tab ${state.searchFilter === "posts" ? "active" : ""}" data-search-filter="posts">${t("المنشورات", "Posts")}</button>
             <button type="button" class="mode-tab ${state.searchFilter === "groups" ? "active" : ""}" data-search-filter="groups">${t("المجموعات", "Groups")}</button>
           </div>
-
           ${(state.searchFilter === "all" || state.searchFilter === "people") ? `
             <div class="card">
               <div class="section-title"><span>${t("الأشخاص", "People")} (${matchedUsers.length})</span></div>
               ${matchedUsers.length ? matchedUsers.map((u) => `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
                   <button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">
-                    <div class="avatar-circle sm">${escapeHtml(getUserDisplayName(u).slice(0, 1))}</div>
+                    ${renderAvatarHtml(u, "sm")}
                     <div class="author-meta">
                       <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
                       <div class="author-sub">${escapeHtml(u.handle)}</div>
                     </div>
                   </button>
-                  <button type="button" class="btn btn-sm ${u.following ? "btn-secondary" : "btn-primary"}" data-follow-user="${escapeAttr(u.id)}">
-                    ${u.following ? t("متابَع ✓", "Following ✓") : t("متابعة", "Follow")}
-                  </button>
+                  <button type="button" class="btn btn-sm ${u.following ? "btn-secondary" : "btn-primary"}" data-follow-user="${escapeAttr(u.id)}">${u.following ? t("متابَع ✓", "Following ✓") : t("متابعة", "Follow")}</button>
                 </div>
               `).join("") : `<div class="muted">${t("لا يوجد أشخاص مطابقون.", "No matching people.")}</div>`}
             </div>
           ` : ""}
-
           ${(state.searchFilter === "all" || state.searchFilter === "groups") ? `
             <div class="card">
               <div class="section-title"><span>${t("المجموعات", "Groups")} (${matchedGroups.length})</span></div>
@@ -1558,19 +1578,12 @@
                     <div class="author-name">${escapeHtml(isAr() ? g.nameAr : g.nameEn)}</div>
                     <div class="muted">${g.members} ${t("عضو", "members")}</div>
                   </div>
-                  <button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">
-                    ${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}
-                  </button>
+                  <button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}</button>
                 </div>
               `).join("") : `<div class="muted">${t("لا توجد مجموعات مطابقة.", "No matching groups.")}</div>`}
             </div>
           ` : ""}
-
-          ${(state.searchFilter === "all" || state.searchFilter === "posts") ? `
-            ${matchedPosts.length ? matchedPosts.map(renderPostCard).join("") : `
-              <div class="card empty-state">${t("لا توجد منشورات مطابقة.", "No matching posts.")}</div>
-            `}
-          ` : ""}
+          ${(state.searchFilter === "all" || state.searchFilter === "posts") ? (matchedPosts.length ? matchedPosts.map(renderPostCard).join("") : `<div class="card empty-state">${t("لا توجد منشورات مطابقة.", "No matching posts.")}</div>`) : ""}
         `;
       }
 
@@ -1584,16 +1597,17 @@
         const eduLabel = isAr() ? (me.educationAr || "") : (me.educationEn || "");
         const homeLabel = isAr() ? (me.hometownAr || "") : (me.hometownEn || "");
         const relLabel = isAr() ? (me.relationshipAr || "") : (me.relationshipEn || "");
+        const bannerStyle = me.coverUrl ? `background-image:url('${escapeAttr(me.coverUrl)}');` : "";
 
         return `
           <div class="card">
-            <div class="profile-banner">
+            <div class="profile-banner" style="${bannerStyle}">
               <span class="profile-cover-tag">${t("حساب نديم", "Nadeem Profile")}</span>
             </div>
             <div class="profile-top-bar">
-              <div class="avatar-circle lg">${escapeHtml(getUserDisplayName(me).slice(0, 1))}</div>
+              ${renderAvatarHtml(me, "lg")}
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="editProfileBtn">✏️ ${t("تعديل الملف", "Edit Profile")}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="editProfileBtn">✏️ ${t("تعديل الملف والصور", "Edit Profile & Photos")}</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="openComposerFromProfileBtn">+ ${t("منشور", "Post")}</button>
               </div>
             </div>
@@ -1611,18 +1625,9 @@
             </div>
 
             <div class="stats-grid">
-              <div class="stat-box">
-                <div class="stat-num">${myPosts.length}</div>
-                <div class="stat-lbl">${t("المنشورات", "Posts")}</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-num">${me.followers || 0}</div>
-                <div class="stat-lbl">${t("المتابعون", "Followers")}</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-num">${followingUsers.length}</div>
-                <div class="stat-lbl">${t("أتابعهم", "Following")}</div>
-              </div>
+              <div class="stat-box"><div class="stat-num">${myPosts.length}</div><div class="stat-lbl">${t("المنشورات", "Posts")}</div></div>
+              <div class="stat-box"><div class="stat-num">${me.followers || 0}</div><div class="stat-lbl">${t("المتابعون", "Followers")}</div></div>
+              <div class="stat-box"><div class="stat-num">${followingUsers.length}</div><div class="stat-lbl">${t("أتابعهم", "Following")}</div></div>
             </div>
           </div>
 
@@ -1633,14 +1638,7 @@
             <button type="button" class="mode-tab ${state.profileSubTab === "media" ? "active" : ""}" data-profile-sub="media">${t("الوسائط", "Media")}</button>
           </div>
 
-          ${state.profileSubTab === "posts" ? (
-            myPosts.length ? myPosts.map(renderPostCard).join("") : `
-              <div class="card empty-state">
-                <div style="margin-bottom:10px;">${t("لم تنشر أي منشور بعد.", "You haven't published any posts yet.")}</div>
-                <button type="button" class="btn btn-primary btn-sm" id="emptyProfileCreatePostBtn">${t("إنشاء أول منشور", "Create First Post")}</button>
-              </div>
-            `
-          ) : ""}
+          ${state.profileSubTab === "posts" ? (myPosts.length ? myPosts.map(renderPostCard).join("") : `<div class="card empty-state"><div style="margin-bottom:10px;">${t("لم تنشر أي منشور بعد.", "You haven't published any posts yet.")}</div><button type="button" class="btn btn-primary btn-sm" id="emptyProfileCreatePostBtn">${t("إنشاء أول منشور", "Create First Post")}</button></div>`) : ""}
 
           ${state.profileSubTab === "about" ? `
             <div class="card">
@@ -1663,39 +1661,14 @@
           ${state.profileSubTab === "following" ? `
             <div class="card">
               <div class="section-title"><span>${t("الحسابات التي تتابعها", "Accounts You Follow")} (${followingUsers.length})</span></div>
-              ${followingUsers.length ? `
-                <div class="friends-grid">
-                  ${followingUsers.map((u) => `
-                    <div class="friend-card" style="justify-content:space-between;">
-                      <button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">
-                        <div class="avatar-circle sm">${escapeHtml(getUserDisplayName(u).slice(0, 1))}</div>
-                        <div class="author-meta">
-                          <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
-                          <div class="author-sub">${escapeHtml(u.handle)}</div>
-                        </div>
-                      </button>
-                    </div>
-                  `).join("")}
-                </div>
-              ` : `<div class="muted">${t("لا تتابع أي حسابات بعد.", "You aren't following anyone yet.")}</div>`}
+              ${followingUsers.length ? `<div class="friends-grid">${followingUsers.map((u) => `<div class="friend-card" style="justify-content:space-between;"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button></div>`).join("")}</div>` : `<div class="muted">${t("لا تتابع أي حسابات بعد.", "You aren't following anyone yet.")}</div>`}
             </div>
           ` : ""}
 
           ${state.profileSubTab === "media" ? `
             <div class="card">
               <div class="section-title"><span>${t("صور وفيديوهات منشوراتك", "Your Post Media")} (${mediaPosts.length})</span></div>
-              ${mediaPosts.length ? `
-                <div class="media-grid">
-                  ${mediaPosts.map((p) => `
-                    <div class="media-tile">
-                      ${p.mediaType === "video"
-                        ? `<video src="${escapeAttr(p.mediaUrl)}" controls></video>`
-                        : `<img src="${escapeAttr(p.mediaUrl)}" alt="${t("وسائط", "Media")}" data-lightbox="${escapeAttr(p.mediaUrl)}" />`
-                      }
-                    </div>
-                  `).join("")}
-                </div>
-              ` : `<div class="muted">${t("لا توجد وسائط منشورة في حسابك بعد.", "No media posts yet.")}</div>`}
+              ${mediaPosts.length ? `<div class="media-grid">${mediaPosts.map((p) => `<div class="media-tile">${p.mediaType === "video" ? `<video src="${escapeAttr(p.mediaUrl)}" controls></video>` : `<img src="${escapeAttr(p.mediaUrl)}" alt="${t("وسائط", "Media")}" data-lightbox="${escapeAttr(p.mediaUrl)}" />`}</div>`).join("")}</div>` : `<div class="muted">${t("لا توجد وسائط منشورة في حسابك بعد.", "No media posts yet.")}</div>`}
             </div>
           ` : ""}
         `;
@@ -1709,87 +1682,27 @@
         return `
           <div class="card">
             <div class="section-title"><span>${t("المظهر واللغة", "Appearance & Language")}</span></div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("لغة التطبيق", "App Language")}</div>
-                <div class="muted">${t("التبديل الفوري بين العربية والإنجليزية", "Instant switch between Arabic & English")}</div>
-              </div>
-              <select id="settingLangSelect" class="select" style="width:auto;">
-                <option value="ar" ${s.lang === "ar" ? "selected" : ""}>العربية</option>
-                <option value="en" ${s.lang === "en" ? "selected" : ""}>English</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("الوضع الليلي", "Dark Mode")}</div>
-                <div class="muted">${t("تفعيل المظهر الداكن المريح للعين", "Switch between light and dark theme")}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="settingThemeToggle" ${s.theme === "dark" ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("الأصوات والتنبيهات الصوتية", "Sound Effects")}</div>
-                <div class="muted">${t("تشغيل أصوات الرسائل والإشعارات", "Play sounds for messages & alerts")}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="settingSoundToggle" ${s.soundEffects ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
+            <div class="setting-row"><div><div class="author-name">${t("لغة التطبيق", "App Language")}</div><div class="muted">${t("التبديل الفوري بين العربية والإنجليزية", "Instant switch between Arabic & English")}</div></div><select id="settingLangSelect" class="select" style="width:auto;"><option value="ar" ${s.lang === "ar" ? "selected" : ""}>العربية</option><option value="en" ${s.lang === "en" ? "selected" : ""}>English</option></select></div>
+            <div class="setting-row"><div><div class="author-name">${t("الوضع الليلي", "Dark Mode")}</div><div class="muted">${t("تفعيل المظهر الداكن المريح للعين", "Switch between light and dark theme")}</div></div><label class="switch"><input type="checkbox" id="settingThemeToggle" ${s.theme === "dark" ? "checked" : ""} /><span class="slider"></span></label></div>
+            <div class="setting-row"><div><div class="author-name">${t("الأصوات والتنبيهات الصوتية", "Sound Effects")}</div><div class="muted">${t("تشغيل أصوات الرسائل والإشعارات", "Play sounds for messages & alerts")}</div></div><label class="switch"><input type="checkbox" id="settingSoundToggle" ${s.soundEffects ? "checked" : ""} /><span class="slider"></span></label></div>
           </div>
 
           <div class="card">
             <div class="section-title"><span>${t("الخصوصية والأمان", "Privacy & Security")}</span></div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("حساب خاص", "Private Account")}</div>
-                <div class="muted">${t("تقييد ظهور تفاصيلك لغير المتابِعين", "Limit profile visibility to followers")}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="settingPrivateToggle" ${s.privateAccount ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("إظهار حالة النشاط", "Show Active Status")}</div>
-                <div class="muted">${t("عرض النقطة الخضراء عند الاتصال", "Show online status indicator")}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="settingActiveStatusToggle" ${s.showActiveStatus ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-row">
-              <div>
-                <div class="author-name">${t("مؤشرات قراءة الرسائل", "Read Receipts")}</div>
-                <div class="muted">${t("إظهار علامة القراءة في المحادثات", "Show read checkmarks in chats")}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="settingReadReceiptsToggle" ${s.readReceipts ? "checked" : ""} />
-                <span class="slider"></span>
-              </label>
-            </div>
+            <div class="setting-row"><div><div class="author-name">${t("حساب خاص", "Private Account")}</div><div class="muted">${t("تقييد ظهور تفاصيلك لغير المتابِعين", "Limit profile visibility to followers")}</div></div><label class="switch"><input type="checkbox" id="settingPrivateToggle" ${s.privateAccount ? "checked" : ""} /><span class="slider"></span></label></div>
+            <div class="setting-row"><div><div class="author-name">${t("إظهار حالة النشاط", "Show Active Status")}</div><div class="muted">${t("عرض النقطة الخضراء عند الاتصال", "Show online status indicator")}</div></div><label class="switch"><input type="checkbox" id="settingActiveStatusToggle" ${s.showActiveStatus ? "checked" : ""} /><span class="slider"></span></label></div>
+            <div class="setting-row"><div><div class="author-name">${t("مؤشرات قراءة الرسائل", "Read Receipts")}</div><div class="muted">${t("إظهار علامة القراءة في المحادثات", "Show read checkmarks in chats")}</div></div><label class="switch"><input type="checkbox" id="settingReadReceiptsToggle" ${s.readReceipts ? "checked" : ""} /><span class="slider"></span></label></div>
           </div>
 
           <div class="card">
             <div class="section-title"><span>${t("قاعدة البيانات والمزامنة", "Database & Sync")}</span></div>
-            <div class="form-group">
-              <label class="form-label" for="backendServerUrlInput">${t("رابط خادم الباك-إند (Render / API)", "Backend Server URL")}</label>
-              <input id="backendServerUrlInput" class="input" type="url" value="${escapeAttr(serverUrl)}" placeholder="https://nadeem-backend.onrender.com" />
-            </div>
+            <div class="form-group"><label class="form-label" for="backendServerUrlInput">${t("رابط خادم الباك-إند (Render / API)", "Backend Server URL")}</label><input id="backendServerUrlInput" class="input" type="url" value="${escapeAttr(serverUrl)}" placeholder="https://nadeem-backend.onrender.com" /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <button type="button" class="btn btn-primary btn-sm" id="testBackendHealthBtn">${t("فحص اتصال الخادم", "Test Server")}</button>
               <button type="button" class="btn btn-secondary btn-sm" id="syncPushServerBtn">${t("مزامنة للخادم", "Push Sync")}</button>
               <button type="button" class="btn btn-secondary btn-sm" id="syncPullServerBtn">${t("سحب من الخادم", "Pull Sync")}</button>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="remoteEndpointInput">${t("نقطة مزامنة خارجية إضافية (اختياري)", "External Sync Endpoint")}</label>
-              <input id="remoteEndpointInput" class="input" type="url" value="${escapeAttr(rCfg.endpoint || "")}" placeholder="https://..." />
-            </div>
+            <div class="form-group"><label class="form-label" for="remoteEndpointInput">${t("نقطة مزامنة خارجية إضافية (اختياري)", "External Sync Endpoint")}</label><input id="remoteEndpointInput" class="input" type="url" value="${escapeAttr(rCfg.endpoint || "")}" placeholder="https://..." /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" id="saveRemoteSyncBtn">${t("حفظ الإعداد", "Save Config")}</button>
               <button type="button" class="btn btn-secondary btn-sm" id="exportBackupJsonBtn">${t("تصدير نسخة JSON", "Export JSON")}</button>
@@ -1798,14 +1711,49 @@
 
           <div class="card">
             <div class="menu-action-list">
-              <button type="button" class="menu-action-item" id="openBlockedListBtn">
-                <span>🚫 ${t("قائمة المحظورين", "Blocked Users")} (${state.blockedUserIds.length})</span>
-                <span>›</span>
-              </button>
-              <button type="button" class="menu-action-item danger" id="logoutBtn">
-                <span>🚪 ${t("تسجيل الخروج", "Sign Out")}</span>
-                <span>›</span>
-              </button>
+              <button type="button" class="menu-action-item" id="openBlockedListBtn"><span>🚫 ${t("قائمة المحظورين", "Blocked Users")} (${state.blockedUserIds.length})</span><span>›</span></button>
+              <button type="button" class="menu-action-item danger" id="logoutBtn"><span>🚪 ${t("تسجيل الخروج", "Sign Out")}</span><span>›</span></button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderImageEditorControls(prefix, currentUrl, rotVal, textVal, posVal, colorVal) {
+        return `
+          <div class="editor-box">
+            ${currentUrl ? `<img src="${escapeAttr(currentUrl)}" alt="" class="editor-preview-img" />` : `<div class="muted" style="margin-bottom:8px;">${t("لم يتم اختيار صورة بعد.", "No image selected yet.")}</div>`}
+            <div class="editor-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="${prefix}Rot">${t("تدوير", "Rotate")}</label>
+                <select id="${prefix}Rot" class="select">
+                  <option value="0" ${rotVal === 0 ? "selected" : ""}>0°</option>
+                  <option value="90" ${rotVal === 90 ? "selected" : ""}>90°</option>
+                  <option value="180" ${rotVal === 180 ? "selected" : ""}>180°</option>
+                  <option value="270" ${rotVal === 270 ? "selected" : ""}>270°</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="${prefix}Pos">${t("موضع النص", "Text Position")}</label>
+                <select id="${prefix}Pos" class="select">
+                  <option value="top" ${posVal === "top" ? "selected" : ""}>${t("أعلى", "Top")}</option>
+                  <option value="center" ${posVal === "center" ? "selected" : ""}>${t("وسط", "Center")}</option>
+                  <option value="bottom" ${posVal === "bottom" ? "selected" : ""}>${t("أسفل", "Bottom")}</option>
+                </select>
+              </div>
+            </div>
+            <div class="editor-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="${prefix}Text">${t("نص على الصورة", "Text Overlay")}</label>
+                <input id="${prefix}Text" class="input" type="text" value="${escapeAttr(textVal || "")}" placeholder="${t("اكتب نصاً لدمجه...", "Overlay text...")}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="${prefix}Color">${t("لون النص", "Text Color")}</label>
+                <input id="${prefix}Color" class="input" type="color" value="${escapeAttr(colorVal || "#ffffff")}" style="height:38px;padding:3px;" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="${prefix}ApplyBtn">🎨 ${t("تطبيق التعديل على الصورة", "Apply Edit")}</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="${prefix}ClearBtn">🗑️ ${t("إزالة الصورة", "Remove Image")}</button>
             </div>
           </div>
         `;
@@ -1829,102 +1777,17 @@
                     <textarea id="postContentInput" class="textarea" placeholder="${t("اكتب منشورك هنا...", "Write your post here...")}" required></textarea>
                   </div>
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <div class="form-group">
-                      <label class="form-label" for="postCategorySelect">${t("التصنيف", "Category")}</label>
-                      <select id="postCategorySelect" class="select">
-                        <option value="general">${t("عام", "General")}</option>
-                        <option value="tech">${t("تقنية", "Tech")}</option>
-                        <option value="photography">${t("تصوير", "Photo")}</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="postFeelingSelect">${t("الشعور", "Feeling")}</label>
-                      <select id="postFeelingSelect" class="select">
-                        <option value="">${t("بدون شعور", "None")}</option>
-                        <option value="سعيد 😊">${t("سعيد 😊", "Happy 😊")}</option>
-                        <option value="متحمس 🚀">${t("متحمس 🚀", "Excited 🚀")}</option>
-                        <option value="مبدع ✨">${t("مبدع ✨", "Creative ✨")}</option>
-                      </select>
-                    </div>
+                    <div class="form-group"><label class="form-label" for="postCategorySelect">${t("التصنيف", "Category")}</label><select id="postCategorySelect" class="select"><option value="general">${t("عام", "General")}</option><option value="tech">${t("تقنية", "Tech")}</option><option value="photography">${t("تصوير", "Photo")}</option></select></div>
+                    <div class="form-group"><label class="form-label" for="postFeelingSelect">${t("الشعور", "Feeling")}</label><select id="postFeelingSelect" class="select"><option value="">${t("بدون شعور", "None")}</option><option value="سعيد 😊">${t("سعيد 😊", "Happy 😊")}</option><option value="متحمس 🚀">${t("متحمس 🚀", "Excited 🚀")}</option><option value="مبدع ✨">${t("مبدع ✨", "Creative ✨")}</option></select></div>
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="postMediaInput">${t("إرفاق صورة أو فيديو (اختياري)", "Attach Image or Video (Optional)")}</label>
                     <input id="postMediaInput" class="input" type="file" accept="image/*,video/*" />
                   </div>
+                  ${editorDraft.composerMediaType === "image" && editorDraft.composerMediaUrl ? renderImageEditorControls("compImg", editorDraft.composerMediaUrl, editorDraft.composerRotation, editorDraft.composerText, editorDraft.composerTextPos, editorDraft.composerTextColor) : ""}
+                  ${editorDraft.composerMediaType === "video" && editorDraft.composerMediaUrl ? `<div class="editor-box"><video src="${escapeAttr(editorDraft.composerMediaUrl)}" controls style="width:100%;max-height:200px;border-radius:8px;"></video></div>` : ""}
                   <button type="submit" class="btn btn-primary btn-block">${t("نشر الآن", "Publish Post")}</button>
                 </form>
-              </div>
-            </div>
-          `;
-        }
-
-        if (m.type === "storyCreator") {
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("إضافة قصة جديدة", "Add New Story")}</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                <form id="storyForm">
-                  <div class="form-group">
-                    <label class="form-label" for="storyTextInput">${t("نص القصة", "Story Text")}</label>
-                    <input id="storyTextInput" class="input" type="text" placeholder="${t("اكتب شيئاً مميزاً لقصتك...", "Write something for your story...")}" required />
-                  </div>
-                  <button type="submit" class="btn btn-primary btn-block">${t("نشر القصة", "Share Story")}</button>
-                </form>
-              </div>
-            </div>
-          `;
-        }
-
-        if (m.type === "comments") {
-          const post = state.posts.find((p) => p.id === m.postId);
-          if (!post) return "";
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("التعليقات", "Comments")} (${(post.comments || []).length})</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:42dvh;overflow-y:auto;">
-                  ${(post.comments || []).length ? post.comments.map((c) => `
-                    <div class="card" style="padding:9px;">
-                      <div class="author-name">${escapeHtml(c.authorName)}</div>
-                      <div style="font-size:13px;margin-top:2px;">${escapeHtml(c.text)}</div>
-                    </div>
-                  `).join("") : `<div class="muted">${t("لا توجد تعليقات بعد. كن أول من يعلق!", "No comments yet. Be the first!")}</div>`}
-                </div>
-                <form id="addCommentForm" style="display:flex;gap:8px;">
-                  <input id="commentTextInput" class="input" type="text" placeholder="${t("اكتب تعليقاً...", "Write a comment...")}" required />
-                  <button type="submit" class="btn btn-primary">${t("إرسال", "Post")}</button>
-                </form>
-              </div>
-            </div>
-          `;
-        }
-
-        if (m.type === "postMenu") {
-          const post = state.posts.find((p) => p.id === m.postId);
-          if (!post) return "";
-          const isOwn = post.authorId === state.currentUser.id;
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("خيارات المنشور", "Post Options")}</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                <div class="menu-action-list">
-                  ${isOwn ? `
-                    <button type="button" class="menu-action-item" id="menuEditPostBtn">✏️ ${t("تعديل المنشور", "Edit Post")}</button>
-                    <button type="button" class="menu-action-item danger" id="menuDeletePostBtn">🗑️ ${t("حذف المنشور", "Delete Post")}</button>
-                  ` : `
-                    <button type="button" class="menu-action-item danger" id="menuReportPostBtn">🚩 ${t("الإبلاغ عن المنشور", "Report Post")}</button>
-                    <button type="button" class="menu-action-item danger" id="menuBlockAuthorBtn">🚫 ${t("حظر صاحب المنشور", "Block Author")}</button>
-                  `}
-                </div>
               </div>
             </div>
           `;
@@ -1938,13 +1801,19 @@
             <div class="modal-backdrop" id="modalBackdrop">
               <div class="modal-sheet">
                 <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("تعديل المنشور", "Edit Post")}</div>
+                  <div class="section-title" style="margin:0;">${t("تعديل المنشور والصور", "Edit Post & Media")}</div>
                   <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
                 </div>
                 <form id="editPostForm">
                   <div class="form-group">
                     <textarea id="editPostTextarea" class="textarea" required>${escapeHtml(currentTxt)}</textarea>
                   </div>
+                  <div class="form-group">
+                    <label class="form-label" for="editPostMediaInput">${t("تغيير صورة أو فيديو المنشور", "Replace Post Image or Video")}</label>
+                    <input id="editPostMediaInput" class="input" type="file" accept="image/*,video/*" />
+                  </div>
+                  ${editorDraft.editPostMediaType === "image" && editorDraft.editPostMediaUrl ? renderImageEditorControls("editImg", editorDraft.editPostMediaUrl, editorDraft.editPostRotation, editorDraft.editPostText, editorDraft.editPostTextPos, editorDraft.editPostTextColor) : ""}
+                  ${editorDraft.editPostMediaType === "video" && editorDraft.editPostMediaUrl ? `<div class="editor-box"><video src="${escapeAttr(editorDraft.editPostMediaUrl)}" controls style="width:100%;max-height:200px;border-radius:8px;"></video><button type="button" class="btn btn-danger-soft btn-sm" id="editImgClearBtn" style="margin-top:8px;">🗑️ ${t("إزالة الفيديو", "Remove Video")}</button></div>` : ""}
                   <button type="submit" class="btn btn-primary btn-block">${t("حفظ التعديل", "Save Changes")}</button>
                 </form>
               </div>
@@ -1958,31 +1827,28 @@
             <div class="modal-backdrop" id="modalBackdrop">
               <div class="modal-sheet">
                 <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("تعديل الملف الشخصي", "Edit Profile")}</div>
+                  <div class="section-title" style="margin:0;">${t("تعديل الملف والصور", "Edit Profile & Photos")}</div>
                   <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
                 </div>
                 <form id="editProfileForm">
                   <div class="form-group">
-                    <label class="form-label" for="profNameAr">${t("الاسم بالعربية", "Name (Arabic)")}</label>
-                    <input id="profNameAr" class="input" type="text" value="${escapeAttr(me.nameAr || "")}" required />
+                    <label class="form-label" for="profAvatarInput">${t("الصورة الشخصية", "Profile Picture")}</label>
+                    <input id="profAvatarInput" class="input" type="file" accept="image/*" />
                   </div>
+                  ${editorDraft.profileAvatarUrl ? renderImageEditorControls("profAv", editorDraft.profileAvatarUrl, editorDraft.profileAvatarRotation, editorDraft.profileAvatarText, editorDraft.profileAvatarPos, editorDraft.profileAvatarColor) : ""}
+
                   <div class="form-group">
-                    <label class="form-label" for="profNameEn">${t("الاسم بالإنجليزية", "Name (English)")}</label>
-                    <input id="profNameEn" class="input" type="text" value="${escapeAttr(me.nameEn || "")}" required />
+                    <label class="form-label" for="profCoverInput">${t("صورة الغلاف", "Cover Photo")}</label>
+                    <input id="profCoverInput" class="input" type="file" accept="image/*" />
                   </div>
-                  <div class="form-group">
-                    <label class="form-label" for="profBio">${t("النبذة التعريفية", "Bio")}</label>
-                    <textarea id="profBio" class="textarea">${escapeAttr(getUserBio(me))}</textarea>
-                  </div>
+                  ${editorDraft.profileCoverUrl ? renderImageEditorControls("profCov", editorDraft.profileCoverUrl, editorDraft.profileCoverRotation, editorDraft.profileCoverText, editorDraft.profileCoverPos, editorDraft.profileCoverColor) : ""}
+
+                  <div class="form-group"><label class="form-label" for="profNameAr">${t("الاسم بالعربية", "Name (Arabic)")}</label><input id="profNameAr" class="input" type="text" value="${escapeAttr(me.nameAr || "")}" required /></div>
+                  <div class="form-group"><label class="form-label" for="profNameEn">${t("الاسم بالإنجليزية", "Name (English)")}</label><input id="profNameEn" class="input" type="text" value="${escapeAttr(me.nameEn || "")}" required /></div>
+                  <div class="form-group"><label class="form-label" for="profBio">${t("النبذة التعريفية", "Bio")}</label><textarea id="profBio" class="textarea">${escapeAttr(getUserBio(me))}</textarea></div>
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <div class="form-group">
-                      <label class="form-label" for="profCity">${t("المدينة", "City")}</label>
-                      <input id="profCity" class="input" type="text" value="${escapeAttr(getUserCity(me))}" />
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="profWork">${t("العمل", "Work")}</label>
-                      <input id="profWork" class="input" type="text" value="${escapeAttr(getUserRole(me))}" />
-                    </div>
+                    <div class="form-group"><label class="form-label" for="profCity">${t("المدينة", "City")}</label><input id="profCity" class="input" type="text" value="${escapeAttr(getUserCity(me))}" /></div>
+                    <div class="form-group"><label class="form-label" for="profWork">${t("العمل", "Work")}</label><input id="profWork" class="input" type="text" value="${escapeAttr(getUserRole(me))}" /></div>
                   </div>
                   <button type="submit" class="btn btn-primary btn-block">${t("حفظ الملف الشخصي", "Save Profile")}</button>
                 </form>
@@ -1991,131 +1857,46 @@
           `;
         }
 
+        if (m.type === "storyCreator") {
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إضافة قصة جديدة", "Add New Story")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="storyForm"><div class="form-group"><label class="form-label" for="storyTextInput">${t("نص القصة", "Story Text")}</label><input id="storyTextInput" class="input" type="text" placeholder="${t("اكتب شيئاً مميزاً لقصتك...", "Write something for your story...")}" required /></div><button type="submit" class="btn btn-primary btn-block">${t("نشر القصة", "Share Story")}</button></form></div></div>`;
+        }
+
+        if (m.type === "comments") {
+          const post = state.posts.find((p) => p.id === m.postId);
+          if (!post) return "";
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("التعليقات", "Comments")} (${(post.comments || []).length})</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:42dvh;overflow-y:auto;">${(post.comments || []).length ? post.comments.map((c) => `<div class="card" style="padding:9px;"><div class="author-name">${escapeHtml(c.authorName)}</div><div style="font-size:13px;margin-top:2px;">${escapeHtml(c.text)}</div></div>`).join("") : `<div class="muted">${t("لا توجد تعليقات بعد. كن أول من يعلق!", "No comments yet. Be the first!")}</div>`}</div><form id="addCommentForm" style="display:flex;gap:8px;"><input id="commentTextInput" class="input" type="text" placeholder="${t("اكتب تعليقاً...", "Write a comment...")}" required /><button type="submit" class="btn btn-primary">${t("إرسال", "Post")}</button></form></div></div>`;
+        }
+
+        if (m.type === "postMenu") {
+          const post = state.posts.find((p) => p.id === m.postId);
+          if (!post) return "";
+          const isOwn = post.authorId === state.currentUser.id;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("خيارات المنشور", "Post Options")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div class="menu-action-list">${isOwn ? `<button type="button" class="menu-action-item" id="menuEditPostBtn">✏️ ${t("تعديل المنشور والصور", "Edit Post & Media")}</button><button type="button" class="menu-action-item danger" id="menuDeletePostBtn">🗑️ ${t("حذف المنشور", "Delete Post")}</button>` : `<button type="button" class="menu-action-item danger" id="menuReportPostBtn">🚩 ${t("الإبلاغ عن المنشور", "Report Post")}</button><button type="button" class="menu-action-item danger" id="menuBlockAuthorBtn">🚫 ${t("حظر صاحب المنشور", "Block Author")}</button>`}</div></div></div>`;
+        }
+
         if (m.type === "userPreview") {
           const u = getUserById(m.userId);
           const blocked = isBlocked(u.id);
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-                  <div class="avatar-circle lg">${escapeHtml(getUserDisplayName(u).slice(0, 1))}</div>
-                  <div>
-                    <div style="font-size:16px;font-weight:800;">${escapeHtml(getUserDisplayName(u))}</div>
-                    <div class="muted">${escapeHtml(u.handle)}</div>
-                    ${getUserRole(u) ? `<div class="muted">${escapeHtml(getUserRole(u))}</div>` : ""}
-                  </div>
-                </div>
-                ${getUserBio(u) ? `<div style="margin-bottom:12px;font-size:13px;">${escapeHtml(getUserBio(u))}</div>` : ""}
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  ${u.id !== state.currentUser.id && !blocked ? `
-                    <button type="button" class="btn btn-primary" data-follow-user="${escapeAttr(u.id)}">${u.following ? t("متابَع ✓", "Following ✓") : t("متابعة", "Follow")}</button>
-                    <button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button>
-                  ` : ""}
-                  ${u.id !== state.currentUser.id ? `
-                    <button type="button" class="btn btn-danger-soft" data-block-user="${escapeAttr(u.id)}">${blocked ? t("إلغاء الحظر", "Unblock") : t("حظر", "Block")}</button>
-                  ` : ""}
-                </div>
-              </div>
-            </div>
-          `;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">${renderAvatarHtml(u, "lg")}<div><div style="font-size:16px;font-weight:800;">${escapeHtml(getUserDisplayName(u))}</div><div class="muted">${escapeHtml(u.handle)}</div>${getUserRole(u) ? `<div class="muted">${escapeHtml(getUserRole(u))}</div>` : ""}</div></div>${getUserBio(u) ? `<div style="margin-bottom:12px;font-size:13px;">${escapeHtml(getUserBio(u))}</div>` : ""}<div style="display:flex;gap:8px;flex-wrap:wrap;">${u.id !== state.currentUser.id && !blocked ? `<button type="button" class="btn btn-primary" data-follow-user="${escapeAttr(u.id)}">${u.following ? t("متابَع ✓", "Following ✓") : t("متابعة", "Follow")}</button><button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button>` : ""}${u.id !== state.currentUser.id ? `<button type="button" class="btn btn-danger-soft" data-block-user="${escapeAttr(u.id)}">${blocked ? t("إلغاء الحظر", "Unblock") : t("حظر", "Block")}</button>` : ""}</div></div></div>`;
         }
 
         if (m.type === "notifications") {
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("الإشعارات", "Notifications")}</div>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-secondary btn-sm" id="markAllNotifsReadBtn">${t("تحديد الكل كمقروء", "Mark all read")}</button>
-                    <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                  </div>
-                </div>
-                ${state.notifications.filter((n) => !isBlocked(n.actorId)).map((n) => `
-                  <div style="padding:10px;border-bottom:1px solid var(--border);background-color:${n.unread ? "var(--primary-soft)" : "transparent"};border-radius:8px;margin-bottom:6px;">
-                    <div style="font-size:13px;font-weight:${n.unread ? "800" : "600"};">${escapeHtml(isAr() ? n.textAr : n.textEn)}</div>
-                    <div class="muted">${escapeHtml(n.time || "")}</div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          `;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("الإشعارات", "Notifications")}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" id="markAllNotifsReadBtn">${t("تحديد الكل كمقروء", "Mark all read")}</button><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div></div>${state.notifications.filter((n) => !isBlocked(n.actorId)).map((n) => `<div style="padding:10px;border-bottom:1px solid var(--border);background-color:${n.unread ? "var(--primary-soft)" : "transparent"};border-radius:8px;margin-bottom:6px;"><div style="font-size:13px;font-weight:${n.unread ? "800" : "600"};">${escapeHtml(isAr() ? n.textAr : n.textEn)}</div><div class="muted">${escapeHtml(n.time || "")}</div></div>`).join("")}</div></div>`;
         }
 
         if (m.type === "blockedList") {
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("قائمة المحظورين", "Blocked Users")}</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                ${state.blockedUserIds.length ? state.blockedUserIds.map((uid) => {
-                  const u = getUserById(uid);
-                  return `
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
-                      <div>
-                        <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
-                        <div class="muted">${escapeHtml(u.handle)}</div>
-                      </div>
-                      <button type="button" class="btn btn-secondary btn-sm" data-block-user="${escapeAttr(uid)}">${t("إلغاء الحظر", "Unblock")}</button>
-                    </div>
-                  `;
-                }).join("") : `<div class="muted">${t("لا يوجد مستخدمون محظورون حالياً.", "No blocked users.")}</div>`}
-              </div>
-            </div>
-          `;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("قائمة المحظورين", "Blocked Users")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div>${state.blockedUserIds.length ? state.blockedUserIds.map((uid) => { const u = getUserById(uid); return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);"><div><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="muted">${escapeHtml(u.handle)}</div></div><button type="button" class="btn btn-secondary btn-sm" data-block-user="${escapeAttr(uid)}">${t("إلغاء الحظر", "Unblock")}</button></div>`; }).join("") : `<div class="muted">${t("لا يوجد مستخدمون محظورون حالياً.", "No blocked users.")}</div>`}</div></div>`;
         }
 
         if (m.type === "chatPrefs") {
           const targetId = state.activeChatUserId || "u_salma";
           const cs = (state.chatSettings && state.chatSettings[targetId]) || { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" };
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet">
-                <div class="modal-header">
-                  <div class="section-title" style="margin:0;">${t("إعدادات المحادثة", "Chat Settings")}</div>
-                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
-                </div>
-                <div class="setting-row">
-                  <div><div class="author-name">${t("كتم إشعارات المحادثة", "Mute Chat")}</div></div>
-                  <label class="switch"><input type="checkbox" id="chatPrefMute" ${cs.muted ? "checked" : ""} /><span class="slider"></span></label>
-                </div>
-                <div class="setting-row">
-                  <div><div class="author-name">${t("رسائل مؤقتة (30 ثانية)", "Disappearing Messages (30s)")}</div></div>
-                  <label class="switch"><input type="checkbox" id="chatPrefDisappear" ${cs.disappearing ? "checked" : ""} /><span class="slider"></span></label>
-                </div>
-                <div class="form-group" style="margin-top:10px;">
-                  <label class="form-label" for="chatPrefTheme">${t("خلفية المحادثة", "Chat Theme")}</label>
-                  <select id="chatPrefTheme" class="select">
-                    <option value="default" ${cs.theme === "default" ? "selected" : ""}>${t("افتراضي", "Default")}</option>
-                    <option value="mauve" ${cs.theme === "mauve" ? "selected" : ""}>${t("بنفسجي ناعم", "Mauve")}</option>
-                    <option value="ocean" ${cs.theme === "ocean" ? "selected" : ""}>${t("أزرق محيطي", "Ocean")}</option>
-                    <option value="mint" ${cs.theme === "mint" ? "selected" : ""}>${t("أخضر نعناعي", "Mint")}</option>
-                  </select>
-                </div>
-                <button type="button" class="btn btn-primary btn-block" id="saveChatPrefsBtn">${t("حفظ", "Save")}</button>
-              </div>
-            </div>
-          `;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إعدادات المحادثة", "Chat Settings")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div class="setting-row"><div><div class="author-name">${t("كتم إشعارات المحادثة", "Mute Chat")}</div></div><label class="switch"><input type="checkbox" id="chatPrefMute" ${cs.muted ? "checked" : ""} /><span class="slider"></span></label></div><div class="setting-row"><div><div class="author-name">${t("رسائل مؤقتة (30 ثانية)", "Disappearing Messages (30s)")}</div></div><label class="switch"><input type="checkbox" id="chatPrefDisappear" ${cs.disappearing ? "checked" : ""} /><span class="slider"></span></label></div><div class="form-group" style="margin-top:10px;"><label class="form-label" for="chatPrefTheme">${t("خلفية المحادثة", "Chat Theme")}</label><select id="chatPrefTheme" class="select"><option value="default" ${cs.theme === "default" ? "selected" : ""}>${t("افتراضي", "Default")}</option><option value="mauve" ${cs.theme === "mauve" ? "selected" : ""}>${t("بنفسجي ناعم", "Mauve")}</option><option value="ocean" ${cs.theme === "ocean" ? "selected" : ""}>${t("أزرق محيطي", "Ocean")}</option><option value="mint" ${cs.theme === "mint" ? "selected" : ""}>${t("أخضر نعناعي", "Mint")}</option></select></div><button type="button" class="btn btn-primary btn-block" id="saveChatPrefsBtn">${t("حفظ", "Save")}</button></div></div>`;
         }
 
         if (m.type === "callOverlay") {
           const partner = getUserById(m.userId || state.activeChatUserId);
-          return `
-            <div class="modal-backdrop" id="modalBackdrop">
-              <div class="modal-sheet" style="text-align:center;">
-                <div class="avatar-circle lg" style="margin:0 auto 10px;">${escapeHtml(getUserDisplayName(partner).slice(0, 1))}</div>
-                <div style="font-size:17px;font-weight:800;">${escapeHtml(getUserDisplayName(partner))}</div>
-                <div class="muted" style="margin-bottom:16px;">${t("جاري الاتصال...", "Calling...")}</div>
-                <button type="button" class="btn btn-danger-soft btn-block" id="endCallBtn">${t("إنهاء المكالمة", "End Call")}</button>
-              </div>
-            </div>
-          `;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" style="text-align:center;">${renderAvatarHtml(partner, "lg")}<div style="font-size:17px;font-weight:800;margin-top:10px;">${escapeHtml(getUserDisplayName(partner))}</div><div class="muted" style="margin-bottom:16px;">${t("جاري الاتصال...", "Calling...")}</div><button type="button" class="btn btn-danger-soft btn-block" id="endCallBtn">${t("إنهاء المكالمة", "End Call")}</button></div></div>`;
         }
 
         return "";
@@ -2126,37 +1907,12 @@
         const story = state.stories.find((s) => s.id === state.activeStoryId);
         if (!story) return "";
         const author = getUserById(story.authorId);
-        return `
-          <div class="story-viewer-overlay" id="storyViewerOverlay">
-            <div>
-              <div class="story-progress-track"><div class="story-progress-fill"></div></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="avatar-circle sm">${escapeHtml(getUserDisplayName(author).slice(0, 1))}</div>
-                  <div>
-                    <div class="author-name" style="color:#fff;">${escapeHtml(getUserDisplayName(author))}</div>
-                    <div style="font-size:11px;opacity:0.8;">${escapeHtml(story.time || "")}</div>
-                  </div>
-                </div>
-                <button type="button" class="icon-btn" id="closeStoryViewerBtn" style="background:rgba(255,255,255,0.2);color:#fff;">✕</button>
-              </div>
-            </div>
-            <div class="story-stage" style="background:${escapeAttr(story.bg || "linear-gradient(135deg, #4f46e5, #0ea5e9)")};">
-              <div style="font-size:20px;font-weight:800;line-height:1.6;">${escapeHtml(isAr() ? (story.textAr || story.textEn || "") : (story.textEn || story.textAr || ""))}</div>
-            </div>
-            <div></div>
-          </div>
-        `;
+        return `<div class="story-viewer-overlay" id="storyViewerOverlay"><div><div class="story-progress-track"><div class="story-progress-fill"></div></div><div style="display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:8px;">${renderAvatarHtml(author, "sm")}<div><div class="author-name" style="color:#fff;">${escapeHtml(getUserDisplayName(author))}</div><div style="font-size:11px;opacity:0.8;">${escapeHtml(story.time || "")}</div></div></div><button type="button" class="icon-btn" id="closeStoryViewerBtn" style="background:rgba(255,255,255,0.2);color:#fff;">✕</button></div></div><div class="story-stage" style="background:${escapeAttr(story.bg || "linear-gradient(135deg, #4f46e5, #0ea5e9)")};"><div style="font-size:20px;font-weight:800;line-height:1.6;">${escapeHtml(isAr() ? (story.textAr || story.textEn || "") : (story.textEn || story.textAr || ""))}</div></div><div></div></div>`;
       }
 
       function renderLightbox() {
         if (!state.lightboxSrc) return "";
-        return `
-          <div class="lightbox-overlay" id="lightboxOverlay">
-            <img src="${escapeAttr(state.lightboxSrc)}" alt="${t("معاينة الصورة", "Image preview")}" />
-            <button type="button" class="btn btn-secondary" id="closeLightboxBtn">${t("إغلاق", "Close")}</button>
-          </div>
-        `;
+        return `<div class="lightbox-overlay" id="lightboxOverlay"><img src="${escapeAttr(state.lightboxSrc)}" alt="${t("معاينة الصورة", "Image preview")}" /><button type="button" class="btn btn-secondary" id="closeLightboxBtn">${t("إغلاق", "Close")}</button></div>`;
       }
 
       function render() {
@@ -2178,6 +1934,61 @@
         if (state.isAuthenticated && state.activeTab === "chat" && state.chatViewMode === "room") {
           const scrollBox = document.getElementById("chatMessagesScroll");
           if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
+        }
+      }
+
+      function resetComposerDraft() {
+        editorDraft.composerMediaType = "none";
+        editorDraft.composerMediaUrl = "";
+        editorDraft.composerRotation = 0;
+        editorDraft.composerText = "";
+        editorDraft.composerTextPos = "bottom";
+        editorDraft.composerTextColor = "#ffffff";
+      }
+
+      function bindEditorControls(prefix, getUrl, setUrl, getRot, setRot, getTxt, setTxt, getPos, setPos, getCol, setCol, maxWidth) {
+        const rotEl = document.getElementById(`${prefix}Rot`);
+        const posEl = document.getElementById(`${prefix}Pos`);
+        const txtEl = document.getElementById(`${prefix}Text`);
+        const colEl = document.getElementById(`${prefix}Color`);
+        const applyBtn = document.getElementById(`${prefix}ApplyBtn`);
+        const clearBtn = document.getElementById(`${prefix}ClearBtn`);
+
+        if (rotEl) rotEl.addEventListener("change", () => setRot(Number(rotEl.value || 0)));
+        if (posEl) posEl.addEventListener("change", () => setPos(posEl.value || "bottom"));
+        if (txtEl) txtEl.addEventListener("input", () => setTxt(txtEl.value || ""));
+        if (colEl) colEl.addEventListener("input", () => setCol(colEl.value || "#ffffff"));
+
+        if (applyBtn) {
+          applyBtn.addEventListener("click", async () => {
+            const srcUrl = getUrl();
+            if (!srcUrl) return;
+            try {
+              const edited = await editImageOnCanvas(srcUrl, {
+                rotationDeg: rotEl ? Number(rotEl.value || 0) : getRot(),
+                position: posEl ? posEl.value : getPos(),
+                text: txtEl ? txtEl.value : getTxt(),
+                textColor: colEl ? colEl.value : getCol(),
+                maxWidth
+              });
+              setUrl(edited);
+              setRot(0);
+              setTxt("");
+              render();
+              showToast(t("تم تطبيق التعديل على الصورة", "Image edit applied"));
+            } catch (_) {
+              showToast(t("تعذر تعديل الصورة", "Failed to edit image"));
+            }
+          });
+        }
+
+        if (clearBtn) {
+          clearBtn.addEventListener("click", () => {
+            setUrl("");
+            setRot(0);
+            setTxt("");
+            render();
+          });
         }
       }
 
@@ -2203,10 +2014,7 @@
             e.preventDefault();
             const phoneVal = (document.getElementById("loginPhone").value || "").trim();
             const codeVal = (document.getElementById("otpInput") ? document.getElementById("otpInput").value : "").trim();
-            if (codeVal !== state.demoOtp) {
-              showToast(t("رمز التحقق غير صحيح", "Invalid verification code"));
-              return;
-            }
+            if (codeVal !== state.demoOtp) { showToast(t("رمز التحقق غير صحيح", "Invalid verification code")); return; }
             if (phoneVal) state.currentUser.phone = phoneVal;
             state.isAuthenticated = true;
             state.otpSent = false;
@@ -2217,20 +2025,10 @@
         }
 
         const sendOtpBtn = document.getElementById("sendOtpBtn");
-        if (sendOtpBtn) {
-          sendOtpBtn.addEventListener("click", () => {
-            state.otpSent = true;
-            render();
-            showToast(t("تم إرسال رمز التحقق: ", "Verification code sent: ") + state.demoOtp);
-          });
-        }
+        if (sendOtpBtn) sendOtpBtn.addEventListener("click", () => { state.otpSent = true; render(); showToast(t("تم إرسال رمز التحقق: ", "Verification code sent: ") + state.demoOtp); });
 
         const resendOtpBtn = document.getElementById("resendOtpBtn");
-        if (resendOtpBtn) {
-          resendOtpBtn.addEventListener("click", () => {
-            showToast(t("رمز التحقق الحالي: ", "Current code: ") + state.demoOtp);
-          });
-        }
+        if (resendOtpBtn) resendOtpBtn.addEventListener("click", () => showToast(t("رمز التحقق الحالي: ", "Current code: ") + state.demoOtp));
 
         const signupForm = document.getElementById("signupForm");
         if (signupForm) {
@@ -2240,10 +2038,7 @@
             let handleVal = (document.getElementById("signupHandle").value || "").trim();
             const emailVal = (document.getElementById("signupEmail").value || "").trim();
             if (nameVal) { state.currentUser.nameAr = nameVal; state.currentUser.nameEn = nameVal; }
-            if (handleVal) {
-              if (!handleVal.startsWith("@")) handleVal = "@" + handleVal;
-              state.currentUser.handle = handleVal;
-            }
+            if (handleVal) { if (!handleVal.startsWith("@")) handleVal = "@" + handleVal; state.currentUser.handle = handleVal; }
             if (emailVal) state.currentUser.email = emailVal;
             state.isAuthenticated = true;
             state.activeTab = "home";
@@ -2252,108 +2047,112 @@
           });
         }
 
-        document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.authTab = btn.getAttribute("data-auth-tab");
-            state.otpSent = false;
-            render();
-          });
-        });
+        document.querySelectorAll("[data-auth-tab]").forEach((btn) => btn.addEventListener("click", () => { state.authTab = btn.getAttribute("data-auth-tab"); state.otpSent = false; render(); }));
 
-        document.querySelectorAll("[data-nav]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const target = btn.getAttribute("data-nav");
-            state.activeTab = target;
-            if (target === "chat") state.chatViewMode = "list";
-            saveState();
-            render();
-          });
-        });
+        document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-nav");
+          state.activeTab = target;
+          if (target === "chat") state.chatViewMode = "list";
+          saveState();
+          render();
+        }));
 
         const openNotifsBtn = document.getElementById("openNotificationsBtn");
-        if (openNotifsBtn) {
-          openNotifsBtn.addEventListener("click", () => {
-            state.modal = { type: "notifications" };
-            render();
-          });
-        }
+        if (openNotifsBtn) openNotifsBtn.addEventListener("click", () => { state.modal = { type: "notifications" }; render(); });
 
         const markAllReadBtn = document.getElementById("markAllNotifsReadBtn");
-        if (markAllReadBtn) {
-          markAllReadBtn.addEventListener("click", () => {
-            state.notifications.forEach((n) => { n.unread = false; });
-            saveState();
-            render();
+        if (markAllReadBtn) markAllReadBtn.addEventListener("click", () => { state.notifications.forEach((n) => { n.unread = false; }); saveState(); render(); });
+
+        const openComposerAction = () => { resetComposerDraft(); state.modal = { type: "composer" }; render(); };
+        ["openComposerBtn", "openComposerFromProfileBtn", "emptyProfileCreatePostBtn", "quickPhotoPostBtn", "quickVideoPostBtn"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("click", openComposerAction);
+        });
+
+        const postMediaInput = document.getElementById("postMediaInput");
+        if (postMediaInput) {
+          postMediaInput.addEventListener("change", () => {
+            const file = postMediaInput.files && postMediaInput.files[0];
+            if (!file) return;
+            readMediaFile(file, (mType, dataUrl) => {
+              editorDraft.composerMediaType = mType;
+              editorDraft.composerMediaUrl = dataUrl;
+              editorDraft.composerRotation = 0;
+              editorDraft.composerText = "";
+              render();
+            });
           });
         }
 
-        const openComposerBtn = document.getElementById("openComposerBtn");
-        if (openComposerBtn) openComposerBtn.addEventListener("click", () => { state.modal = { type: "composer" }; render(); });
-
-        const openComposerFromProfileBtn = document.getElementById("openComposerFromProfileBtn");
-        if (openComposerFromProfileBtn) openComposerFromProfileBtn.addEventListener("click", () => { state.modal = { type: "composer" }; render(); });
-
-        const emptyProfileCreatePostBtn = document.getElementById("emptyProfileCreatePostBtn");
-        if (emptyProfileCreatePostBtn) emptyProfileCreatePostBtn.addEventListener("click", () => { state.modal = { type: "composer" }; render(); });
-
-        const quickPhotoPostBtn = document.getElementById("quickPhotoPostBtn");
-        if (quickPhotoPostBtn) quickPhotoPostBtn.addEventListener("click", () => { state.modal = { type: "composer" }; render(); });
-
-        const quickVideoPostBtn = document.getElementById("quickVideoPostBtn");
-        if (quickVideoPostBtn) quickVideoPostBtn.addEventListener("click", () => { state.modal = { type: "composer" }; render(); });
+        bindEditorControls(
+          "compImg",
+          () => editorDraft.composerMediaUrl,
+          (v) => { editorDraft.composerMediaUrl = v; if (!v) editorDraft.composerMediaType = "none"; },
+          () => editorDraft.composerRotation,
+          (v) => { editorDraft.composerRotation = v; },
+          () => editorDraft.composerText,
+          (v) => { editorDraft.composerText = v; },
+          () => editorDraft.composerTextPos,
+          (v) => { editorDraft.composerTextPos = v; },
+          () => editorDraft.composerTextColor,
+          (v) => { editorDraft.composerTextColor = v; },
+          1080
+        );
 
         const composerForm = document.getElementById("composerForm");
         if (composerForm) {
-          composerForm.addEventListener("submit", (e) => {
+          composerForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const txt = (document.getElementById("postContentInput").value || "").trim();
             const cat = document.getElementById("postCategorySelect").value || "general";
             const feeling = document.getElementById("postFeelingSelect").value || "";
-            const fileInput = document.getElementById("postMediaInput");
-            const file = fileInput && fileInput.files && fileInput.files[0];
 
-            const finishCreatePost = (mediaType, mediaUrl) => {
-              const newPost = {
-                id: "p_" + Date.now(),
-                authorId: state.currentUser.id,
-                category: cat,
-                audience: state.settings.defaultPostAudience || "public",
-                feeling,
-                textAr: txt,
-                textEn: txt,
-                mediaType: mediaType || "none",
-                mediaUrl: mediaUrl || "",
-                likes: 0,
-                liked: false,
-                userReaction: null,
-                reactions: { like: 0, love: 0, haha: 0, wow: 0 },
-                trending: false,
-                time: t("الآن", "Just now"),
-                comments: []
-              };
-              state.posts.unshift(newPost);
-              state.modal = null;
-              saveState();
-              render();
-              showToast(t("تم نشر المنشور", "Post published"));
-              if (window.NadeemApiClient && typeof window.NadeemApiClient.createPost === "function") {
-                window.NadeemApiClient.createPost(newPost).catch(() => {});
+            let finalMediaType = editorDraft.composerMediaType || "none";
+            let finalMediaUrl = editorDraft.composerMediaUrl || "";
+
+            if (finalMediaType === "image" && finalMediaUrl) {
+              const rot = document.getElementById("compImgRot") ? Number(document.getElementById("compImgRot").value || 0) : editorDraft.composerRotation;
+              const pos = document.getElementById("compImgPos") ? document.getElementById("compImgPos").value : editorDraft.composerTextPos;
+              const ovTxt = document.getElementById("compImgText") ? document.getElementById("compImgText").value : editorDraft.composerText;
+              const ovCol = document.getElementById("compImgColor") ? document.getElementById("compImgColor").value : editorDraft.composerTextColor;
+              if (rot || (ovTxt && ovTxt.trim())) {
+                try {
+                  finalMediaUrl = await editImageOnCanvas(finalMediaUrl, { rotationDeg: rot, position: pos, text: ovTxt, textColor: ovCol, maxWidth: 1080 });
+                } catch (_) {}
               }
-            };
+            }
 
-            if (file) {
-              readMediaFile(file, (mType, dataUrl) => finishCreatePost(mType, dataUrl));
-            } else {
-              finishCreatePost("none", "");
+            const newPost = {
+              id: "p_" + Date.now(),
+              authorId: state.currentUser.id,
+              category: cat,
+              audience: state.settings.defaultPostAudience || "public",
+              feeling,
+              textAr: txt,
+              textEn: txt,
+              mediaType: finalMediaType,
+              mediaUrl: finalMediaUrl,
+              likes: 0,
+              liked: false,
+              userReaction: null,
+              reactions: { like: 0, love: 0, haha: 0, wow: 0 },
+              trending: false,
+              time: t("الآن", "Just now"),
+              comments: []
+            };
+            state.posts.unshift(newPost);
+            state.modal = null;
+            resetComposerDraft();
+            saveState();
+            render();
+            showToast(t("تم نشر المنشور", "Post published"));
+            if (window.NadeemApiClient && typeof window.NadeemApiClient.createPost === "function") {
+              window.NadeemApiClient.createPost(newPost).catch(() => {});
             }
           });
         }
 
-        const openStoryBtns = [
-          document.getElementById("openStoryCreatorBtn"),
-          document.getElementById("openStoryCreatorBtnTop"),
-          document.getElementById("storyAddTile")
-        ].filter(Boolean);
+        const openStoryBtns = [document.getElementById("openStoryCreatorBtn"), document.getElementById("openStoryCreatorBtnTop"), document.getElementById("storyAddTile")].filter(Boolean);
         openStoryBtns.forEach((b) => b.addEventListener("click", () => { state.modal = { type: "storyCreator" }; render(); }));
 
         const storyForm = document.getElementById("storyForm");
@@ -2362,14 +2161,7 @@
             e.preventDefault();
             const txt = (document.getElementById("storyTextInput").value || "").trim();
             if (!txt) return;
-            state.stories.unshift({
-              id: "s_" + Date.now(),
-              authorId: state.currentUser.id,
-              textAr: txt,
-              textEn: txt,
-              bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)",
-              time: t("الآن", "Just now")
-            });
+            state.stories.unshift({ id: "s_" + Date.now(), authorId: state.currentUser.id, textAr: txt, textEn: txt, bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: t("الآن", "Just now") });
             state.modal = null;
             saveState();
             render();
@@ -2377,102 +2169,105 @@
           });
         }
 
-        document.querySelectorAll("[data-open-story]").forEach((el) => {
-          el.addEventListener("click", () => {
-            state.activeStoryId = el.getAttribute("data-open-story");
-            render();
-          });
-        });
-
+        document.querySelectorAll("[data-open-story]").forEach((el) => el.addEventListener("click", () => { state.activeStoryId = el.getAttribute("data-open-story"); render(); }));
         const closeStoryViewerBtn = document.getElementById("closeStoryViewerBtn");
-        if (closeStoryViewerBtn) {
-          closeStoryViewerBtn.addEventListener("click", () => {
-            state.activeStoryId = null;
-            render();
-          });
-        }
+        if (closeStoryViewerBtn) closeStoryViewerBtn.addEventListener("click", () => { state.activeStoryId = null; render(); });
 
-        document.querySelectorAll("[data-feed-mode]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.feedMode = btn.getAttribute("data-feed-mode");
-            saveState();
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-category]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.selectedCategory = btn.getAttribute("data-category");
-            saveState();
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-react-post]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            setPostReaction(btn.getAttribute("data-react-post"), btn.getAttribute("data-react-type"));
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-save-post]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            toggleSavePost(btn.getAttribute("data-save-post"));
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-comment-post]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.modal = { type: "comments", postId: btn.getAttribute("data-comment-post") };
-            render();
-          });
-        });
+        document.querySelectorAll("[data-feed-mode]").forEach((btn) => btn.addEventListener("click", () => { state.feedMode = btn.getAttribute("data-feed-mode"); saveState(); render(); }));
+        document.querySelectorAll("[data-category]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCategory = btn.getAttribute("data-category"); saveState(); render(); }));
+        document.querySelectorAll("[data-react-post]").forEach((btn) => btn.addEventListener("click", () => { setPostReaction(btn.getAttribute("data-react-post"), btn.getAttribute("data-react-type")); render(); }));
+        document.querySelectorAll("[data-save-post]").forEach((btn) => btn.addEventListener("click", () => { toggleSavePost(btn.getAttribute("data-save-post")); render(); }));
+        document.querySelectorAll("[data-comment-post]").forEach((btn) => btn.addEventListener("click", () => { state.modal = { type: "comments", postId: btn.getAttribute("data-comment-post") }; render(); }));
 
         const addCommentForm = document.getElementById("addCommentForm");
         if (addCommentForm && state.modal && state.modal.postId) {
-          addCommentForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const inp = document.getElementById("commentTextInput");
-            addComment(state.modal.postId, inp.value || "");
-            render();
-          });
+          addCommentForm.addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("commentTextInput"); addComment(state.modal.postId, inp.value || ""); render(); });
         }
 
-        document.querySelectorAll("[data-post-menu]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.modal = { type: "postMenu", postId: btn.getAttribute("data-post-menu") };
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-report-post]").forEach((btn) => {
-          btn.addEventListener("click", () => reportPost(btn.getAttribute("data-report-post"), "quick_report"));
-        });
+        document.querySelectorAll("[data-post-menu]").forEach((btn) => btn.addEventListener("click", () => { state.modal = { type: "postMenu", postId: btn.getAttribute("data-post-menu") }; render(); }));
+        document.querySelectorAll("[data-report-post]").forEach((btn) => btn.addEventListener("click", () => reportPost(btn.getAttribute("data-report-post"), "quick_report")));
 
         const menuEditPostBtn = document.getElementById("menuEditPostBtn");
         if (menuEditPostBtn && state.modal && state.modal.postId) {
-          menuEditPostBtn.addEventListener("click", () => { state.modal = { type: "editPost", postId: state.modal.postId }; render(); });
-        }
-
-        const editPostForm = document.getElementById("editPostForm");
-        if (editPostForm && state.modal && state.modal.postId) {
-          editPostForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            editPost(state.modal.postId, document.getElementById("editPostTextarea").value || "");
+          menuEditPostBtn.addEventListener("click", () => {
+            const p = state.posts.find((item) => item.id === state.modal.postId);
+            editorDraft.editPostMediaType = (p && p.mediaType) || "none";
+            editorDraft.editPostMediaUrl = (p && p.mediaUrl) || "";
+            editorDraft.editPostRotation = 0;
+            editorDraft.editPostText = "";
+            editorDraft.editPostTextPos = "bottom";
+            editorDraft.editPostTextColor = "#ffffff";
+            state.modal = { type: "editPost", postId: state.modal.postId };
             render();
           });
         }
 
-        const menuDeletePostBtn = document.getElementById("menuDeletePostBtn");
-        if (menuDeletePostBtn && state.modal && state.modal.postId) {
-          menuDeletePostBtn.addEventListener("click", () => { deletePost(state.modal.postId); render(); });
+        const editPostMediaInput = document.getElementById("editPostMediaInput");
+        if (editPostMediaInput) {
+          editPostMediaInput.addEventListener("change", () => {
+            const file = editPostMediaInput.files && editPostMediaInput.files[0];
+            if (!file) return;
+            readMediaFile(file, (mType, dataUrl) => {
+              editorDraft.editPostMediaType = mType;
+              editorDraft.editPostMediaUrl = dataUrl;
+              editorDraft.editPostRotation = 0;
+              editorDraft.editPostText = "";
+              render();
+            });
+          });
         }
 
-        const menuReportPostBtn = document.getElementById("menuReportPostBtn");
-        if (menuReportPostBtn && state.modal && state.modal.postId) {
-          menuReportPostBtn.addEventListener("click", () => { reportPost(state.modal.postId, "menu_report"); render(); });
+        bindEditorControls(
+          "editImg",
+          () => editorDraft.editPostMediaUrl,
+          (v) => { editorDraft.editPostMediaUrl = v; if (!v) editorDraft.editPostMediaType = "none"; },
+          () => editorDraft.editPostRotation,
+          (v) => { editorDraft.editPostRotation = v; },
+          () => editorDraft.editPostText,
+          (v) => { editorDraft.editPostText = v; },
+          () => editorDraft.editPostTextPos,
+          (v) => { editorDraft.editPostTextPos = v; },
+          () => editorDraft.editPostTextColor,
+          (v) => { editorDraft.editPostTextColor = v; },
+          1080
+        );
+
+        const editPostForm = document.getElementById("editPostForm");
+        if (editPostForm && state.modal && state.modal.postId) {
+          editPostForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const post = state.posts.find((p) => p.id === state.modal.postId);
+            if (!post) return;
+            const newText = (document.getElementById("editPostTextarea").value || "").trim();
+            if (isAr()) post.textAr = newText; else post.textEn = newText;
+
+            let finalMediaType = editorDraft.editPostMediaType || "none";
+            let finalMediaUrl = editorDraft.editPostMediaUrl || "";
+            if (finalMediaType === "image" && finalMediaUrl) {
+              const rot = document.getElementById("editImgRot") ? Number(document.getElementById("editImgRot").value || 0) : editorDraft.editPostRotation;
+              const pos = document.getElementById("editImgPos") ? document.getElementById("editImgPos").value : editorDraft.editPostTextPos;
+              const ovTxt = document.getElementById("editImgText") ? document.getElementById("editImgText").value : editorDraft.editPostText;
+              const ovCol = document.getElementById("editImgColor") ? document.getElementById("editImgColor").value : editorDraft.editPostTextColor;
+              if (rot || (ovTxt && ovTxt.trim())) {
+                try { finalMediaUrl = await editImageOnCanvas(finalMediaUrl, { rotationDeg: rot, position: pos, text: ovTxt, textColor: ovCol, maxWidth: 1080 }); } catch (_) {}
+              }
+            }
+            post.mediaType = finalMediaUrl ? finalMediaType : "none";
+            post.mediaUrl = finalUrlOrEmpty(finalMediaUrl);
+            state.modal = null;
+            saveState();
+            render();
+            showToast(t("تم تحديث المنشور", "Post updated"));
+          });
         }
+
+        function finalUrlOrEmpty(u) { return u || ""; }
+
+        const menuDeletePostBtn = document.getElementById("menuDeletePostBtn");
+        if (menuDeletePostBtn && state.modal && state.modal.postId) menuDeletePostBtn.addEventListener("click", () => { deletePost(state.modal.postId); render(); });
+
+        const menuReportPostBtn = document.getElementById("menuReportPostBtn");
+        if (menuReportPostBtn && state.modal && state.modal.postId) menuReportPostBtn.addEventListener("click", () => { reportPost(state.modal.postId, "menu_report"); render(); });
 
         const menuBlockAuthorBtn = document.getElementById("menuBlockAuthorBtn");
         if (menuBlockAuthorBtn && state.modal && state.modal.postId) {
@@ -2484,129 +2279,51 @@
           });
         }
 
-        document.querySelectorAll("[data-open-user]").forEach((el) => {
-          el.addEventListener("click", () => { state.modal = { type: "userPreview", userId: el.getAttribute("data-open-user") }; render(); });
-        });
-
-        document.querySelectorAll("[data-follow-user]").forEach((btn) => {
-          btn.addEventListener("click", () => { toggleFollowUser(btn.getAttribute("data-follow-user")); render(); });
-        });
-
-        document.querySelectorAll("[data-block-user]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const uid = btn.getAttribute("data-block-user");
-            state.modal = null;
-            toggleBlockUser(uid);
-            render();
-          });
-        });
-
-        document.querySelectorAll("[data-toggle-group]").forEach((btn) => {
-          btn.addEventListener("click", () => { toggleGroupJoin(btn.getAttribute("data-toggle-group")); render(); });
-        });
+        document.querySelectorAll("[data-open-user]").forEach((el) => el.addEventListener("click", () => { state.modal = { type: "userPreview", userId: el.getAttribute("data-open-user") }; render(); }));
+        document.querySelectorAll("[data-follow-user]").forEach((btn) => btn.addEventListener("click", () => { toggleFollowUser(btn.getAttribute("data-follow-user")); render(); }));
+        document.querySelectorAll("[data-block-user]").forEach((btn) => btn.addEventListener("click", () => { const uid = btn.getAttribute("data-block-user"); state.modal = null; toggleBlockUser(uid); render(); }));
+        document.querySelectorAll("[data-toggle-group]").forEach((btn) => btn.addEventListener("click", () => { toggleGroupJoin(btn.getAttribute("data-toggle-group")); render(); }));
 
         const createGroupForm = document.getElementById("createGroupForm");
         if (createGroupForm) {
-          createGroupForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const inp = document.getElementById("newGroupNameInput");
-            createGroup(inp.value || "");
-            inp.value = "";
-            render();
-          });
+          createGroupForm.addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("newGroupNameInput"); createGroup(inp.value || ""); inp.value = ""; render(); });
         }
 
         const chatSearchInput = document.getElementById("chatSearchInput");
         if (chatSearchInput) {
-          chatSearchInput.addEventListener("input", (e) => {
-            state.chatSearchQuery = e.target.value || "";
-            render();
-            const reInp = document.getElementById("chatSearchInput");
-            if (reInp) { reInp.focus(); reInp.setSelectionRange(reInp.value.length, reInp.value.length); }
-          });
+          chatSearchInput.addEventListener("input", (e) => { state.chatSearchQuery = e.target.value || ""; render(); const reInp = document.getElementById("chatSearchInput"); if (reInp) { reInp.focus(); reInp.setSelectionRange(reInp.value.length, reInp.value.length); } });
         }
 
         const backHomeFromChatListBtn = document.getElementById("backHomeFromChatListBtn");
-        if (backHomeFromChatListBtn) {
-          backHomeFromChatListBtn.addEventListener("click", () => { state.activeTab = "home"; state.chatViewMode = "list"; saveState(); render(); });
-        }
+        if (backHomeFromChatListBtn) backHomeFromChatListBtn.addEventListener("click", () => { state.activeTab = "home"; state.chatViewMode = "list"; saveState(); render(); });
 
-        document.querySelectorAll("[data-open-chat]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const uid = btn.getAttribute("data-open-chat");
-            state.activeChatUserId = uid;
-            state.activeTab = "chat";
-            state.chatViewMode = "room";
-            state.modal = null;
-            if (state.chats[uid]) state.chats[uid].forEach((m) => { if (m.sender === "them") m.read = true; });
-            saveState();
-            render();
-          });
-        });
+        document.querySelectorAll("[data-open-chat]").forEach((btn) => btn.addEventListener("click", () => {
+          const uid = btn.getAttribute("data-open-chat");
+          state.activeChatUserId = uid; state.activeTab = "chat"; state.chatViewMode = "room"; state.modal = null;
+          if (state.chats[uid]) state.chats[uid].forEach((m) => { if (m.sender === "them") m.read = true; });
+          saveState(); render();
+        }));
 
         const backToChatListBtn = document.getElementById("backToChatListBtn");
-        if (backToChatListBtn) {
-          backToChatListBtn.addEventListener("click", () => { state.chatViewMode = "list"; saveState(); render(); });
-        }
+        if (backToChatListBtn) backToChatListBtn.addEventListener("click", () => { state.chatViewMode = "list"; saveState(); render(); });
 
         const chatSendForm = document.getElementById("chatSendForm");
         if (chatSendForm) {
-          chatSendForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const inp = document.getElementById("chatMessageInput");
-            const txt = (inp.value || "").trim();
-            if (!txt) return;
-            sendChatMessage(state.activeChatUserId, txt, "text", "");
-            inp.value = "";
-            render();
-          });
+          chatSendForm.addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("chatMessageInput"); const txt = (inp.value || "").trim(); if (!txt) return; sendChatMessage(state.activeChatUserId, txt, "text", ""); inp.value = ""; render(); });
         }
 
         const chatAttachBtn = document.getElementById("chatAttachBtn");
         const chatFileInput = document.getElementById("chatFileInput");
         if (chatAttachBtn && chatFileInput) {
           chatAttachBtn.addEventListener("click", () => chatFileInput.click());
-          chatFileInput.addEventListener("change", () => {
-            const file = chatFileInput.files && chatFileInput.files[0];
-            if (!file) return;
-            readMediaFile(file, (mType, dataUrl) => {
-              sendChatMessage(state.activeChatUserId, "", mType, dataUrl);
-              render();
-            });
-          });
+          chatFileInput.addEventListener("change", () => { const file = chatFileInput.files && chatFileInput.files[0]; if (!file) return; readMediaFile(file, (mType, dataUrl) => { sendChatMessage(state.activeChatUserId, "", mType, dataUrl); render(); }); });
         }
 
-        document.querySelectorAll("[data-insert-emoji]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const inp = document.getElementById("chatMessageInput");
-            if (inp) { inp.value = (inp.value || "") + btn.getAttribute("data-insert-emoji"); inp.focus(); }
-          });
-        });
-
-        document.querySelectorAll("[data-pin-msg]").forEach((el) => {
-          el.addEventListener("click", () => {
-            const uid = state.activeChatUserId;
-            if (!state.chatSettings[uid]) state.chatSettings[uid] = { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" };
-            state.chatSettings[uid].pinnedText = el.getAttribute("data-pin-msg") || "";
-            saveState();
-            render();
-            showToast(t("تم تثبيت الرسالة", "Message pinned"));
-          });
-        });
-
+        document.querySelectorAll("[data-insert-emoji]").forEach((btn) => btn.addEventListener("click", () => { const inp = document.getElementById("chatMessageInput"); if (inp) { inp.value = (inp.value || "") + btn.getAttribute("data-insert-emoji"); inp.focus(); } }));
+        document.querySelectorAll("[data-pin-msg]").forEach((el) => el.addEventListener("click", () => { const uid = state.activeChatUserId; if (!state.chatSettings[uid]) state.chatSettings[uid] = { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" }; state.chatSettings[uid].pinnedText = el.getAttribute("data-pin-msg") || ""; saveState(); render(); showToast(t("تم تثبيت الرسالة", "Message pinned")); }));
         const unpinChatMsgBtn = document.getElementById("unpinChatMsgBtn");
-        if (unpinChatMsgBtn) {
-          unpinChatMsgBtn.addEventListener("click", () => {
-            const uid = state.activeChatUserId;
-            if (state.chatSettings[uid]) state.chatSettings[uid].pinnedText = "";
-            saveState();
-            render();
-          });
-        }
-
-        document.querySelectorAll("[data-del-msg]").forEach((el) => {
-          el.addEventListener("click", () => { deleteMessage(state.activeChatUserId, el.getAttribute("data-del-msg")); render(); });
-        });
+        if (unpinChatMsgBtn) unpinChatMsgBtn.addEventListener("click", () => { const uid = state.activeChatUserId; if (state.chatSettings[uid]) state.chatSettings[uid].pinnedText = ""; saveState(); render(); });
+        document.querySelectorAll("[data-del-msg]").forEach((el) => el.addEventListener("click", () => { deleteMessage(state.activeChatUserId, el.getAttribute("data-del-msg")); render(); }));
 
         const openChatPrefsBtn = document.getElementById("openChatPrefsBtn");
         if (openChatPrefsBtn) openChatPrefsBtn.addEventListener("click", () => { state.modal = { type: "chatPrefs" }; render(); });
@@ -2619,51 +2336,101 @@
             state.chatSettings[uid].muted = Boolean(document.getElementById("chatPrefMute").checked);
             state.chatSettings[uid].disappearing = Boolean(document.getElementById("chatPrefDisappear").checked);
             state.chatSettings[uid].theme = document.getElementById("chatPrefTheme").value || "default";
-            state.modal = null;
-            saveState();
-            render();
-            showToast(t("تم حفظ إعدادات المحادثة", "Chat settings saved"));
+            state.modal = null; saveState(); render(); showToast(t("تم حفظ إعدادات المحادثة", "Chat settings saved"));
           });
         }
 
         const startCallBtn = document.getElementById("startCallBtn");
-        if (startCallBtn) {
-          startCallBtn.addEventListener("click", () => {
-            state.modal = { type: "callOverlay", userId: state.activeChatUserId };
-            SoundEngine.startRingtone();
-            render();
-          });
-        }
-
+        if (startCallBtn) startCallBtn.addEventListener("click", () => { state.modal = { type: "callOverlay", userId: state.activeChatUserId }; SoundEngine.startRingtone(); render(); });
         const endCallBtn = document.getElementById("endCallBtn");
-        if (endCallBtn) {
-          endCallBtn.addEventListener("click", () => { SoundEngine.stopRingtone(); state.modal = null; render(); });
-        }
+        if (endCallBtn) endCallBtn.addEventListener("click", () => { SoundEngine.stopRingtone(); state.modal = null; render(); });
 
         const globalSearchInput = document.getElementById("globalSearchInput");
         if (globalSearchInput) {
-          globalSearchInput.addEventListener("input", (e) => {
-            state.searchQuery = e.target.value || "";
-            render();
-            const reInp = document.getElementById("globalSearchInput");
-            if (reInp) { reInp.focus(); reInp.setSelectionRange(reInp.value.length, reInp.value.length); }
+          globalSearchInput.addEventListener("input", (e) => { state.searchQuery = e.target.value || ""; render(); const reInp = document.getElementById("globalSearchInput"); if (reInp) { reInp.focus(); reInp.setSelectionRange(reInp.value.length, reInp.value.length); } });
+        }
+        document.querySelectorAll("[data-search-filter]").forEach((btn) => btn.addEventListener("click", () => { state.searchFilter = btn.getAttribute("data-search-filter"); render(); }));
+        document.querySelectorAll("[data-profile-sub]").forEach((btn) => btn.addEventListener("click", () => { state.profileSubTab = btn.getAttribute("data-profile-sub"); render(); }));
+
+        const editProfileBtns = [document.getElementById("editProfileBtn"), document.getElementById("editAboutBtn")].filter(Boolean);
+        editProfileBtns.forEach((b) => b.addEventListener("click", () => {
+          editorDraft.profileAvatarUrl = state.currentUser.avatarUrl || "";
+          editorDraft.profileAvatarRotation = 0;
+          editorDraft.profileAvatarText = "";
+          editorDraft.profileAvatarPos = "bottom";
+          editorDraft.profileAvatarColor = "#ffffff";
+
+          editorDraft.profileCoverUrl = state.currentUser.coverUrl || "";
+          editorDraft.profileCoverRotation = 0;
+          editorDraft.profileCoverText = "";
+          editorDraft.profileCoverPos = "bottom";
+          editorDraft.profileCoverColor = "#ffffff";
+
+          state.modal = { type: "editProfile" };
+          render();
+        }));
+
+        const profAvatarInput = document.getElementById("profAvatarInput");
+        if (profAvatarInput) {
+          profAvatarInput.addEventListener("change", () => {
+            const file = profAvatarInput.files && profAvatarInput.files[0];
+            if (!file) return;
+            readMediaFile(file, (_, dataUrl) => {
+              editorDraft.profileAvatarUrl = dataUrl;
+              editorDraft.profileAvatarRotation = 0;
+              editorDraft.profileAvatarText = "";
+              render();
+            });
           });
         }
 
-        document.querySelectorAll("[data-search-filter]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.searchFilter = btn.getAttribute("data-search-filter"); render(); });
-        });
+        const profCoverInput = document.getElementById("profCoverInput");
+        if (profCoverInput) {
+          profCoverInput.addEventListener("change", () => {
+            const file = profCoverInput.files && profCoverInput.files[0];
+            if (!file) return;
+            readMediaFile(file, (_, dataUrl) => {
+              editorDraft.profileCoverUrl = dataUrl;
+              editorDraft.profileCoverRotation = 0;
+              editorDraft.profileCoverText = "";
+              render();
+            });
+          });
+        }
 
-        document.querySelectorAll("[data-profile-sub]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.profileSubTab = btn.getAttribute("data-profile-sub"); render(); });
-        });
+        bindEditorControls(
+          "profAv",
+          () => editorDraft.profileAvatarUrl,
+          (v) => { editorDraft.profileAvatarUrl = v; },
+          () => editorDraft.profileAvatarRotation,
+          (v) => { editorDraft.profileAvatarRotation = v; },
+          () => editorDraft.profileAvatarText,
+          (v) => { editorDraft.profileAvatarText = v; },
+          () => editorDraft.profileAvatarPos,
+          (v) => { editorDraft.profileAvatarPos = v; },
+          () => editorDraft.profileAvatarColor,
+          (v) => { editorDraft.profileAvatarColor = v; },
+          512
+        );
 
-        const editProfileBtns = [document.getElementById("editProfileBtn"), document.getElementById("editAboutBtn")].filter(Boolean);
-        editProfileBtns.forEach((b) => b.addEventListener("click", () => { state.modal = { type: "editProfile" }; render(); }));
+        bindEditorControls(
+          "profCov",
+          () => editorDraft.profileCoverUrl,
+          (v) => { editorDraft.profileCoverUrl = v; },
+          () => editorDraft.profileCoverRotation,
+          (v) => { editorDraft.profileCoverRotation = v; },
+          () => editorDraft.profileCoverText,
+          (v) => { editorDraft.profileCoverText = v; },
+          () => editorDraft.profileCoverPos,
+          (v) => { editorDraft.profileCoverPos = v; },
+          () => editorDraft.profileCoverColor,
+          (v) => { editorDraft.profileCoverColor = v; },
+          1200
+        );
 
         const editProfileForm = document.getElementById("editProfileForm");
         if (editProfileForm) {
-          editProfileForm.addEventListener("submit", (e) => {
+          editProfileForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const nameArVal = (document.getElementById("profNameAr").value || "").trim();
             const nameEnVal = (document.getElementById("profNameEn").value || "").trim();
@@ -2674,6 +2441,31 @@
             if (nameEnVal) state.currentUser.nameEn = nameEnVal;
             if (isAr()) { state.currentUser.bioAr = bioVal; state.currentUser.cityAr = cityVal; state.currentUser.workAr = workVal; }
             else { state.currentUser.bioEn = bioVal; state.currentUser.cityEn = cityVal; state.currentUser.workEn = workVal; }
+
+            let finalAvatar = editorDraft.profileAvatarUrl || "";
+            if (finalAvatar) {
+              const rot = document.getElementById("profAvRot") ? Number(document.getElementById("profAvRot").value || 0) : editorDraft.profileAvatarRotation;
+              const pos = document.getElementById("profAvPos") ? document.getElementById("profAvPos").value : editorDraft.profileAvatarPos;
+              const ovTxt = document.getElementById("profAvText") ? document.getElementById("profAvText").value : editorDraft.profileAvatarText;
+              const ovCol = document.getElementById("profAvColor") ? document.getElementById("profAvColor").value : editorDraft.profileAvatarColor;
+              if (rot || (ovTxt && ovTxt.trim())) {
+                try { finalAvatar = await editImageOnCanvas(finalAvatar, { rotationDeg: rot, position: pos, text: ovTxt, textColor: ovCol, maxWidth: 512 }); } catch (_) {}
+              }
+            }
+
+            let finalCover = editorDraft.profileCoverUrl || "";
+            if (finalCover) {
+              const rot = document.getElementById("profCovRot") ? Number(document.getElementById("profCovRot").value || 0) : editorDraft.profileCoverRotation;
+              const pos = document.getElementById("profCovPos") ? document.getElementById("profCovPos").value : editorDraft.profileCoverPos;
+              const ovTxt = document.getElementById("profCovText") ? document.getElementById("profCovText").value : editorDraft.profileCoverText;
+              const ovCol = document.getElementById("profCovColor") ? document.getElementById("profCovColor").value : editorDraft.profileCoverColor;
+              if (rot || (ovTxt && ovTxt.trim())) {
+                try { finalCover = await editImageOnCanvas(finalCover, { rotationDeg: rot, position: pos, text: ovTxt, textColor: ovCol, maxWidth: 1200 }); } catch (_) {}
+              }
+            }
+
+            state.currentUser.avatarUrl = finalAvatar;
+            state.currentUser.coverUrl = finalCover;
             state.modal = null;
             saveState();
             render();
@@ -2682,53 +2474,30 @@
         }
 
         const settingLangSelect = document.getElementById("settingLangSelect");
-        if (settingLangSelect) {
-          settingLangSelect.addEventListener("change", (e) => { state.settings.lang = e.target.value === "en" ? "en" : "ar"; saveState(); render(); });
-        }
-
+        if (settingLangSelect) settingLangSelect.addEventListener("change", (e) => { state.settings.lang = e.target.value === "en" ? "en" : "ar"; saveState(); render(); });
         const settingThemeToggle = document.getElementById("settingThemeToggle");
-        if (settingThemeToggle) {
-          settingThemeToggle.addEventListener("change", (e) => { state.settings.theme = e.target.checked ? "dark" : "light"; saveState(); render(); });
-        }
-
+        if (settingThemeToggle) settingThemeToggle.addEventListener("change", (e) => { state.settings.theme = e.target.checked ? "dark" : "light"; saveState(); render(); });
         const settingSoundToggle = document.getElementById("settingSoundToggle");
-        if (settingSoundToggle) {
-          settingSoundToggle.addEventListener("change", (e) => { state.settings.soundEffects = Boolean(e.target.checked); saveState(); render(); });
-        }
-
+        if (settingSoundToggle) settingSoundToggle.addEventListener("change", (e) => { state.settings.soundEffects = Boolean(e.target.checked); saveState(); render(); });
         const settingPrivateToggle = document.getElementById("settingPrivateToggle");
-        if (settingPrivateToggle) {
-          settingPrivateToggle.addEventListener("change", (e) => { state.settings.privateAccount = Boolean(e.target.checked); saveState(); });
-        }
-
+        if (settingPrivateToggle) settingPrivateToggle.addEventListener("change", (e) => { state.settings.privateAccount = Boolean(e.target.checked); saveState(); });
         const settingActiveStatusToggle = document.getElementById("settingActiveStatusToggle");
-        if (settingActiveStatusToggle) {
-          settingActiveStatusToggle.addEventListener("change", (e) => { state.settings.showActiveStatus = Boolean(e.target.checked); saveState(); });
-        }
-
+        if (settingActiveStatusToggle) settingActiveStatusToggle.addEventListener("change", (e) => { state.settings.showActiveStatus = Boolean(e.target.checked); saveState(); });
         const settingReadReceiptsToggle = document.getElementById("settingReadReceiptsToggle");
-        if (settingReadReceiptsToggle) {
-          settingReadReceiptsToggle.addEventListener("change", (e) => { state.settings.readReceipts = Boolean(e.target.checked); saveState(); render(); });
-        }
+        if (settingReadReceiptsToggle) settingReadReceiptsToggle.addEventListener("change", (e) => { state.settings.readReceipts = Boolean(e.target.checked); saveState(); render(); });
 
         const testBackendHealthBtn = document.getElementById("testBackendHealthBtn");
         if (testBackendHealthBtn) {
           testBackendHealthBtn.addEventListener("click", async () => {
             const urlInp = document.getElementById("backendServerUrlInput");
-            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) {
-              window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
-            }
+            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
             showToast(t("جاري فحص اتصال الخادم...", "Checking server connection..."));
             try {
               const res = await window.NadeemApiClient.health();
               const statusText = (res && (res.status || (res.data && res.data.status))) || (res && res.ok ? "OK" : "OK");
               showToast(t("الخادم متصل ويعمل: ", "Server online: ") + statusText);
             } catch (err) {
-              console.error("Health check error:", err);
-              showToast(
-                t("تعذر الوصول للخادم حالياً: ", "Unable to reach server: ") +
-                  (err && err.message ? err.message : "Network error")
-              );
+              showToast(t("تعذر الوصول للخادم حالياً: ", "Unable to reach server: ") + (err && err.message ? err.message : "Network error"));
             }
           });
         }
@@ -2737,17 +2506,9 @@
         if (syncPushServerBtn) {
           syncPushServerBtn.addEventListener("click", async () => {
             const urlInp = document.getElementById("backendServerUrlInput");
-            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) {
-              window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
-            }
+            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
             try {
-              await window.NadeemApiClient.pushSnapshot({
-                userId: state.currentUser.id,
-                updatedAt: new Date().toISOString(),
-                posts: state.posts,
-                groups: state.groups,
-                profile: state.currentUser
-              });
+              await window.NadeemApiClient.pushSnapshot({ userId: state.currentUser.id, updatedAt: new Date().toISOString(), posts: state.posts, groups: state.groups, profile: state.currentUser });
               showToast(t("تمت مزامنة البيانات للخادم", "Synced data to server"));
             } catch (err) {
               showToast(t("فشلت المزامنة مع الخادم: ", "Server sync failed: ") + (err && err.message ? err.message : "Network error"));
@@ -2759,17 +2520,14 @@
         if (syncPullServerBtn) {
           syncPullServerBtn.addEventListener("click", async () => {
             const urlInp = document.getElementById("backendServerUrlInput");
-            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) {
-              window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
-            }
+            if (urlInp && window.NadeemApiClient && urlInp.value.trim()) window.NadeemApiClient.configure({ baseUrl: urlInp.value.trim() });
             try {
               const res = await window.NadeemApiClient.pullSnapshot(state.currentUser.id);
               if (res && res.snapshot) {
                 if (Array.isArray(res.snapshot.posts) && res.snapshot.posts.length) state.posts = res.snapshot.posts;
                 if (Array.isArray(res.snapshot.groups) && res.snapshot.groups.length) state.groups = res.snapshot.groups;
-                saveState();
-                render();
-                showToast(t("تم سحب البيانات من الخادم", "Pulled data from server"));
+                if (res.snapshot.profile && typeof res.snapshot.profile === "object") state.currentUser = { ...state.currentUser, ...res.snapshot.profile };
+                saveState(); render(); showToast(t("تم سحب البيانات من الخادم", "Pulled data from server"));
               } else {
                 showToast(t("لا توجد نسخة محفوظة على الخادم بعد", "No server snapshot yet"));
               }
@@ -2780,13 +2538,7 @@
         }
 
         const saveRemoteSyncBtn = document.getElementById("saveRemoteSyncBtn");
-        if (saveRemoteSyncBtn) {
-          saveRemoteSyncBtn.addEventListener("click", () => {
-            const ep = (document.getElementById("remoteEndpointInput").value || "").trim();
-            NadeemDB.setRemoteConfig({ endpoint: ep, autoSync: Boolean(ep) });
-            showToast(t("تم حفظ إعداد المزامنة", "Sync configuration saved"));
-          });
-        }
+        if (saveRemoteSyncBtn) saveRemoteSyncBtn.addEventListener("click", () => { const ep = (document.getElementById("remoteEndpointInput").value || "").trim(); NadeemDB.setRemoteConfig({ endpoint: ep, autoSync: Boolean(ep) }); showToast(t("تم حفظ إعداد المزامنة", "Sync configuration saved")); });
 
         const exportBackupJsonBtn = document.getElementById("exportBackupJsonBtn");
         if (exportBackupJsonBtn) exportBackupJsonBtn.addEventListener("click", () => NadeemDB.exportJSONFile(state));
@@ -2795,18 +2547,9 @@
         if (openBlockedListBtn) openBlockedListBtn.addEventListener("click", () => { state.modal = { type: "blockedList" }; render(); });
 
         const logoutBtn = document.getElementById("logoutBtn");
-        if (logoutBtn) {
-          logoutBtn.addEventListener("click", () => { state.isAuthenticated = false; state.modal = null; saveState(); render(); });
-        }
+        if (logoutBtn) logoutBtn.addEventListener("click", () => { state.isAuthenticated = false; state.modal = null; saveState(); render(); });
 
-        document.querySelectorAll("[data-lightbox]").forEach((el) => {
-          el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            state.lightboxSrc = el.getAttribute("data-lightbox");
-            render();
-          });
-        });
-
+        document.querySelectorAll("[data-lightbox]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); state.lightboxSrc = el.getAttribute("data-lightbox"); render(); }));
         const closeLightboxBtn = document.getElementById("closeLightboxBtn");
         if (closeLightboxBtn) closeLightboxBtn.addEventListener("click", () => { state.lightboxSrc = null; render(); });
 
@@ -2814,11 +2557,7 @@
         if (closeModalBtn) closeModalBtn.addEventListener("click", () => { SoundEngine.stopRingtone(); state.modal = null; render(); });
 
         const modalBackdrop = document.getElementById("modalBackdrop");
-        if (modalBackdrop) {
-          modalBackdrop.addEventListener("click", (e) => {
-            if (e.target === modalBackdrop) { SoundEngine.stopRingtone(); state.modal = null; render(); }
-          });
-        }
+        if (modalBackdrop) modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) { SoundEngine.stopRingtone(); state.modal = null; render(); } });
       }
 
       setInterval(() => cleanupExpiredMessages(false), 5000);
