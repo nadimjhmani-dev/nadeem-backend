@@ -18,7 +18,13 @@ app.use(express.static(process.cwd()));
 function loadStore() {
   try {
     if (fs.existsSync(DATA_FILE)) {
-      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+      const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+      return {
+        users: Array.isArray(parsed.users) ? parsed.users : [],
+        posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+        reports: Array.isArray(parsed.reports) ? parsed.reports : [],
+        snapshots: parsed.snapshots && typeof parsed.snapshots === "object" ? parsed.snapshots : {}
+      };
     }
   } catch (_) {}
   return { users: [], posts: [], reports: [], snapshots: {} };
@@ -30,9 +36,20 @@ function saveStore(store) {
   } catch (_) {}
 }
 
+function sanitizeUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    handle: user.handle,
+    email: user.email || "",
+    phone: user.phone || "",
+    profile: user.profile || {}
+  };
+}
+
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) {
     return res.status(401).json({ error: "غير مصرح بالدخول" });
   }
@@ -68,22 +85,23 @@ app.post("/api/auth/register", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(String(password), 10);
+  const cleanHandle = String(handle || "@user").trim();
+  const normalizedHandle = cleanHandle.startsWith("@") ? cleanHandle : `@${cleanHandle}`;
+
   const user = {
     id: "u_" + Date.now(),
     name: String(name || "مستخدم نديم").trim(),
-    handle: String(handle || "@user").trim(),
+    handle: normalizedHandle,
     email: cleanEmail,
     phone: cleanPhone,
-    passwordHash
+    passwordHash,
+    profile: {}
   };
   store.users.push(user);
   saveStore(store);
 
   const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: "7d" });
-  res.status(201).json({
-    token,
-    user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone }
-  });
+  res.status(201).json({ token, user: sanitizeUser(user) });
 });
 
 app.post("/api/auth/login", async (req, res) => {
@@ -98,17 +116,30 @@ app.post("/api/auth/login", async (req, res) => {
     return res.status(401).json({ error: "بيانات الدخول غير صحيحة" });
   }
   const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: "7d" });
-  res.json({
-    token,
-    user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone }
-  });
+  res.json({ token, user: sanitizeUser(user) });
 });
 
 app.get("/api/auth/me", authMiddleware, (req, res) => {
   const store = loadStore();
   const user = store.users.find((u) => u.id === req.auth.sub);
   if (!user) return res.status(404).json({ error: "المستخدم غير موجود" });
-  res.json({ user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone } });
+  res.json({ user: sanitizeUser(user) });
+});
+
+app.put("/api/auth/profile", authMiddleware, (req, res) => {
+  const store = loadStore();
+  const user = store.users.find((u) => u.id === req.auth.sub);
+  if (!user) return res.status(404).json({ error: "المستخدم غير موجود" });
+
+  const body = req.body || {};
+  if (typeof body.name === "string" && body.name.trim()) user.name = body.name.trim();
+  if (typeof body.handle === "string" && body.handle.trim()) {
+    const h = body.handle.trim();
+    user.handle = h.startsWith("@") ? h : `@${h}`;
+  }
+  user.profile = Object.assign({}, user.profile || {}, body.profile || body);
+  saveStore(store);
+  res.json({ ok: true, user: sanitizeUser(user) });
 });
 
 app.get("/api/posts", (req, res) => {
@@ -116,39 +147,50 @@ app.get("/api/posts", (req, res) => {
   res.json({ posts: store.posts || [] });
 });
 
-app.post("/api/posts", (req, res) => {
+app.post("/api/posts", authMiddleware, (req, res) => {
   const store = loadStore();
-  const post = Object.assign({ id: "p_" + Date.now(), createdAt: new Date().toISOString() }, req.body || {});
+  const body = req.body || {};
+  const post = Object.assign({}, body, {
+    id: body.id || "p_" + Date.now(),
+    authorId: req.auth.sub,
+    createdAt: new Date().toISOString()
+  });
   store.posts.unshift(post);
   saveStore(store);
   res.status(201).json({ post });
 });
 
-app.post("/api/reports", (req, res) => {
+app.post("/api/reports", authMiddleware, (req, res) => {
   const store = loadStore();
-  store.reports.push(Object.assign({ id: "r_" + Date.now(), createdAt: new Date().toISOString() }, req.body || {}));
+  store.reports.push(
+    Object.assign({}, req.body || {}, {
+      id: "r_" + Date.now(),
+      reporterId: req.auth.sub,
+      createdAt: new Date().toISOString()
+    })
+  );
   saveStore(store);
   res.status(201).json({ ok: true });
 });
 
-app.post("/api/sync/push", (req, res) => {
-  const { userId, posts, groups, profile } = req.body || {};
+app.post("/api/sync/push", authMiddleware, (req, res) => {
+  const { posts, groups, profile } = req.body || {};
   const store = loadStore();
-  const key = userId || "u_me";
+  const key = req.auth.sub;
   store.snapshots[key] = {
-    posts: posts || [],
-    groups: groups || [],
-    profile: profile || {},
+    posts: Array.isArray(posts) ? posts : [],
+    groups: Array.isArray(groups) ? groups : [],
+    profile: profile && typeof profile === "object" ? profile : {},
     updatedAt: new Date().toISOString()
   };
   saveStore(store);
   res.json({ ok: true });
 });
 
-app.get("/api/sync/pull", (req, res) => {
-  const userId = req.query.userId || "u_me";
+app.get("/api/sync/pull", authMiddleware, (req, res) => {
   const store = loadStore();
-  res.json({ snapshot: store.snapshots[userId] || null });
+  const key = req.auth.sub;
+  res.json({ snapshot: store.snapshots[key] || null });
 });
 
 app.get("*", (req, res) => {
