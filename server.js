@@ -1,313 +1,160 @@
-const express = require("express");
-const cors = require("cors");
-const crypto = require("crypto");
-const path = require("path");
+import express from "express";
+import cors from "cors";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import fs from "fs";
+import path from "path";
+import "dotenv/config";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const JWT_SECRET = process.env.JWT_SECRET || "change_me_in_render_env";
+const DATA_FILE = path.join(process.cwd(), "nadeem-data.json");
 
-app.use(cors());
-app.use(express.json({ limit: "10mb" }));
-app.use(express.static(__dirname, { index: false }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
+app.use(express.json({ limit: "8mb" }));
+app.use(express.static(process.cwd()));
 
-// بيانات تجريبية في الذاكرة (للتجربة والتطوير)
-const DEMO_USER_ID = "11111111-1111-4111-8111-111111111111";
-const PEER_USER_ID = "22222222-2222-4222-8222-222222222222";
-
-const db = {
-  users: [
-    {
-      id: DEMO_USER_ID,
-      name: "نديم",
-      username: "@nadeem",
-      email: "nadeem@nadeem.app",
-      password: "password123",
-      bio: "حساب تجريبي لتطبيق نديم"
-    },
-    {
-      id: PEER_USER_ID,
-      name: "صديق نديم",
-      username: "@friend",
-      email: "friend@nadeem.app",
-      password: "password123",
-      bio: "حساب تجريبي ثاني"
-    }
-  ],
-  posts: [
-    {
-      id: crypto.randomUUID(),
-      authorId: DEMO_USER_ID,
-      authorName: "نديم",
-      category: "tech",
-      audience: "public",
-      feeling: "متحمس 🚀",
-      text: "أهلاً بكم في خادم نديم التجريبي",
-      createdAt: new Date().toISOString(),
-      updatedAt: null,
-      reactions: {},
-      comments: []
-    }
-  ],
-  messages: [],
-  groups: [],
-  reports: [],
-  syncSnapshots: {},
-  notifications: [
-    {
-      id: crypto.randomUUID(),
-      text: "مرحباً بك في شبكة نديم",
-      read: false,
-      createdAt: new Date().toISOString()
-    }
-  ],
-  blockedUsers: []
-};
-
-function createToken(userId) {
-  const payload = Buffer.from(JSON.stringify({ userId, iat: Date.now() })).toString("base64url");
-  return `demo.${payload}.sig`;
-}
-
-function getAuthUser(req) {
-  const auth = req.headers.authorization || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
+function loadStore() {
   try {
-    const parsed = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-    return db.users.find((u) => u.id === parsed.userId) || null;
-  } catch {
-    return null;
+    if (fs.existsSync(DATA_FILE)) {
+      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    }
+  } catch (_) {}
+  return { users: [], posts: [], reports: [], snapshots: {} };
+}
+
+function saveStore(store) {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2));
+  } catch (_) {}
+}
+
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!token) {
+    return res.status(401).json({ error: "غير مصرح بالدخول" });
+  }
+  try {
+    req.auth = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch (_) {
+    return res.status(401).json({ error: "جلسة الدخول غير صالحة أو منتهية" });
   }
 }
 
-function requireAuth(req, res, next) {
-  const user = getAuthUser(req);
-  if (!user) {
-    return res.status(401).json({ ok: false, error: "UNAUTHORIZED", message: "يرجى تسجيل الدخول أولاً" });
-  }
-  req.user = user;
-  next();
-}
-
-function purgeExpiredMessages() {
-  const now = Date.now();
-  db.messages = db.messages.filter((m) => !m.expiresAt || new Date(m.expiresAt).getTime() > now);
-}
-
-// الصفحة الرئيسية (واجهة نديم)
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+app.get("/api/health", (req, res) => {
+  res.json({ status: "online", time: new Date().toISOString() });
 });
 
-// فحص صحة الخادم
-app.get("/api/health", (req, res) => {
-  res.json({
-    ok: true,
-    service: "nadeem-api",
-    time: new Date().toISOString()
+app.post("/api/auth/register", async (req, res) => {
+  const { name, handle, email, phone, password } = req.body || {};
+  if (!password || String(password).length < 6) {
+    return res.status(400).json({ error: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+  }
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPhone = String(phone || "").trim();
+  if (!cleanEmail && !cleanPhone) {
+    return res.status(400).json({ error: "أدخل البريد الإلكتروني أو رقم الهاتف" });
+  }
+
+  const store = loadStore();
+  const exists = store.users.find(
+    (u) => (cleanEmail && u.email === cleanEmail) || (cleanPhone && u.phone === cleanPhone)
+  );
+  if (exists) {
+    return res.status(409).json({ error: "الحساب موجود مسبقاً" });
+  }
+
+  const passwordHash = await bcrypt.hash(String(password), 10);
+  const user = {
+    id: "u_" + Date.now(),
+    name: String(name || "مستخدم نديم").trim(),
+    handle: String(handle || "@user").trim(),
+    email: cleanEmail,
+    phone: cleanPhone,
+    passwordHash
+  };
+  store.users.push(user);
+  saveStore(store);
+
+  const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: "7d" });
+  res.status(201).json({
+    token,
+    user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone }
   });
 });
 
-// مزامنة البيانات (Push / Pull)
+app.post("/api/auth/login", async (req, res) => {
+  const { email, phone, password } = req.body || {};
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPhone = String(phone || "").trim();
+  const store = loadStore();
+  const user = store.users.find(
+    (u) => (cleanEmail && u.email === cleanEmail) || (cleanPhone && u.phone === cleanPhone)
+  );
+  if (!user || !(await bcrypt.compare(String(password || ""), user.passwordHash))) {
+    return res.status(401).json({ error: "بيانات الدخول غير صحيحة" });
+  }
+  const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: "7d" });
+  res.json({
+    token,
+    user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone }
+  });
+});
+
+app.get("/api/auth/me", authMiddleware, (req, res) => {
+  const store = loadStore();
+  const user = store.users.find((u) => u.id === req.auth.sub);
+  if (!user) return res.status(404).json({ error: "المستخدم غير موجود" });
+  res.json({ user: { id: user.id, name: user.name, handle: user.handle, email: user.email, phone: user.phone } });
+});
+
+app.get("/api/posts", (req, res) => {
+  const store = loadStore();
+  res.json({ posts: store.posts || [] });
+});
+
+app.post("/api/posts", (req, res) => {
+  const store = loadStore();
+  const post = Object.assign({ id: "p_" + Date.now(), createdAt: new Date().toISOString() }, req.body || {});
+  store.posts.unshift(post);
+  saveStore(store);
+  res.status(201).json({ post });
+});
+
+app.post("/api/reports", (req, res) => {
+  const store = loadStore();
+  store.reports.push(Object.assign({ id: "r_" + Date.now(), createdAt: new Date().toISOString() }, req.body || {}));
+  saveStore(store);
+  res.status(201).json({ ok: true });
+});
+
 app.post("/api/sync/push", (req, res) => {
-  const payload = req.body || {};
-  const userId = String(payload.userId || "u_me");
-  const snapshot = {
-    userId,
-    updatedAt: payload.updatedAt || new Date().toISOString(),
-    posts: Array.isArray(payload.posts) ? payload.posts : [],
-    groups: Array.isArray(payload.groups) ? payload.groups : [],
-    profile: payload.profile || null
+  const { userId, posts, groups, profile } = req.body || {};
+  const store = loadStore();
+  const key = userId || "u_me";
+  store.snapshots[key] = {
+    posts: posts || [],
+    groups: groups || [],
+    profile: profile || {},
+    updatedAt: new Date().toISOString()
   };
-  db.syncSnapshots[userId] = snapshot;
-  res.json({ ok: true, snapshot });
+  saveStore(store);
+  res.json({ ok: true });
 });
 
 app.get("/api/sync/pull", (req, res) => {
-  const userId = String(req.query.userId || "u_me");
-  const snapshot = db.syncSnapshots[userId] || null;
-  res.json({ ok: true, snapshot });
+  const userId = req.query.userId || "u_me";
+  const store = loadStore();
+  res.json({ snapshot: store.snapshots[userId] || null });
 });
 
-// البلاغات
-app.post("/api/reports", (req, res) => {
-  const { postId = "", reason = "user_report", reporterId = "u_me" } = req.body || {};
-  const report = {
-    id: crypto.randomUUID(),
-    postId,
-    reason,
-    reporterId,
-    createdAt: new Date().toISOString()
-  };
-  db.reports.unshift(report);
-  res.status(201).json({ ok: true, data: { report } });
-});
-
-// المصادقة
-app.post("/api/auth/login", (req, res) => {
-  const { email, password } = req.body || {};
-  const user = db.users.find(
-    (u) => u.email.toLowerCase() === String(email || "").toLowerCase() && u.password === password
-  );
-  if (!user) {
-    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS", message: "بيانات الدخول غير صحيحة" });
-  }
-  const token = createToken(user.id);
-  const { password: _, ...safeUser } = user;
-  res.json({ ok: true, data: { token, user: safeUser } });
-});
-
-app.get("/api/auth/me", requireAuth, (req, res) => {
-  const { password: _, ...safeUser } = req.user;
-  res.json({ ok: true, data: { user: safeUser } });
-});
-
-// المنشورات
-app.get("/api/posts", (req, res) => {
-  const category = (req.query.category || "all").toString();
-  const posts =
-    category === "all" ? db.posts : db.posts.filter((p) => p.category === category);
-  res.json({ ok: true, data: { posts } });
-});
-
-app.post("/api/posts", requireAuth, (req, res) => {
-  const { category = "general", audience = "public", feeling = "", text = "" } = req.body || {};
-  if (!String(text).trim()) {
-    return res.status(400).json({ ok: false, error: "EMPTY_TEXT", message: "نص المنشور مطلوب" });
-  }
-  const post = {
-    id: crypto.randomUUID(),
-    authorId: req.user.id,
-    authorName: req.user.name,
-    category,
-    audience,
-    feeling,
-    text: String(text).trim(),
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-    reactions: {},
-    comments: []
-  };
-  db.posts.unshift(post);
-  res.status(201).json({ ok: true, data: { post } });
-});
-
-app.patch("/api/posts/:id", requireAuth, (req, res) => {
-  const post = db.posts.find((p) => p.id === req.params.id);
-  if (!post) return res.status(404).json({ ok: false, error: "NOT_FOUND" });
-  if (typeof req.body?.text === "string" && req.body.text.trim()) {
-    post.text = req.body.text.trim();
-    post.updatedAt = new Date().toISOString();
-  }
-  res.json({ ok: true, data: { post } });
-});
-
-app.post("/api/posts/:id/react", requireAuth, (req, res) => {
-  const post = db.posts.find((p) => p.id === req.params.id);
-  if (!post) return res.status(404).json({ ok: false, error: "NOT_FOUND" });
-  const type = req.body?.reaction || "like";
-  post.reactions[req.user.id] = type;
-  res.json({ ok: true, data: { post } });
-});
-
-app.post("/api/posts/:id/comment", requireAuth, (req, res) => {
-  const post = db.posts.find((p) => p.id === req.params.id);
-  if (!post) return res.status(404).json({ ok: false, error: "NOT_FOUND" });
-  const text = String(req.body?.text || "").trim();
-  if (!text) return res.status(400).json({ ok: false, error: "EMPTY_COMMENT" });
-  const comment = {
-    id: crypto.randomUUID(),
-    authorId: req.user.id,
-    authorName: req.user.name,
-    text,
-    createdAt: new Date().toISOString()
-  };
-  post.comments.push(comment);
-  res.status(201).json({ ok: true, data: { comment, post } });
-});
-
-app.delete("/api/posts/:id", requireAuth, (req, res) => {
-  const idx = db.posts.findIndex((p) => p.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ ok: false, error: "NOT_FOUND" });
-  db.posts.splice(idx, 1);
-  res.json({ ok: true, data: { deleted: true } });
-});
-
-// الرسائل ذاتية الاختفاء
-app.get("/api/messages/:peerId", requireAuth, (req, res) => {
-  purgeExpiredMessages();
-  const { peerId } = req.params;
-  const msgs = db.messages.filter(
-    (m) =>
-      (m.senderId === req.user.id && m.receiverId === peerId) ||
-      (m.senderId === peerId && m.receiverId === req.user.id)
-  );
-  res.json({ ok: true, data: { messages: msgs } });
-});
-
-app.post("/api/messages/:peerId", requireAuth, (req, res) => {
-  purgeExpiredMessages();
-  const { peerId } = req.params;
-  const { type = "text", text = "", expiresInSeconds = null } = req.body || {};
-  const expiresAt =
-    typeof expiresInSeconds === "number" && expiresInSeconds > 0
-      ? new Date(Date.now() + expiresInSeconds * 1000).toISOString()
-      : null;
-
-  const message = {
-    id: crypto.randomUUID(),
-    senderId: req.user.id,
-    receiverId: peerId,
-    type,
-    text: String(text),
-    expiresAt,
-    createdAt: new Date().toISOString()
-  };
-  db.messages.push(message);
-  res.status(201).json({ ok: true, data: { message } });
-});
-
-// المجموعات والإشعارات والحظر
-app.post("/api/social/groups", requireAuth, (req, res) => {
-  const name = String(req.body?.name || "").trim();
-  if (!name) return res.status(400).json({ ok: false, error: "GROUP_NAME_REQUIRED" });
-  const group = {
-    id: crypto.randomUUID(),
-    name,
-    ownerId: req.user.id,
-    createdAt: new Date().toISOString()
-  };
-  db.groups.push(group);
-  res.status(201).json({ ok: true, data: { group } });
-});
-
-app.get("/api/social/notifications", requireAuth, (req, res) => {
-  res.json({ ok: true, data: { notifications: db.notifications } });
-});
-
-app.post("/api/social/notifications/read", requireAuth, (req, res) => {
-  db.notifications.forEach((n) => {
-    n.read = true;
-  });
-  res.json({ ok: true, data: { ok: true } });
-});
-
-app.post("/api/social/block/:targetId", requireAuth, (req, res) => {
-  const { targetId } = req.params;
-  const idx = db.blockedUsers.indexOf(targetId);
-  let blocked = false;
-  if (idx === -1) {
-    db.blockedUsers.push(targetId);
-    blocked = true;
-  } else {
-    db.blockedUsers.splice(idx, 1);
-    blocked = false;
-  }
-  res.json({ ok: true, data: { targetId, blocked } });
+app.get("*", (req, res) => {
+  res.sendFile(path.join(process.cwd(), "index.html"));
 });
 
 app.listen(PORT, () => {
-  console.log(`Nadeem API server running on port ${PORT}`);
+  console.log("Nadeem backend running on port", PORT);
 });
