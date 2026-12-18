@@ -28,7 +28,9 @@ app.use(
       if (!origin || !ALLOWED_ORIGINS.length || ALLOWED_ORIGINS.includes(origin)) {
         return cb(null, true);
       }
-      return cb(new Error("CORS not allowed"));
+      const err = new Error("CORS not allowed");
+      err.statusCode = 403;
+      return cb(err);
     },
     credentials: true
   })
@@ -97,6 +99,11 @@ function sanitizeUser(user) {
   };
 }
 
+function normalizeHandle(raw, fallback) {
+  const cleaned = String(raw || "").trim().replace(/^@+/, "");
+  return `@${cleaned || fallback}`;
+}
+
 function requireAuth(req, res, next) {
   const header = String(req.headers.authorization || "");
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -145,7 +152,7 @@ app.post("/api/auth/register", (req, res) => {
     id: `u_${crypto.randomBytes(6).toString("hex")}`,
     role,
     name,
-    handle: handle.startsWith("@") ? handle : `@${handle || email.split("@")[0]}`,
+    handle: normalizeHandle(handle, email.split("@")[0]),
     email,
     phone: String(req.body?.phone || "").trim(),
     passwordHash: hashPassword(password),
@@ -184,7 +191,10 @@ app.get("/api/auth/me", requireAuth, (req, res) => {
 
 app.put("/api/auth/profile", requireAuth, (req, res) => {
   if (req.body?.name) req.authUser.name = String(req.body.name).trim();
-  if (req.body?.handle) req.authUser.handle = String(req.body.handle).trim();
+  if (req.body?.handle) {
+    const fallback = req.authUser.email ? req.authUser.email.split("@")[0] : req.authUser.id;
+    req.authUser.handle = normalizeHandle(req.body.handle, fallback);
+  }
   if (req.body?.profile && typeof req.body.profile === "object") {
     const safeProfile = Object.assign({}, req.authUser.profile || {});
     const allowedKeys = [
@@ -289,6 +299,24 @@ app.post("/api/sync/push", requireAuth, (req, res) => {
 app.get("/api/sync/pull", requireAuth, (req, res) => {
   const snap = db.snapshots[req.authUser.id] || null;
   return res.json({ snapshot: snap });
+});
+
+// خدمة الملفات الثابتة وindex.html لتفادي Cannot GET /
+app.use(express.static(__dirname, { index: false }));
+app.get("/", (req, res) => {
+  const indexPath = path.join(__dirname, "index.html");
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(404).json({ error: "index.html not found" });
+});
+
+// معالج أخطاء موحد (يشمل رفض CORS)
+app.use((err, req, res, next) => {
+  const status = Number(err?.statusCode || err?.status || 500);
+  return res.status(status).json({
+    error: err?.message || "Internal server error"
+  });
 });
 
 app.listen(PORT, () => {
