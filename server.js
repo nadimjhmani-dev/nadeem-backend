@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
+const PINTEREST_TOKEN = process.env.PINTEREST_ACCESS_TOKEN || "";
 
 // تخزين مؤقت في الذاكرة (استبدله بقاعدة بيانات دائمة في الإنتاج)
 const usersByEmail = new Map();
@@ -18,6 +19,41 @@ const usersById = new Map();
 const posts = [];
 const reports = [];
 const snapshots = new Map();
+
+const fallbackPins = [
+  {
+    id: "pin_1",
+    type: "image",
+    title: "تصميم واجهة حديثة بألوان متناسقة",
+    mediaUrl: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80",
+    posterUrl: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80",
+    sourceUrl: "https://www.pinterest.com/",
+  },
+  {
+    id: "pin_2",
+    type: "image",
+    title: "إضاءة تصوير سينمائية للمنتجات",
+    mediaUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80",
+    posterUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80",
+    sourceUrl: "https://www.pinterest.com/",
+  },
+  {
+    id: "pin_3",
+    type: "video",
+    title: "لقطة فيديو قصيرة للطبيعة",
+    mediaUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    posterUrl: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80",
+    sourceUrl: "https://www.pinterest.com/",
+  },
+  {
+    id: "pin_4",
+    type: "image",
+    title: "مكتب عمل هادئ للمطورين",
+    mediaUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
+    posterUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
+    sourceUrl: "https://www.pinterest.com/",
+  },
+];
 
 const b64Encode = (s) => Buffer.from(s).toString("base64url");
 const b64Decode = (s) => Buffer.from(s, "base64url").toString("utf8");
@@ -209,6 +245,60 @@ app.post("/api/sync/push", authMiddleware, (req, res) => {
 app.get("/api/sync/pull", authMiddleware, (req, res) => {
   const record = snapshots.get(req.user.id) || null;
   res.json({ snapshot: record ? record.snapshot : null });
+});
+
+app.get("/api/pinterest", async (req, res) => {
+  const q = String(req.query?.q || "").trim().toLowerCase();
+  const authHeader = String(req.headers.authorization || "");
+  const incomingToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const token = incomingToken || PINTEREST_TOKEN;
+
+  if (token && token.startsWith("pina_")) {
+    try {
+      const apiRes = await fetch("https://api.pinterest.com/v5/pins?page_size=20", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (apiRes.ok) {
+        const data = await apiRes.json();
+        const rawItems = Array.isArray(data?.items) ? data.items : [];
+        const mapped = rawItems
+          .map((pin, idx) => {
+            const media = pin?.media || {};
+            const isVideo = Boolean(media?.video_url || media?.media_type === "video");
+            const imgUrl =
+              media?.images?.["600x"]?.url ||
+              media?.images?.["400x300"]?.url ||
+              media?.images?.["1200x"]?.url ||
+              "";
+            const mediaUrl = isVideo ? (media?.video_url || imgUrl) : imgUrl;
+            if (!mediaUrl) return null;
+            return {
+              id: pin?.id || `pin_v5_${idx}`,
+              type: isVideo ? "video" : "image",
+              title: pin?.title || pin?.description || "Pinterest Pin",
+              mediaUrl,
+              posterUrl: imgUrl,
+              sourceUrl: pin?.link || `https://www.pinterest.com/pin/${pin?.id || ""}`,
+            };
+          })
+          .filter(Boolean);
+
+        const filtered = q
+          ? mapped.filter((item) => item.title.toLowerCase().includes(q) || item.type.includes(q))
+          : mapped;
+
+        return res.json({ source: "pinterest_v5", items: filtered });
+      }
+    } catch (_) {
+      // الرجوع إلى الخلاصة الاحتياطية عند تعذر الوصول لـ Pinterest API
+    }
+  }
+
+  const filteredFallback = q
+    ? fallbackPins.filter((item) => item.title.toLowerCase().includes(q) || item.type.includes(q))
+    : fallbackPins;
+
+  return res.json({ source: "fallback", items: filteredFallback });
 });
 
 // خدمة الواجهة الأمامية الثابتة إن وُجدت في نفس المستودع
