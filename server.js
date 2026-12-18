@@ -1,10 +1,13 @@
-"use strict";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import crypto from "crypto";
+import path from "path";
+import { fileURLToPath } from "url";
 
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
-const crypto = require("crypto");
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
@@ -16,18 +19,18 @@ const posts = [];
 const reports = [];
 const snapshots = new Map();
 
-function base64UrlEncode(input) {
-  return Buffer.from(input).toString("base64url");
-}
-
-function base64UrlDecode(input) {
-  return Buffer.from(input, "base64url").toString("utf8");
-}
+const b64Encode = (s) => Buffer.from(s).toString("base64url");
+const b64Decode = (s) => Buffer.from(s, "base64url").toString("utf8");
 
 function signToken(payload) {
-  const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const body = base64UrlEncode(JSON.stringify({ ...payload, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 }));
-  const sig = crypto.createHmac("sha256", JWT_SECRET).update(`${header}.${body}`).digest("base64url");
+  const header = b64Encode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const body = b64Encode(
+    JSON.stringify({ ...payload, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
+  );
+  const sig = crypto
+    .createHmac("sha256", JWT_SECRET)
+    .update(`${header}.${body}`)
+    .digest("base64url");
   return `${header}.${body}.${sig}`;
 }
 
@@ -36,12 +39,15 @@ function verifyToken(token) {
     const parts = String(token || "").split(".");
     if (parts.length !== 3) return null;
     const [header, body, sig] = parts;
-    const expected = crypto.createHmac("sha256", JWT_SECRET).update(`${header}.${body}`).digest("base64url");
+    const expected = crypto
+      .createHmac("sha256", JWT_SECRET)
+      .update(`${header}.${body}`)
+      .digest("base64url");
     if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-    const payload = JSON.parse(base64UrlDecode(body));
-    if (!payload || !payload.exp || Date.now() > payload.exp) return null;
+    const payload = JSON.parse(b64Decode(body));
+    if (!payload?.exp || Date.now() > payload.exp) return null;
     return payload;
-  } catch (_) {
+  } catch {
     return null;
   }
 }
@@ -72,37 +78,33 @@ function authMiddleware(req, res, next) {
   next();
 }
 
-function applySecurityMiddleware(app) {
-  app.disable("x-powered-by");
-  app.use(cors({ origin: true, credentials: true }));
-  app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
-  app.use(express.json({ limit: "8mb" }));
+const app = express();
+app.disable("x-powered-by");
+app.use(cors({ origin: true, credentials: true }));
+app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+app.use(express.json({ limit: "8mb" }));
 
-  app.use(
-    "/api/",
-    rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 300,
-      standardHeaders: true,
-      legacyHeaders: false,
-      message: { error: "تم تجاوز الحد المسموح من الطلبات، حاول لاحقاً." },
-    })
-  );
-
-  const authLimiter = rateLimit({
+app.use(
+  "/api/",
+  rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 20,
+    max: 300,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: "محاولات كثيرة، تم إيقاف المصادقة مؤقتاً لمدة 15 دقيقة." },
-  });
+    message: { error: "تم تجاوز الحد المسموح من الطلبات، حاول لاحقاً." },
+  })
+);
 
-  app.use("/api/auth/login", authLimiter);
-  app.use("/api/auth/register", authLimiter);
-}
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "محاولات كثيرة، تم إيقاف المصادقة مؤقتاً لمدة 15 دقيقة." },
+});
 
-const app = express();
-applySecurityMiddleware(app);
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -120,9 +122,7 @@ app.post("/api/auth/register", (req, res) => {
   if (password.length < 6) {
     return res.status(400).json({ error: "كلمة المرور يجب أن تكون 6 أحرف على الأقل." });
   }
-  if (!name) {
-    return res.status(400).json({ error: "الاسم مطلوب." });
-  }
+  if (!name) return res.status(400).json({ error: "الاسم مطلوب." });
   if (usersByEmail.has(email)) {
     return res.status(409).json({ error: "هذا البريد الإلكتروني مسجل بالفعل." });
   }
@@ -151,11 +151,9 @@ app.post("/api/auth/login", (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
   const user = usersByEmail.get(email);
-
   if (!user || !verifyPassword(password, user.passwordHash)) {
     return res.status(401).json({ error: "بيانات الدخول غير صحيحة." });
   }
-
   const token = signToken({ sub: user.id });
   return res.json({
     token,
@@ -178,9 +176,7 @@ app.put("/api/auth/profile", authMiddleware, (req, res) => {
   res.json({ user: { id: u.id, email: u.email, name: u.name, handle: u.handle, profile: u.profile } });
 });
 
-app.get("/api/posts", (req, res) => {
-  res.json({ posts });
-});
+app.get("/api/posts", (req, res) => res.json({ posts }));
 
 app.post("/api/posts", authMiddleware, (req, res) => {
   const post = {
@@ -206,8 +202,7 @@ app.post("/api/reports", authMiddleware, (req, res) => {
 });
 
 app.post("/api/sync/push", authMiddleware, (req, res) => {
-  const userId = req.user.id;
-  snapshots.set(userId, { snapshot: req.body || {}, updatedAt: new Date().toISOString() });
+  snapshots.set(req.user.id, { snapshot: req.body || {}, updatedAt: new Date().toISOString() });
   res.json({ ok: true });
 });
 
@@ -215,6 +210,9 @@ app.get("/api/sync/pull", authMiddleware, (req, res) => {
   const record = snapshots.get(req.user.id) || null;
   res.json({ snapshot: record ? record.snapshot : null });
 });
+
+// خدمة الواجهة الأمامية الثابتة إن وُجدت في نفس المستودع
+app.use(express.static(__dirname));
 
 app.listen(PORT, () => {
   console.log(`Nadeem server listening on port ${PORT}`);
