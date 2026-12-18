@@ -1,92 +1,65 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import rateLimit from "express-rate-limit";
-import crypto from "crypto";
-import path from "path";
-import { fileURLToPath } from "url";
+"use strict";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const express = require("express");
+const cors = require("cors");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const jwt = require("jsonwebtoken");
 
-const PORT = Number(process.env.PORT || 3000);
+const app = express();
+
+const PORT = Number(process.env.PORT || 10000);
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
-const PINTEREST_TOKEN = process.env.PINTEREST_ACCESS_TOKEN || "";
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, "nadeem-data.json");
+const ADMIN_EMAILS = String(process.env.ADMIN_EMAILS || "nadeem@example.com")
+  .split(",")
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
-// تخزين مؤقت في الذاكرة (استبدله بقاعدة بيانات دائمة في الإنتاج)
-const usersByEmail = new Map();
-const usersById = new Map();
-const posts = [];
-const reports = [];
-const snapshots = new Map();
+const ALLOWED_ORIGINS = String(process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
-const fallbackPins = [
-  {
-    id: "pin_1",
-    type: "image",
-    title: "تصميم واجهة حديثة بألوان متناسقة",
-    mediaUrl: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80",
-    posterUrl: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80",
-    sourceUrl: "https://www.pinterest.com/",
-  },
-  {
-    id: "pin_2",
-    type: "image",
-    title: "إضاءة تصوير سينمائية للمنتجات",
-    mediaUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80",
-    posterUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80",
-    sourceUrl: "https://www.pinterest.com/",
-  },
-  {
-    id: "pin_3",
-    type: "video",
-    title: "لقطة فيديو قصيرة للطبيعة",
-    mediaUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    posterUrl: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80",
-    sourceUrl: "https://www.pinterest.com/",
-  },
-  {
-    id: "pin_4",
-    type: "image",
-    title: "مكتب عمل هادئ للمطورين",
-    mediaUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
-    posterUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
-    sourceUrl: "https://www.pinterest.com/",
-  },
-];
+app.use(
+  cors({
+    origin(origin, cb) {
+      if (!origin || !ALLOWED_ORIGINS.length || ALLOWED_ORIGINS.includes(origin)) {
+        return cb(null, true);
+      }
+      return cb(new Error("CORS not allowed"));
+    },
+    credentials: true
+  })
+);
+app.use(express.json({ limit: "8mb" }));
 
-const b64Encode = (s) => Buffer.from(s).toString("base64url");
-const b64Decode = (s) => Buffer.from(s, "base64url").toString("utf8");
-
-function signToken(payload) {
-  const header = b64Encode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const body = b64Encode(
-    JSON.stringify({ ...payload, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
-  );
-  const sig = crypto
-    .createHmac("sha256", JWT_SECRET)
-    .update(`${header}.${body}`)
-    .digest("base64url");
-  return `${header}.${body}.${sig}`;
-}
-
-function verifyToken(token) {
+function loadDb() {
   try {
-    const parts = String(token || "").split(".");
-    if (parts.length !== 3) return null;
-    const [header, body, sig] = parts;
-    const expected = crypto
-      .createHmac("sha256", JWT_SECRET)
-      .update(`${header}.${body}`)
-      .digest("base64url");
-    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-    const payload = JSON.parse(b64Decode(body));
-    if (!payload?.exp || Date.now() > payload.exp) return null;
-    return payload;
-  } catch {
-    return null;
+    if (!fs.existsSync(DATA_FILE)) {
+      return { users: [], posts: [], reports: [], snapshots: {} };
+    }
+    const raw = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    return {
+      users: Array.isArray(raw.users) ? raw.users : [],
+      posts: Array.isArray(raw.posts) ? raw.posts : [],
+      reports: Array.isArray(raw.reports) ? raw.reports : [],
+      snapshots: raw.snapshots && typeof raw.snapshots === "object" ? raw.snapshots : {}
+    };
+  } catch (_) {
+    return { users: [], posts: [], reports: [], snapshots: {} };
   }
 }
+
+function saveDb(db) {
+  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+  const tmp = `${DATA_FILE}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
+  fs.renameSync(tmp, DATA_FILE);
+}
+
+let db = loadDb();
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -94,216 +67,230 @@ function hashPassword(password) {
   return `${salt}:${derived}`;
 }
 
-function verifyPassword(password, stored) {
-  const [salt, key] = String(stored || "").split(":");
-  if (!salt || !key) return false;
+function verifyPassword(password, storedHash) {
+  const parts = String(storedHash || "").split(":");
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
   const derived = crypto.scryptSync(String(password), salt, 64);
-  const keyBuf = Buffer.from(key, "hex");
+  const keyBuf = Buffer.from(keyHex, "hex");
   if (derived.length !== keyBuf.length) return false;
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
-function authMiddleware(req, res, next) {
-  const header = String(req.headers.authorization || "");
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  const payload = verifyToken(token);
-  if (!payload) return res.status(401).json({ error: "غير مصرح لك بالدخول." });
-  const user = usersById.get(payload.sub);
-  if (!user) return res.status(401).json({ error: "المستخدم غير موجود." });
-  req.user = user;
-  next();
+function signToken(user) {
+  return jwt.sign(
+    { sub: user.id, email: user.email, role: user.role },
+    JWT_SECRET,
+    { expiresIn: "30d" }
+  );
 }
 
-const app = express();
-app.disable("x-powered-by");
-app.use(cors({ origin: true, credentials: true }));
-app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
-app.use(express.json({ limit: "8mb" }));
+function sanitizeUser(user) {
+  return {
+    id: user.id,
+    role: user.role,
+    name: user.name,
+    handle: user.handle,
+    email: user.email,
+    phone: user.phone || "",
+    profile: user.profile || {}
+  };
+}
 
-app.use(
-  "/api/",
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 300,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "تم تجاوز الحد المسموح من الطلبات، حاول لاحقاً." },
-  })
-);
+function requireAuth(req, res, next) {
+  const header = String(req.headers.authorization || "");
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) {
+    return res.status(401).json({ error: "Unauthorized: missing Bearer token" });
+  }
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    const user = db.users.find((u) => u.id === payload.sub);
+    if (!user) {
+      return res.status(401).json({ error: "Unauthorized: user not found" });
+    }
+    req.authUser = user;
+    return next();
+  } catch (_) {
+    return res.status(401).json({ error: "Unauthorized: invalid or expired token" });
+  }
+}
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "محاولات كثيرة، تم إيقاف المصادقة مؤقتاً لمدة 15 دقيقة." },
-});
-
-app.use("/api/auth/login", authLimiter);
-app.use("/api/auth/register", authLimiter);
+function requireAdmin(req, res, next) {
+  if (!req.authUser || req.authUser.role !== "admin") {
+    return res.status(403).json({ error: "Forbidden: admin access only" });
+  }
+  return next();
+}
 
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+  res.json({ status: "ok", time: new Date().toISOString() });
 });
 
 app.post("/api/auth/register", (req, res) => {
+  const name = String(req.body?.name || "").trim();
+  const handle = String(req.body?.handle || "").trim();
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
-  const name = String(req.body?.name || "").trim();
-  const handle = String(req.body?.handle || "").trim().toLowerCase();
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: "صيغة البريد الإلكتروني غير صحيحة." });
+  if (!name || !email || password.length < 6) {
+    return res.status(400).json({ error: "Name, valid email, and password (6+) are required" });
   }
-  if (password.length < 6) {
-    return res.status(400).json({ error: "كلمة المرور يجب أن تكون 6 أحرف على الأقل." });
-  }
-  if (!name) return res.status(400).json({ error: "الاسم مطلوب." });
-  if (usersByEmail.has(email)) {
-    return res.status(409).json({ error: "هذا البريد الإلكتروني مسجل بالفعل." });
+  if (db.users.some((u) => u.email === email)) {
+    return res.status(409).json({ error: "Email already registered" });
   }
 
+  const role = ADMIN_EMAILS.includes(email) ? "admin" : "user";
   const user = {
-    id: "u_" + crypto.randomUUID(),
-    email,
+    id: `u_${crypto.randomBytes(6).toString("hex")}`,
+    role,
     name,
     handle: handle.startsWith("@") ? handle : `@${handle || email.split("@")[0]}`,
+    email,
+    phone: String(req.body?.phone || "").trim(),
     passwordHash: hashPassword(password),
-    profile: {},
-    createdAt: new Date().toISOString(),
+    profile: {}
   };
 
-  usersByEmail.set(email, user);
-  usersById.set(user.id, user);
+  db.users.push(user);
+  saveDb(db);
 
-  const token = signToken({ sub: user.id });
-  return res.status(201).json({
-    token,
-    user: { id: user.id, email: user.email, name: user.name, handle: user.handle, profile: user.profile },
-  });
+  const token = signToken(user);
+  return res.status(201).json({ token, user: sanitizeUser(user) });
 });
 
 app.post("/api/auth/login", (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
+  const phone = String(req.body?.phone || "").trim();
   const password = String(req.body?.password || "");
-  const user = usersByEmail.get(email);
+
+  const user = db.users.find((u) => (email && u.email === email) || (phone && u.phone === phone));
   if (!user || !verifyPassword(password, user.passwordHash)) {
-    return res.status(401).json({ error: "بيانات الدخول غير صحيحة." });
+    return res.status(401).json({ error: "Invalid credentials" });
   }
-  const token = signToken({ sub: user.id });
-  return res.json({
-    token,
-    user: { id: user.id, email: user.email, name: user.name, handle: user.handle, profile: user.profile },
-  });
+
+  if (ADMIN_EMAILS.includes(user.email) && user.role !== "admin") {
+    user.role = "admin";
+    saveDb(db);
+  }
+
+  const token = signToken(user);
+  return res.json({ token, user: sanitizeUser(user) });
 });
 
-app.get("/api/auth/me", authMiddleware, (req, res) => {
-  const u = req.user;
-  res.json({ user: { id: u.id, email: u.email, name: u.name, handle: u.handle, profile: u.profile } });
+app.get("/api/auth/me", requireAuth, (req, res) => {
+  return res.json({ user: sanitizeUser(req.authUser) });
 });
 
-app.put("/api/auth/profile", authMiddleware, (req, res) => {
-  const u = req.user;
-  if (req.body?.name) u.name = String(req.body.name).trim();
-  if (req.body?.handle) u.handle = String(req.body.handle).trim();
+app.put("/api/auth/profile", requireAuth, (req, res) => {
+  if (req.body?.name) req.authUser.name = String(req.body.name).trim();
+  if (req.body?.handle) req.authUser.handle = String(req.body.handle).trim();
   if (req.body?.profile && typeof req.body.profile === "object") {
-    u.profile = { ...u.profile, ...req.body.profile };
-  }
-  res.json({ user: { id: u.id, email: u.email, name: u.name, handle: u.handle, profile: u.profile } });
-});
-
-app.get("/api/posts", (req, res) => res.json({ posts }));
-
-app.post("/api/posts", authMiddleware, (req, res) => {
-  const post = {
-    ...req.body,
-    id: req.body?.id || "p_" + crypto.randomUUID(),
-    authorId: req.user.id,
-    createdAt: new Date().toISOString(),
-  };
-  posts.unshift(post);
-  res.status(201).json({ post });
-});
-
-app.post("/api/reports", authMiddleware, (req, res) => {
-  const report = {
-    id: "r_" + crypto.randomUUID(),
-    reporterId: req.user.id,
-    postId: req.body?.postId || "",
-    reason: String(req.body?.reason || ""),
-    createdAt: new Date().toISOString(),
-  };
-  reports.push(report);
-  res.status(201).json({ ok: true, report });
-});
-
-app.post("/api/sync/push", authMiddleware, (req, res) => {
-  snapshots.set(req.user.id, { snapshot: req.body || {}, updatedAt: new Date().toISOString() });
-  res.json({ ok: true });
-});
-
-app.get("/api/sync/pull", authMiddleware, (req, res) => {
-  const record = snapshots.get(req.user.id) || null;
-  res.json({ snapshot: record ? record.snapshot : null });
-});
-
-app.get("/api/pinterest", async (req, res) => {
-  const q = String(req.query?.q || "").trim().toLowerCase();
-  const authHeader = String(req.headers.authorization || "");
-  const incomingToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  const token = incomingToken || PINTEREST_TOKEN;
-
-  if (token && token.startsWith("pina_")) {
-    try {
-      const apiRes = await fetch("https://api.pinterest.com/v5/pins?page_size=20", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (apiRes.ok) {
-        const data = await apiRes.json();
-        const rawItems = Array.isArray(data?.items) ? data.items : [];
-        const mapped = rawItems
-          .map((pin, idx) => {
-            const media = pin?.media || {};
-            const isVideo = Boolean(media?.video_url || media?.media_type === "video");
-            const imgUrl =
-              media?.images?.["600x"]?.url ||
-              media?.images?.["400x300"]?.url ||
-              media?.images?.["1200x"]?.url ||
-              "";
-            const mediaUrl = isVideo ? (media?.video_url || imgUrl) : imgUrl;
-            if (!mediaUrl) return null;
-            return {
-              id: pin?.id || `pin_v5_${idx}`,
-              type: isVideo ? "video" : "image",
-              title: pin?.title || pin?.description || "Pinterest Pin",
-              mediaUrl,
-              posterUrl: imgUrl,
-              sourceUrl: pin?.link || `https://www.pinterest.com/pin/${pin?.id || ""}`,
-            };
-          })
-          .filter(Boolean);
-
-        const filtered = q
-          ? mapped.filter((item) => item.title.toLowerCase().includes(q) || item.type.includes(q))
-          : mapped;
-
-        return res.json({ source: "pinterest_v5", items: filtered });
-      }
-    } catch (_) {
-      // الرجوع إلى الخلاصة الاحتياطية عند تعذر الوصول لـ Pinterest API
+    const safeProfile = Object.assign({}, req.authUser.profile || {});
+    const allowedKeys = [
+      "avatarUrl", "coverUrl", "bioAr", "bioEn", "cityAr", "cityEn",
+      "workAr", "workEn", "educationAr", "educationEn", "website"
+    ];
+    for (const k of allowedKeys) {
+      if (k in req.body.profile) safeProfile[k] = req.body.profile[k];
     }
+    req.authUser.profile = safeProfile;
   }
-
-  const filteredFallback = q
-    ? fallbackPins.filter((item) => item.title.toLowerCase().includes(q) || item.type.includes(q))
-    : fallbackPins;
-
-  return res.json({ source: "fallback", items: filteredFallback });
+  saveDb(db);
+  return res.json({ user: sanitizeUser(req.authUser) });
 });
 
-// خدمة الواجهة الأمامية الثابتة إن وُجدت في نفس المستودع
-app.use(express.static(__dirname));
+app.get("/api/posts", (req, res) => {
+  return res.json({ posts: db.posts });
+});
+
+app.post("/api/posts", requireAuth, (req, res) => {
+  const incoming = req.body || {};
+  const post = {
+    id: String(incoming.id || `p_${Date.now()}`),
+    authorId: req.authUser.id,
+    category: String(incoming.category || "general"),
+    audience: String(incoming.audience || "public"),
+    feeling: String(incoming.feeling || ""),
+    textAr: String(incoming.textAr || incoming.text || ""),
+    textEn: String(incoming.textEn || incoming.text || ""),
+    mediaType: incoming.mediaType === "video" || incoming.mediaType === "image" ? incoming.mediaType : "none",
+    mediaUrl: String(incoming.mediaUrl || ""),
+    likes: 0,
+    liked: false,
+    userReaction: null,
+    reactions: { like: 0, love: 0, haha: 0, wow: 0 },
+    trending: false,
+    time: String(incoming.time || "الآن"),
+    createdAt: Number(incoming.createdAt) || Date.now(),
+    pendingSync: false,
+    comments: []
+  };
+  db.posts.unshift(post);
+  db.posts = db.posts.slice(0, 500);
+  saveDb(db);
+  return res.status(201).json({ post });
+});
+
+app.post("/api/reports", requireAuth, (req, res) => {
+  const targetType = req.body?.targetType === "profile" ? "profile" : "post";
+  const targetId = String(req.body?.targetId || "").trim();
+  if (!targetId) {
+    return res.status(400).json({ error: "targetId is required" });
+  }
+
+  const report = {
+    id: `rep_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
+    targetType,
+    targetId,
+    targetLabel: String(req.body?.targetLabel || targetId).slice(0, 120),
+    reason: String(req.body?.reason || "other").slice(0, 60),
+    details: String(req.body?.details || "").slice(0, 1000),
+    reporterId: req.authUser.id,
+    reporterName: req.authUser.name,
+    status: "open",
+    createdAt: new Date().toISOString()
+  };
+
+  db.reports.unshift(report);
+  saveDb(db);
+  return res.status(201).json({ ok: true, reportId: report.id });
+});
+
+app.get("/api/reports", requireAuth, requireAdmin, (req, res) => {
+  return res.json({ reports: db.reports });
+});
+
+app.patch("/api/reports/:id", requireAuth, requireAdmin, (req, res) => {
+  const status = String(req.body?.status || "");
+  if (!["open", "resolved", "dismissed"].includes(status)) {
+    return res.status(400).json({ error: "Invalid status" });
+  }
+  const rep = db.reports.find((r) => r.id === req.params.id);
+  if (!rep) {
+    return res.status(404).json({ error: "Report not found" });
+  }
+  rep.status = status;
+  saveDb(db);
+  return res.json({ ok: true, report: rep });
+});
+
+app.post("/api/sync/push", requireAuth, (req, res) => {
+  const key = req.authUser.id;
+  db.snapshots[key] = {
+    updatedAt: new Date().toISOString(),
+    posts: Array.isArray(req.body?.posts) ? req.body.posts.slice(0, 200) : [],
+    groups: Array.isArray(req.body?.groups) ? req.body.groups.slice(0, 100) : []
+  };
+  saveDb(db);
+  return res.json({ ok: true });
+});
+
+app.get("/api/sync/pull", requireAuth, (req, res) => {
+  const snap = db.snapshots[req.authUser.id] || null;
+  return res.json({ snapshot: snap });
+});
 
 app.listen(PORT, () => {
-  console.log(`Nadeem server listening on port ${PORT}`);
+  console.log(`Nadeem backend listening on port ${PORT}`);
 });
