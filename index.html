@@ -24,6 +24,8 @@
       --primary-hover: #166fe5;
       --primary-soft: rgba(24, 119, 242, 0.12);
       --accent: #0ea5e9;
+      --pinterest: #e60023;
+      --pinterest-soft: rgba(230, 0, 35, 0.12);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.12);
       --success: #10b981;
@@ -60,6 +62,8 @@
       --primary-hover: #4599ff;
       --primary-soft: rgba(45, 136, 255, 0.18);
       --accent: #38bdf8;
+      --pinterest: #ff4d67;
+      --pinterest-soft: rgba(255, 77, 103, 0.18);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.16);
       --success: #34d399;
@@ -123,6 +127,7 @@
     .btn:active { transform: scale(0.97); }
     .btn-primary { background-color: var(--primary); color: #ffffff; }
     .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-pinterest { background-color: var(--pinterest); color: #ffffff; }
     .btn-secondary { background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .btn-danger-soft { background-color: var(--danger-soft); color: var(--danger); }
     .btn-sm { padding: 8px 14px; font-size: 13.5px; border-radius: 9px; }
@@ -179,6 +184,19 @@
     .friend-card { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .friend-card-top { display: flex; align-items: center; gap: 11px; }
     .friend-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== Pinterest Masonry / Grid ===== */
+    .pin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pin-grid { column-count: 3; column-gap: 14px; }
+    @media (max-width: 960px) { .pin-grid { column-count: 2; } }
+    @media (max-width: 560px) { .pin-grid { column-count: 1; } }
+    .pin-card { break-inside: avoid; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+    .pin-media-wrap { position: relative; background: var(--bg-subtle); }
+    .pin-media-wrap img, .pin-media-wrap video { width: 100%; height: auto; max-height: 460px; object-fit: cover; cursor: zoom-in; }
+    .pin-badge { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: var(--radius-full); }
+    .pin-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .pin-title { font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+    .pin-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .full-chat-shell { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; height: var(--vv-height, 100dvh); width: 100%; max-width: var(--shell-max-width); background-color: var(--bg-card); z-index: 40; overflow: hidden; }
     .chat-list-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background-color: var(--bg-card); }
@@ -272,9 +290,9 @@
     .menu-action-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background-color: var(--bg-subtle); color: var(--text-main); font-size: 14.5px; font-weight: 700; text-align: start; }
     .menu-action-item.danger { background-color: var(--danger-soft); color: var(--danger); }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--shell-max-width); height: var(--nav-height); background-color: var(--tab-mauve-bg); border-top: 1px solid var(--tab-mauve-border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 5px 10px; gap: 5px; z-index: 35; }
-    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--tab-mauve-muted); padding: 4px 2px; border-radius: 11px; }
-    .nav-btn .nav-icon { position: relative; font-size: 21px; line-height: 1; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--shell-max-width); height: var(--nav-height); background-color: var(--tab-mauve-bg); border-top: 1px solid var(--tab-mauve-border); display: grid; grid-template-columns: repeat(7, 1fr); padding: 5px 8px; gap: 4px; z-index: 35; }
+    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 800; color: var(--tab-mauve-muted); padding: 4px 2px; border-radius: 11px; }
+    .nav-btn .nav-icon { position: relative; font-size: 20px; line-height: 1; }
     .nav-btn.active { background-color: var(--tab-mauve-active-bg); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); }
 
     .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
@@ -287,10 +305,47 @@
     .story-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; border-radius: var(--radius-md); padding: 24px; margin: 8px 0; }
 
     .lightbox-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.92); z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 14px; }
-    .lightbox-overlay img { max-width: 100%; max-height: 84dvh; border-radius: var(--radius-md); object-fit: contain; }
+    .lightbox-overlay img, .lightbox-overlay video { max-width: 100%; max-height: 84dvh; border-radius: var(--radius-md); object-fit: contain; }
 
     .toast-banner { position: fixed; bottom: calc(var(--nav-height) + 18px); left: 50%; transform: translateX(-50%); background-color: #111827; color: #ffffff; padding: 11px 20px; border-radius: var(--radius-full); font-size: 13.5px; font-weight: 700; z-index: 90; box-shadow: var(--shadow-md); max-width: calc(100% - 32px); text-align: center; }
     .empty-state { text-align: center; padding: 36px 18px; color: var(--text-muted); font-size: 14.5px; }
+
+    /* ===== Privacy & Security Layer ===== */
+    .privacy-blur .post-media-box,
+    .privacy-blur .pin-media-wrap,
+    .privacy-blur .msg-bubble,
+    .privacy-blur .fb-bio-line {
+      filter: blur(10px);
+      transition: filter 0.2s ease;
+    }
+    .privacy-blur .post-media-box:hover,
+    .privacy-blur .pin-media-wrap:hover,
+    .privacy-blur .msg-bubble:hover {
+      filter: blur(0);
+    }
+    .lock-screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -307,6 +362,9 @@
       const REMOTE_SYNC_KEY = "nadeem_remote_db_config_v7";
       const SERVER_URL_KEY = "nadeem_server_base_url_v1";
       const AUTH_TOKEN_KEY = "nadeem_access_token_v1";
+      const SEC_KEY = "nadeem_security_meta_v1";
+      const REGISTERED_EMAILS_KEY = "nadeem_known_emails_v1";
+      const PINTEREST_CFG_KEY = "nadeem_pinterest_cfg_v1";
 
       const memoryFallback = {};
       function safeGetItem(key) {
@@ -430,15 +488,9 @@
             safeSetItem(SERVER_URL_KEY, baseUrl);
           }
         }
-        function getToken() {
-          return safeGetItem(AUTH_TOKEN_KEY) || "";
-        }
-        function setToken(token) {
-          if (token) safeSetItem(AUTH_TOKEN_KEY, String(token));
-        }
-        function clearToken() {
-          safeRemoveItem(AUTH_TOKEN_KEY);
-        }
+        function getToken() { return safeGetItem(AUTH_TOKEN_KEY) || ""; }
+        function setToken(token) { if (token) safeSetItem(AUTH_TOKEN_KEY, String(token)); }
+        function clearToken() { safeRemoveItem(AUTH_TOKEN_KEY); }
         async function request(path, options = {}) {
           const cleanPath = path.startsWith("/") ? path : `/${path}`;
           const url = `${baseUrl}${cleanPath}`;
@@ -464,11 +516,7 @@
         }
         loadSavedBaseUrl();
         return {
-          configure,
-          getBaseUrl: () => baseUrl,
-          getToken,
-          setToken,
-          clearToken,
+          configure, getBaseUrl: () => baseUrl, getToken, setToken, clearToken,
           health: () => request("/api/health"),
           register: (payload) => request("/api/auth/register", { method: "POST", body: JSON.stringify(payload) }),
           login: (payload) => request("/api/auth/login", { method: "POST", body: JSON.stringify(payload) }),
@@ -482,6 +530,131 @@
         };
       })();
       window.NadeemApiClient = NadeemApiClient;
+
+      const NadeemSecurity = (() => {
+        function loadMeta() {
+          try {
+            return Object.assign({
+              pinHash: "", autoLockMinutes: 0, blurSensitive: false,
+              failedAttempts: 0, lockUntil: 0, lastActiveAt: Date.now(),
+              sessions: [{ id: "current", device: navigator.platform || "Browser", lastSeen: new Date().toISOString() }]
+            }, JSON.parse(safeGetItem(SEC_KEY) || "{}"));
+          } catch (_) {
+            return { pinHash: "", autoLockMinutes: 0, blurSensitive: false, failedAttempts: 0, lockUntil: 0, lastActiveAt: Date.now(), sessions: [] };
+          }
+        }
+        let meta = loadMeta();
+        let isLocked = false;
+        function saveMeta() { safeSetItem(SEC_KEY, JSON.stringify(meta)); }
+        async function sha256(text) {
+          const buf = new TextEncoder().encode(String(text));
+          const hash = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        function getKnownEmails() {
+          try { return JSON.parse(safeGetItem(REGISTERED_EMAILS_KEY) || "[]"); } catch (_) { return []; }
+        }
+        function recordEmail(email) {
+          const clean = String(email || "").trim().toLowerCase();
+          if (!clean) return;
+          const set = new Set(getKnownEmails());
+          set.add(clean);
+          safeSetItem(REGISTERED_EMAILS_KEY, JSON.stringify(Array.from(set)));
+        }
+        function isEmailAlreadyRegisteredLocally(email) {
+          const clean = String(email || "").trim().toLowerCase();
+          if (!clean) return false;
+          const cur = String(state?.currentUser?.email || "").trim().toLowerCase();
+          if (state?.isAuthenticated && cur === clean) return true;
+          return getKnownEmails().includes(clean);
+        }
+        async function setPin(pin) {
+          const clean = String(pin || "").trim();
+          if (!/^\d{4,8}$/.test(clean)) return { ok: false, error: "PIN must be 4-8 digits" };
+          meta.pinHash = await sha256(clean);
+          isLocked = false;
+          saveMeta();
+          return { ok: true };
+        }
+        function clearPin() { meta.pinHash = ""; isLocked = false; saveMeta(); }
+        async function verifyPin(pin) {
+          const now = Date.now();
+          if (meta.lockUntil && now < meta.lockUntil) {
+            return { ok: false, error: `Locked (${Math.ceil((meta.lockUntil - now) / 1000)}s)` };
+          }
+          const h = await sha256(String(pin || "").trim());
+          if (h === meta.pinHash) {
+            meta.failedAttempts = 0; meta.lockUntil = 0; meta.lastActiveAt = Date.now(); isLocked = false; saveMeta();
+            return { ok: true };
+          }
+          meta.failedAttempts = (meta.failedAttempts || 0) + 1;
+          if (meta.failedAttempts >= 5) { meta.lockUntil = Date.now() + 60000; meta.failedAttempts = 0; }
+          saveMeta();
+          return { ok: false, error: "Wrong PIN" };
+        }
+        function touchActivity() { meta.lastActiveAt = Date.now(); saveMeta(); }
+        function checkAutoLock() {
+          if (!meta.pinHash || !meta.autoLockMinutes) return false;
+          if (Date.now() - (meta.lastActiveAt || Date.now()) >= meta.autoLockMinutes * 60000) { isLocked = true; return true; }
+          return false;
+        }
+        function lockNow() { if (!meta.pinHash) return false; isLocked = true; return true; }
+        function setAutoLockMinutes(m) { meta.autoLockMinutes = Number(m) || 0; saveMeta(); }
+        function setBlurSensitive(v) { meta.blurSensitive = Boolean(v); saveMeta(); }
+        function revokeAllSessions() {
+          NadeemApiClient.clearToken();
+          meta.sessions = [{ id: "current", device: navigator.platform || "Browser", lastSeen: new Date().toISOString() }];
+          saveMeta();
+        }
+        function panicWipe() {
+          [STORAGE_KEY, REMOTE_SYNC_KEY, AUTH_TOKEN_KEY, SEC_KEY, REGISTERED_EMAILS_KEY, PINTEREST_CFG_KEY].forEach((k) => safeRemoveItem(k));
+          if (window.indexedDB && DB_NAME) { try { indexedDB.deleteDatabase(DB_NAME); } catch (_) {} }
+        }
+        return { getMeta: () => ({ ...meta }), isLocked: () => isLocked && Boolean(meta.pinHash), recordEmail, isEmailAlreadyRegisteredLocally, setPin, clearPin, verifyPin, touchActivity, checkAutoLock, lockNow, setAutoLockMinutes, setBlurSensitive, revokeAllSessions, panicWipe };
+      })();
+
+      const PinterestBridge = (() => {
+        const defaultPins = [
+          { id: "pin_1", type: "image", title: "تصميم واجهة حديثة بألوان متناسقة", mediaUrl: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=900&q=80", sourceUrl: "https://www.pinterest.com/" },
+          { id: "pin_2", type: "image", title: "إضاءة تصوير سينمائية للمنتجات", mediaUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80", sourceUrl: "https://www.pinterest.com/" },
+          { id: "pin_3", type: "video", title: "لقطة فيديو قصيرة للطبيعة", mediaUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", posterUrl: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=80", sourceUrl: "https://www.pinterest.com/" },
+          { id: "pin_4", type: "image", title: "مكتب عمل هادئ للمطورين", mediaUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80", sourceUrl: "https://www.pinterest.com/" }
+        ];
+        function getConfig() {
+          try { return Object.assign({ proxyEndpoint: "", accessToken: "" }, JSON.parse(safeGetItem(PINTEREST_CFG_KEY) || "{}")); }
+          catch (_) { return { proxyEndpoint: "", accessToken: "" }; }
+        }
+        function setConfig(cfg) {
+          safeSetItem(PINTEREST_CFG_KEY, JSON.stringify({
+            proxyEndpoint: String(cfg?.proxyEndpoint || "").trim(),
+            accessToken: String(cfg?.accessToken || "").trim()
+          }));
+        }
+        async function fetchPins(query = "") {
+          const cfg = getConfig();
+          if (cfg.proxyEndpoint) {
+            const sep = cfg.proxyEndpoint.includes("?") ? "&" : "?";
+            const headers = {};
+            if (cfg.accessToken) headers["Authorization"] = "Bearer " + cfg.accessToken;
+            const res = await fetch(`${cfg.proxyEndpoint}${sep}q=${encodeURIComponent(query)}`, { headers });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+            return list.map((it, idx) => ({
+              id: it.id || "pin_api_" + idx,
+              type: it.type === "video" || it.videoUrl ? "video" : "image",
+              title: it.title || it.description || "Pinterest Pin",
+              mediaUrl: it.videoUrl || it.imageUrl || it.mediaUrl || "",
+              posterUrl: it.posterUrl || it.imageUrl || "",
+              sourceUrl: it.sourceUrl || it.url || "https://www.pinterest.com/"
+            })).filter((x) => x.mediaUrl);
+          }
+          const q = String(query || "").trim().toLowerCase();
+          if (!q) return defaultPins;
+          return defaultPins.filter((p) => p.title.toLowerCase().includes(q) || p.type.includes(q));
+        }
+        return { getConfig, setConfig, fetchPins, defaultPins };
+      })();
 
       const SoundEngine = (() => {
         let ctx = null, ringTimer = null;
@@ -499,10 +672,8 @@
           const now = ac.currentTime + delay;
           const osc = ac.createOscillator();
           const gain = ac.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+          osc.type = type; osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
           osc.connect(gain); gain.connect(ac.destination);
           osc.start(now); osc.stop(now + duration + 0.02);
@@ -527,14 +698,10 @@
             const rad = (normRot * Math.PI) / 180;
             const swap = normRot === 90 || normRot === 270;
             const canvas = document.createElement("canvas");
-            canvas.width = swap ? srcH : srcW;
-            canvas.height = swap ? srcW : srcH;
+            canvas.width = swap ? srcH : srcW; canvas.height = swap ? srcW : srcH;
             const ctx = canvas.getContext("2d");
-            ctx.save();
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate(rad);
-            ctx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH);
-            ctx.restore();
+            ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate(rad);
+            ctx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH); ctx.restore();
             const cleanText = String(text || "").trim();
             if (cleanText) {
               const fontSize = Math.max(18, Math.round(canvas.width * 0.045));
@@ -542,15 +709,12 @@
               ctx.textAlign = "center"; ctx.textBaseline = "middle";
               const boxH = Math.round(fontSize * 1.9);
               const y = position === "top" ? fontSize * 1.5 : position === "center" ? canvas.height / 2 : canvas.height - fontSize * 1.5;
-              ctx.fillStyle = `rgba(0, 0, 0, ${bgOpacity})`;
-              ctx.fillRect(0, y - boxH / 2, canvas.width, boxH);
-              ctx.fillStyle = textColor || "#ffffff";
-              ctx.fillText(cleanText, canvas.width / 2, y, canvas.width - fontSize * 1.6);
+              ctx.fillStyle = `rgba(0, 0, 0, ${bgOpacity})`; ctx.fillRect(0, y - boxH / 2, canvas.width, boxH);
+              ctx.fillStyle = textColor || "#ffffff"; ctx.fillText(cleanText, canvas.width / 2, y, canvas.width - fontSize * 1.6);
             }
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
-          img.onerror = reject;
-          img.src = dataUrl;
+          img.onerror = reject; img.src = dataUrl;
         });
       }
 
@@ -562,49 +726,19 @@
 
       function createInitialState() {
         return {
-          isAuthenticated: false,
-          accountPassword: "password123",
-          authTab: "login_email",
-          otpSent: false,
-          demoOtp: "4829",
-          activeTab: "home",
-          friendsSubTab: "all",
-          chatViewMode: "list",
-          chatSearchQuery: "",
-          profileSubTab: "posts",
-          searchQuery: "",
-          activeChatUserId: "u_salma",
-          activeStoryId: null,
-          lightboxSrc: null,
-          modal: null,
-          savedPostIds: ["p1"],
-          blockedUserIds: [],
-          friendRequests: ["u_tariq"],
-          sentRequests: [],
+          isAuthenticated: false, accountPassword: "password123", authTab: "login_email",
+          otpSent: false, demoOtp: "4829", activeTab: "home", friendsSubTab: "all",
+          chatViewMode: "list", chatSearchQuery: "", profileSubTab: "posts", searchQuery: "",
+          activeChatUserId: "u_salma", activeStoryId: null, lightboxSrc: null, lightboxType: "image", modal: null,
+          pinterestQuery: "", pinterestFilter: "all", pinterestItems: PinterestBridge.defaultPins.slice(), pinterestLoading: false,
+          savedPostIds: ["p1"], blockedUserIds: [], friendRequests: ["u_tariq"], sentRequests: [],
           currentUser: {
-            id: "u_me",
-            nameAr: "نديم العلي",
-            nameEn: "Nadeem Al-Ali",
-            handle: "@nadeem",
-            email: "nadeem@example.com",
-            phone: "+966500000000",
-            avatarUrl: "",
-            coverUrl: "",
-            bioAr: "مطور ومنشئ محتوى على منصة نديم.",
-            bioEn: "Creator and builder on Nadeem.",
-            cityAr: "الرياض",
-            cityEn: "Riyadh",
-            workAr: "مطور ويب وتطبيقات",
-            workEn: "Web & App Developer",
-            educationAr: "علوم الحاسب",
-            educationEn: "Computer Science",
-            hometownAr: "دمشق",
-            hometownEn: "Damascus",
-            relationshipAr: "أعزب",
-            relationshipEn: "Single",
-            website: "https://nadeem.app",
-            followers: 248,
-            following: 96
+            id: "u_me", nameAr: "نديم العلي", nameEn: "Nadeem Al-Ali", handle: "@nadeem",
+            email: "nadeem@example.com", phone: "+966500000000", avatarUrl: "", coverUrl: "",
+            bioAr: "مطور ومنشئ محتوى على منصة نديم.", bioEn: "Creator and builder on Nadeem.",
+            cityAr: "الرياض", cityEn: "Riyadh", workAr: "مطور ويب وتطبيقات", workEn: "Web & App Developer",
+            educationAr: "علوم الحاسب", educationEn: "Computer Science", hometownAr: "دمشق", hometownEn: "Damascus",
+            relationshipAr: "أعزب", relationshipEn: "Single", website: "https://nadeem.app", followers: 248, following: 96
           },
           settings: {
             lang: "ar", theme: "light", autoPlayMedia: true, dataSaver: false, soundEffects: true,
@@ -671,6 +805,7 @@
           return {
             ...base, ...parsed,
             modal: null, activeStoryId: null, lightboxSrc: null,
+            pinterestItems: Array.isArray(parsed.pinterestItems) && parsed.pinterestItems.length ? parsed.pinterestItems : base.pinterestItems,
             friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : base.friendRequests,
             sentRequests: Array.isArray(parsed.sentRequests) ? parsed.sentRequests : base.sentRequests,
             settings: { ...base.settings, ...(parsed.settings || {}) },
@@ -695,8 +830,7 @@
             post.pendingSync = false;
           } catch (_) {}
         }
-        saveState();
-        render();
+        saveState(); render();
       }
 
       async function syncPostsFromServer() {
@@ -705,20 +839,17 @@
           const remotePosts = Array.isArray(res) ? res : (res && Array.isArray(res.posts) ? res.posts : []);
           if (!remotePosts.length) return;
           const byId = new Map();
-          remotePosts.forEach((p) => {
-            if (p && p.id) byId.set(p.id, Object.assign({}, p, { pendingSync: false }));
-          });
-          (state.posts || []).forEach((p) => {
-            if (!byId.has(p.id)) byId.set(p.id, p);
-          });
+          remotePosts.forEach((p) => { if (p && p.id) byId.set(p.id, Object.assign({}, p, { pendingSync: false })); });
+          (state.posts || []).forEach((p) => { if (!byId.has(p.id)) byId.set(p.id, p); });
           state.posts = Array.from(byId.values());
-          saveState();
-          render();
+          saveState(); render();
         } catch (_) {}
       }
 
       window.addEventListener("online", () => { isNetworkOnline = true; render(); flushPendingPosts(); syncPostsFromServer(); });
       window.addEventListener("offline", () => { isNetworkOnline = false; render(); });
+      ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => NadeemSecurity.touchActivity(), { passive: true }));
+      setInterval(() => { if (state.isAuthenticated && NadeemSecurity.checkAutoLock()) render(); }, 15000);
 
       function updateVisualViewportHeight() {
         const vv = window.visualViewport;
@@ -728,7 +859,6 @@
         document.documentElement.classList.toggle("chat-lock", isChatRoom);
         document.body.classList.toggle("chat-lock", isChatRoom);
       }
-
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", updateVisualViewportHeight);
         window.visualViewport.addEventListener("scroll", updateVisualViewportHeight);
@@ -745,8 +875,7 @@
       }
 
       function showToast(msg) {
-        toastMessage = msg;
-        render();
+        toastMessage = msg; render();
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toastMessage = ""; render(); }, 2800);
       }
@@ -762,9 +891,7 @@
         updateVisualViewportHeight();
       }
 
-      function escapeHtml(str) {
-        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      }
+      function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
       function escapeAttr(str) { return escapeHtml(str); }
 
       function renderAvatarHtml(user, sizeClass = "") {
@@ -800,33 +927,17 @@
         state.friendRequests = state.friendRequests.filter((id) => id !== userId);
         const u = state.users.find((x) => x.id === userId);
         if (u && !u.following) { u.following = true; u.followers = (u.followers || 0) + 1; state.currentUser.following = (state.currentUser.following || 0) + 1; }
-        saveState();
-        showToast(t("تم قبول طلب الصداقة", "Friend request accepted"));
+        saveState(); showToast(t("تم قبول طلب الصداقة", "Friend request accepted"));
       }
-
-      function declineFriendRequest(userId) {
-        state.friendRequests = state.friendRequests.filter((id) => id !== userId);
-        saveState();
-        showToast(t("تم رفض طلب الصداقة", "Friend request declined"));
-      }
-
+      function declineFriendRequest(userId) { state.friendRequests = state.friendRequests.filter((id) => id !== userId); saveState(); showToast(t("تم رفض طلب الصداقة", "Friend request declined")); }
       function toggleSendFriendRequest(userId) {
         const u = state.users.find((x) => x.id === userId);
         if (!u) return;
-        if (u.following) {
-          u.following = false;
-          state.currentUser.following = Math.max(0, (state.currentUser.following || 0) - 1);
-          showToast(t("تمت إزالة الصداقة", "Unfriended"));
-        } else if (state.sentRequests.includes(userId)) {
-          state.sentRequests = state.sentRequests.filter((id) => id !== userId);
-          showToast(t("تم إلغاء طلب الصداقة", "Request cancelled"));
-        } else {
-          state.sentRequests.push(userId);
-          showToast(t("تم إرسال طلب الصداقة", "Friend request sent"));
-        }
+        if (u.following) { u.following = false; state.currentUser.following = Math.max(0, (state.currentUser.following || 0) - 1); showToast(t("تمت إزالة الصداقة", "Unfriended")); }
+        else if (state.sentRequests.includes(userId)) { state.sentRequests = state.sentRequests.filter((id) => id !== userId); showToast(t("تم إلغاء طلب الصداقة", "Request cancelled")); }
+        else { state.sentRequests.push(userId); showToast(t("تم إرسال طلب الصداقة", "Friend request sent")); }
         saveState();
       }
-
       function setPostReaction(postId, reactionType) {
         const post = state.posts.find((p) => p.id === postId);
         if (!post) return;
@@ -835,17 +946,14 @@
         if (prev && post.reactions[prev] > 0) post.reactions[prev] -= 1;
         if (prev === reactionType) { post.userReaction = null; post.liked = false; }
         else { post.userReaction = reactionType; post.reactions[reactionType] = (post.reactions[reactionType] || 0) + 1; post.liked = reactionType === "like"; if (state.settings.notifLikes) SoundEngine.playNotif(); }
-        post.likes = post.reactions.like || 0;
-        saveState();
+        post.likes = post.reactions.like || 0; saveState();
       }
-
       function toggleSavePost(postId) {
         const idx = state.savedPostIds.indexOf(postId);
         if (idx >= 0) { state.savedPostIds.splice(idx, 1); showToast(t("تمت الإزالة من المحفوظات", "Removed from saved")); }
         else { state.savedPostIds.push(postId); showToast(t("تم حفظ المنشور", "Post saved")); }
         saveState();
       }
-
       function toggleBlockUser(userId) {
         if (!userId || userId === state.currentUser.id) return;
         const idx = state.blockedUserIds.indexOf(userId);
@@ -853,51 +961,31 @@
         if (idx >= 0) { state.blockedUserIds.splice(idx, 1); saveState(); showToast(t("تم إلغاء حظر ", "Unblocked ") + getUserDisplayName(user)); }
         else { state.blockedUserIds.push(userId); if (state.activeChatUserId === userId) { state.activeChatUserId = "u_salma"; state.chatViewMode = "list"; } saveState(); showToast(t("تم حظر ", "Blocked ") + getUserDisplayName(user)); }
       }
-
-      function deletePost(postId) {
-        state.posts = state.posts.filter((p) => p.id !== postId);
-        state.savedPostIds = state.savedPostIds.filter((id) => id !== postId);
-        state.modal = null;
-        saveState();
-        showToast(t("تم حذف المنشور", "Post deleted"));
-      }
-
+      function deletePost(postId) { state.posts = state.posts.filter((p) => p.id !== postId); state.savedPostIds = state.savedPostIds.filter((id) => id !== postId); state.modal = null; saveState(); showToast(t("تم حذف المنشور", "Post deleted")); }
       function reportPost(postId, reason) {
-        state.modal = null; saveState();
-        showToast(t("تم استلام بلاغك وسيتم مراجعته", "Report submitted for review"));
+        state.modal = null; saveState(); showToast(t("تم استلام بلاغك وسيتم مراجعته", "Report submitted for review"));
         if (window.NadeemApiClient && window.NadeemApiClient.submitReport && NadeemApiClient.getToken()) {
           window.NadeemApiClient.submitReport({ postId, reason, reporterId: state.currentUser.id }).catch(() => {});
         }
       }
-
       function toggleGroupJoin(groupId) {
         const grp = state.groups.find((g) => g.id === groupId);
         if (!grp) return;
-        grp.joined = !grp.joined;
-        grp.members = Math.max(1, (grp.members || 0) + (grp.joined ? 1 : -1));
-        saveState();
-        showToast(grp.joined ? t("تم الانضمام إلى المجموعة", "Joined group") : t("تمت مغادرة المجموعة", "Left group"));
+        grp.joined = !grp.joined; grp.members = Math.max(1, (grp.members || 0) + (grp.joined ? 1 : -1));
+        saveState(); showToast(grp.joined ? t("تم الانضمام إلى المجموعة", "Joined group") : t("تمت مغادرة المجموعة", "Left group"));
       }
-
       function createGroup(nameText) {
-        const clean = String(nameText || "").trim();
-        if (!clean) return;
+        const clean = String(nameText || "").trim(); if (!clean) return;
         state.groups.unshift({ id: "g_" + Date.now(), nameAr: clean, nameEn: clean, members: 1, joined: true });
-        saveState();
-        showToast(t("تم إنشاء المجموعة", "Group created"));
+        saveState(); showToast(t("تم إنشاء المجموعة", "Group created"));
       }
-
       function addComment(postId, text) {
-        const post = state.posts.find((p) => p.id === postId);
-        if (!post || !text.trim()) return;
-        post.comments.push({ id: "c_" + Date.now(), authorName: getUserDisplayName(state.currentUser), text: text.trim() });
-        saveState();
+        const post = state.posts.find((p) => p.id === postId); if (!post || !text.trim()) return;
+        post.comments.push({ id: "c_" + Date.now(), authorName: getUserDisplayName(state.currentUser), text: text.trim() }); saveState();
       }
-
       function sendChatMessage(targetUserId, text, mediaType = "text", mediaUrl = "") {
         if (!targetUserId || isBlocked(targetUserId)) return;
-        const cleanText = (text || "").trim();
-        if (!cleanText && !mediaUrl) return;
+        const cleanText = (text || "").trim(); if (!cleanText && !mediaUrl) return;
         if (!state.chats[targetUserId]) state.chats[targetUserId] = [];
         const cs = (state.chatSettings && state.chatSettings[targetUserId]) || {};
         state.chats[targetUserId].push({
@@ -908,13 +996,11 @@
         if (!cs.muted && state.settings.notifMessages) SoundEngine.playMessage(false);
         saveState();
       }
-
       function deleteMessage(targetUserId, messageId) {
         if (!state.chats[targetUserId]) return;
         state.chats[targetUserId] = state.chats[targetUserId].filter((m) => m.id !== messageId);
         saveState(); showToast(t("تم حذف الرسالة", "Message deleted"));
       }
-
       function readMediaFile(file, callback) {
         if (!file) return;
         const isVideo = file.type.startsWith("video/");
@@ -922,20 +1008,30 @@
         reader.onload = () => callback(isVideo ? "video" : "image", reader.result);
         reader.readAsDataURL(file);
       }
-
       function applyServerUserToState(serverUser) {
         if (!serverUser) return;
         if (serverUser.id) state.currentUser.id = serverUser.id;
-        if (serverUser.name) {
-          state.currentUser.nameAr = serverUser.name;
-          state.currentUser.nameEn = serverUser.name;
-        }
+        if (serverUser.name) { state.currentUser.nameAr = serverUser.name; state.currentUser.nameEn = serverUser.name; }
         if (serverUser.handle) state.currentUser.handle = serverUser.handle;
         if (serverUser.email) state.currentUser.email = serverUser.email;
         if (serverUser.phone) state.currentUser.phone = serverUser.phone;
-        if (serverUser.profile && typeof serverUser.profile === "object") {
-          Object.assign(state.currentUser, serverUser.profile);
-        }
+        if (serverUser.profile && typeof serverUser.profile === "object") Object.assign(state.currentUser, serverUser.profile);
+      }
+
+      function renderLockScreen() {
+        return `
+          <div class="lock-screen-overlay">
+            <div class="lock-card">
+              <div class="brand-logo" style="margin:0 auto;">🔒</div>
+              <div style="font-size:21px;font-weight:800;">${t("التطبيق مقفل", "App Locked")}</div>
+              <div class="muted">${t("أدخل رمز PIN لفتح نديم", "Enter your PIN to unlock Nadeem")}</div>
+              <form id="unlockPinForm">
+                <div class="form-group"><input id="unlockPinInput" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" required autofocus /></div>
+                <button type="submit" class="btn btn-primary btn-block">${t("فتح القفل", "Unlock")}</button>
+              </form>
+            </div>
+          </div>
+        `;
       }
 
       function renderAuthScreen() {
@@ -973,7 +1069,7 @@
                   <div class="form-group"><label class="form-label" for="signupName">${t("الاسم الكامل", "Full Name")}</label><input id="signupName" class="input" type="text" required /></div>
                   <div class="form-group"><label class="form-label" for="signupHandle">${t("اسم المستخدم", "Username")}</label><input id="signupHandle" class="input" type="text" placeholder="@nadeem" required /></div>
                   <div class="form-group"><label class="form-label" for="signupEmail">${t("البريد الإلكتروني", "Email")}</label><input id="signupEmail" class="input" type="email" required /></div>
-                  <div class="form-group"><label class="form-label" for="signupPassword">${t("كلمة المرور", "Password")}</label><input id="signupPassword" class="input" type="password" minlength="6" placeholder="${t("6 أحرف على الأقل", "At least 6 characters")}" required /></div>
+                  <div class="form-group"><label class="form-label" for="signupPassword">${t("كلمة المرور", "Password")}</label><input id="signupPassword" class="input" type="password" minlength="6" required /></div>
                   <div class="form-group"><label class="form-label" for="signupPasswordConfirm">${t("تأكيد كلمة المرور", "Confirm Password")}</label><input id="signupPasswordConfirm" class="input" type="password" minlength="6" required /></div>
                   <button type="submit" class="btn btn-primary btn-block">${t("إنشاء الحساب", "Create Account")}</button>
                 </form>
@@ -991,12 +1087,11 @@
         const pendingRequestsCount = (state.friendRequests || []).length;
         const isChatRoomMode = state.activeTab === "chat" && state.chatViewMode === "room";
 
-        if (isChatRoomMode) {
-          return `<div class="main-content chat-full-active">${renderChatRoomView()}</div>`;
-        }
+        if (isChatRoomMode) return `<div class="main-content chat-full-active">${renderChatRoomView()}</div>`;
 
         let bodyHtml = "";
         if (state.activeTab === "home") bodyHtml = renderHomeFeed();
+        else if (state.activeTab === "pinterest") bodyHtml = renderPinterestTab();
         else if (state.activeTab === "friends") bodyHtml = renderFriendsTab();
         else if (state.activeTab === "groups") bodyHtml = renderGroupsTab();
         else if (state.activeTab === "chat") bodyHtml = renderChatListView();
@@ -1004,7 +1099,8 @@
         else if (state.activeTab === "profile") bodyHtml = renderProfileTab();
         else if (state.activeTab === "settings") bodyHtml = renderSettingsTab();
 
-        const headerTitle = state.activeTab === "chat" ? t("المحادثات", "Messages")
+        const headerTitle = state.activeTab === "pinterest" ? "Pinterest"
+          : state.activeTab === "chat" ? t("المحادثات", "Messages")
           : state.activeTab === "friends" ? t("الأصدقاء", "Friends")
           : state.activeTab === "groups" ? t("المجموعات", "Groups")
           : state.activeTab === "search" ? t("البحث", "Search")
@@ -1023,6 +1119,7 @@
                 <span class="live-dot" style="background-color:${isNetworkOnline ? "var(--success)" : "var(--warning)"}"></span>
                 ${isNetworkOnline ? t("مباشر", "Live") : t("أوفلاين", "Offline")}
               </span>
+              ${NadeemSecurity.getMeta().pinHash ? `<button type="button" class="icon-btn" id="quickLockBtn" aria-label="${t("قفل", "Lock")}">🔒</button>` : ""}
               <button type="button" class="icon-btn ${state.activeTab === "search" ? "active-tool" : ""}" id="topSearchBtn" aria-label="${t("البحث", "Search")}">🔍</button>
               <button type="button" class="icon-btn" id="openNotificationsBtn" aria-label="${t("الإشعارات", "Notifications")}">
                 🔔
@@ -1037,6 +1134,7 @@
 
           <nav class="bottom-nav" aria-label="${t("التنقل الرئيسي", "Primary Navigation")}">
             <button type="button" class="nav-btn ${state.activeTab === "home" ? "active" : ""}" data-nav="home"><span class="nav-icon">🏠</span><span>${t("الرئيسية", "Home")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "pinterest" ? "active" : ""}" data-nav="pinterest"><span class="nav-icon">📌</span><span>Pins</span></button>
             <button type="button" class="nav-btn ${state.activeTab === "friends" ? "active" : ""}" data-nav="friends"><span class="nav-icon">🤝${pendingRequestsCount > 0 ? `<span class="circle-badge">${pendingRequestsCount}</span>` : ""}</span><span>${t("الأصدقاء", "Friends")}</span></button>
             <button type="button" class="nav-btn ${state.activeTab === "groups" ? "active" : ""}" data-nav="groups"><span class="nav-icon">👥</span><span>${t("المجموعات", "Groups")}</span></button>
             <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat"><span class="nav-icon">💬${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span><span>${t("الدردشة", "Chat")}</span></button>
@@ -1046,9 +1144,54 @@
         `;
       }
 
+      function renderPinterestTab() {
+        const items = (state.pinterestItems || []).filter((it) => {
+          if (state.pinterestFilter === "image") return it.type === "image";
+          if (state.pinterestFilter === "video") return it.type === "video";
+          return true;
+        });
+
+        return `
+          <div class="card">
+            <div class="section-title">
+              <span>📌 Pinterest — ${t("صور وفيديو", "Photos & Videos")}</span>
+              <button type="button" class="btn btn-pinterest btn-sm" id="openAddPinModalBtn">+ ${t("إضافة رابط Pin", "Add Pin URL")}</button>
+            </div>
+            <form id="pinterestSearchForm" class="pin-toolbar">
+              <input id="pinterestSearchInput" class="input" style="flex:1;min-width:220px;" type="search" value="${escapeAttr(state.pinterestQuery || "")}" placeholder="${t("ابحث في Pinterest...", "Search Pinterest...")}" />
+              <select id="pinterestFilterSelect" class="select" style="width:auto;">
+                <option value="all" ${state.pinterestFilter === "all" ? "selected" : ""}>${t("الكل", "All")}</option>
+                <option value="image" ${state.pinterestFilter === "image" ? "selected" : ""}>${t("صور", "Images")}</option>
+                <option value="video" ${state.pinterestFilter === "video" ? "selected" : ""}>${t("فيديو", "Videos")}</option>
+              </select>
+              <button type="submit" class="btn btn-primary">${state.pinterestLoading ? "..." : t("بحث", "Search")}</button>
+            </form>
+          </div>
+
+          <div class="pin-grid">
+            ${items.length ? items.map((it) => `
+              <article class="pin-card">
+                <div class="pin-media-wrap">
+                  <span class="pin-badge">${it.type === "video" ? "▶ VIDEO" : "🖼 PIN"}</span>
+                  ${it.type === "video"
+                    ? `<video src="${escapeAttr(it.mediaUrl)}" poster="${escapeAttr(it.posterUrl || "")}" controls ${state.settings.autoPlayMedia && !state.settings.dataSaver ? "muted loop" : "preload=\"metadata\""}></video>`
+                    : `<img src="${escapeAttr(it.mediaUrl)}" alt="${escapeAttr(it.title || "")}" data-lightbox="${escapeAttr(it.mediaUrl)}" data-lightbox-type="image" />`}
+                </div>
+                <div class="pin-body">
+                  <div class="pin-title">${escapeHtml(it.title || "")}</div>
+                  <div class="pin-actions">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-share-pin="${escapeAttr(it.id)}">📤 ${t("نشر في نديم", "Share")}</button>
+                    <a class="btn btn-secondary btn-sm" href="${escapeAttr(it.sourceUrl || "https://www.pinterest.com/")}" target="_blank" rel="noopener noreferrer">↗</a>
+                  </div>
+                </div>
+              </article>
+            `).join("") : `<div class="card empty-state">${t("لا توجد نتائج مطابقة.", "No pins found.")}</div>`}
+          </div>
+        `;
+      }
+
       function renderHomeFeed() {
         const filteredPosts = state.posts.filter((p) => !isBlocked(p.authorId));
-
         return `
           <div class="card">
             <div class="composer-row">
@@ -1058,7 +1201,6 @@
               </button>
             </div>
           </div>
-
           <div class="card">
             <div class="section-title">
               <span>${t("القصص", "Stories")}</span>
@@ -1076,16 +1218,13 @@
                 const author = getUserById(s.authorId);
                 return `
                   <button type="button" class="story-item" data-open-story="${escapeAttr(s.id)}">
-                    <div class="story-ring">
-                      <div class="story-avatar">${author.avatarUrl ? `<img src="${escapeAttr(author.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(author).slice(0, 1))}</div>
-                    </div>
+                    <div class="story-ring"><div class="story-avatar">${author.avatarUrl ? `<img src="${escapeAttr(author.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(author).slice(0, 1))}</div></div>
                     <span class="story-label">${escapeHtml(getUserDisplayName(author))}</span>
                   </button>
                 `;
               }).join("")}
             </div>
           </div>
-
           ${filteredPosts.length ? filteredPosts.map(renderPostCard).join("") : `<div class="card empty-state">${t("لا توجد منشورات بعد.", "No posts yet.")}</div>`}
         `;
       }
@@ -1094,88 +1233,20 @@
         const friends = state.users.filter((u) => u.following && !isBlocked(u.id));
         const requests = (state.friendRequests || []).map(getUserById).filter((u) => !isBlocked(u.id));
         const suggestions = state.users.filter((u) => !u.following && !isBlocked(u.id));
-
         return `
           <div class="mode-tabs">
             <button type="button" class="mode-tab ${state.friendsSubTab === "all" ? "active" : ""}" data-friends-sub="all">${t("أصدقائي", "My Friends")} (${friends.length})</button>
             <button type="button" class="mode-tab ${state.friendsSubTab === "requests" ? "active" : ""}" data-friends-sub="requests">${t("الطلبات", "Requests")} (${requests.length})</button>
             <button type="button" class="mode-tab ${state.friendsSubTab === "suggestions" ? "active" : ""}" data-friends-sub="suggestions">${t("مقترحون", "Suggestions")} (${suggestions.length})</button>
           </div>
-
           ${requests.length && (state.friendsSubTab === "all" || state.friendsSubTab === "requests") ? `
-            <div class="card">
-              <div class="section-title"><span>${t("طلبات الصداقة", "Friend Requests")}</span></div>
-              <div class="friends-grid">
-                ${requests.map((u) => `
-                  <div class="friend-card">
-                    <div class="friend-card-top">
-                      ${renderAvatarHtml(u)}
-                      <div class="author-meta">
-                        <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
-                        <div class="author-sub">${u.mutualFriends || 0} ${t("صديق مشترك", "mutual friends")}</div>
-                      </div>
-                    </div>
-                    <div class="friend-card-actions">
-                      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-accept-friend="${escapeAttr(u.id)}">${t("قبول", "Confirm")}</button>
-                      <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-decline-friend="${escapeAttr(u.id)}">${t("حذف", "Delete")}</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
+            <div class="card"><div class="section-title"><span>${t("طلبات الصداقة", "Friend Requests")}</span></div><div class="friends-grid">${requests.map((u) => `<div class="friend-card"><div class="friend-card-top">${renderAvatarHtml(u)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${u.mutualFriends || 0} ${t("صديق مشترك", "mutual friends")}</div></div></div><div class="friend-card-actions"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-accept-friend="${escapeAttr(u.id)}">${t("قبول", "Confirm")}</button><button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-decline-friend="${escapeAttr(u.id)}">${t("حذف", "Delete")}</button></div></div>`).join("")}</div></div>
           ` : ""}
-
           ${(state.friendsSubTab === "all" || state.friendsSubTab === "suggestions") ? `
-            <div class="card">
-              <div class="section-title"><span>${t("أشخاص قد تعرفهم", "People You May Know")}</span></div>
-              <div class="friends-grid">
-                ${suggestions.length ? suggestions.map((u) => {
-                  const isSent = state.sentRequests.includes(u.id);
-                  return `
-                    <div class="friend-card">
-                      <div class="friend-card-top">
-                        <button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">
-                          ${renderAvatarHtml(u)}
-                          <div class="author-meta">
-                            <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
-                            <div class="author-sub">${u.mutualFriends || 0} ${t("صديق مشترك", "mutual")}</div>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="friend-card-actions">
-                        <button type="button" class="btn ${isSent ? "btn-secondary" : "btn-primary"} btn-sm" style="flex:1;" data-req-friend="${escapeAttr(u.id)}">${isSent ? t("تم الإرسال", "Requested") : t("إضافة صديق", "Add Friend")}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬</button>
-                      </div>
-                    </div>
-                  `;
-                }).join("") : `<div class="muted">${t("لا توجد اقتراحات حالياً.", "No suggestions right now.")}</div>`}
-              </div>
-            </div>
+            <div class="card"><div class="section-title"><span>${t("أشخاص قد تعرفهم", "People You May Know")}</span></div><div class="friends-grid">${suggestions.map((u) => { const isSent = state.sentRequests.includes(u.id); return `<div class="friend-card"><div class="friend-card-top"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${u.mutualFriends || 0} ${t("صديق مشترك", "mutual")}</div></div></button></div><div class="friend-card-actions"><button type="button" class="btn ${isSent ? "btn-secondary" : "btn-primary"} btn-sm" style="flex:1;" data-req-friend="${escapeAttr(u.id)}">${isSent ? t("تم الإرسال", "Requested") : t("إضافة صديق", "Add Friend")}</button><button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬</button></div></div>`; }).join("")}</div></div>
           ` : ""}
-
           ${(state.friendsSubTab === "all") ? `
-            <div class="card">
-              <div class="section-title"><span>${t("قائمة الأصدقاء", "Friends List")} (${friends.length})</span></div>
-              <div class="friends-grid">
-                ${friends.length ? friends.map((u) => `
-                  <div class="friend-card">
-                    <div class="friend-card-top">
-                      <button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">
-                        ${renderAvatarHtml(u)}
-                        <div class="author-meta">
-                          <div class="author-name">${escapeHtml(getUserDisplayName(u))}</div>
-                          <div class="author-sub">${escapeHtml(u.handle)}</div>
-                        </div>
-                      </button>
-                    </div>
-                    <div class="friend-card-actions">
-                      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button>
-                      <button type="button" class="btn btn-secondary btn-sm" data-req-friend="${escapeAttr(u.id)}">${t("إلغاء", "Remove")}</button>
-                    </div>
-                  </div>
-                `).join("") : `<div class="muted">${t("لا يوجد أصدقاء بعد.", "No friends yet.")}</div>`}
-              </div>
-            </div>
+            <div class="card"><div class="section-title"><span>${t("قائمة الأصدقاء", "Friends List")} (${friends.length})</span></div><div class="friends-grid">${friends.map((u) => `<div class="friend-card"><div class="friend-card-top"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button></div><div class="friend-card-actions"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button><button type="button" class="btn btn-secondary btn-sm" data-req-friend="${escapeAttr(u.id)}">${t("إلغاء", "Remove")}</button></div></div>`).join("")}</div></div>
           ` : ""}
         `;
       }
@@ -1188,25 +1259,16 @@
         const activeRx = post.userReaction || (post.liked ? "like" : null);
         const totalReacts = (rx.like || 0) + (rx.love || 0) + (rx.haha || 0) + (rx.wow || 0);
         const isSaved = state.savedPostIds.includes(post.id);
-
         return `
           <article class="card" data-post-id="${escapeAttr(post.id)}">
             <div class="post-header">
-              <div class="author-info">
-                <button type="button" class="author-link-btn" data-open-user="${escapeAttr(post.authorId)}">
-                  ${renderAvatarHtml(author)}
-                  <div class="author-meta">
-                    <div class="author-name">${escapeHtml(getUserDisplayName(author))}</div>
-                    <div class="author-sub">${escapeHtml(author.handle)} • ${escapeHtml(post.time || "")}</div>
-                  </div>
-                </button>
-              </div>
-              <button type="button" class="more-dots-btn" data-post-menu="${escapeAttr(post.id)}" aria-label="${t("خيارات المنشور", "Post options")}">•••</button>
+              <div class="author-info"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(post.authorId)}">${renderAvatarHtml(author)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(author))}</div><div class="author-sub">${escapeHtml(author.handle)} • ${escapeHtml(post.time || "")}</div></div></button></div>
+              <button type="button" class="more-dots-btn" data-post-menu="${escapeAttr(post.id)}">•••</button>
             </div>
             ${post.feeling ? `<div class="post-feeling">${escapeHtml(post.feeling)}</div>` : ""}
             ${post.pendingSync ? `<span class="post-sync-pill">⏳ ${t("بانتظار المزامنة", "Pending sync")}</span>` : ""}
             ${postText ? `<div class="post-text">${escapeHtml(postText)}</div>` : ""}
-            ${post.mediaType === "image" && post.mediaUrl ? `<div class="post-media-box"><img src="${escapeAttr(post.mediaUrl)}" alt="" data-lightbox="${escapeAttr(post.mediaUrl)}" /></div>` : ""}
+            ${post.mediaType === "image" && post.mediaUrl ? `<div class="post-media-box"><img src="${escapeAttr(post.mediaUrl)}" alt="" data-lightbox="${escapeAttr(post.mediaUrl)}" data-lightbox-type="image" /></div>` : ""}
             ${post.mediaType === "video" && post.mediaUrl ? `<div class="post-media-box"><video src="${escapeAttr(post.mediaUrl)}" controls ${state.settings.autoPlayMedia && !state.settings.dataSaver ? "autoplay muted loop" : "preload=\"metadata\""}></video></div>` : ""}
             <div class="reactions-bar">
               <button type="button" class="react-chip ${activeRx === "like" ? "active" : ""}" data-react-post="${escapeAttr(post.id)}" data-react-type="like">👍 ${rx.like || 0}</button>
@@ -1226,21 +1288,8 @@
 
       function renderGroupsTab() {
         return `
-          <div class="card">
-            <div class="section-title"><span>${t("إنشاء مجموعة جديدة", "Create New Group")}</span></div>
-            <form id="createGroupForm" style="display:flex;gap:10px;">
-              <input id="newGroupNameInput" class="input" type="text" placeholder="${t("اسم المجموعة...", "Group name...")}" required />
-              <button type="submit" class="btn btn-primary">${t("إنشاء", "Create")}</button>
-            </form>
-          </div>
-          ${state.groups.map((g) => `
-            <div class="card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <div><div class="author-name">${escapeHtml(isAr() ? g.nameAr : g.nameEn)}</div><div class="muted">${g.members} ${t("عضو", "members")}</div></div>
-                <button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}</button>
-              </div>
-            </div>
-          `).join("")}
+          <div class="card"><div class="section-title"><span>${t("إنشاء مجموعة جديدة", "Create New Group")}</span></div><form id="createGroupForm" style="display:flex;gap:10px;"><input id="newGroupNameInput" class="input" type="text" placeholder="${t("اسم المجموعة...", "Group name...")}" required /><button type="submit" class="btn btn-primary">${t("إنشاء", "Create")}</button></form></div>
+          ${state.groups.map((g) => `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;"><div><div class="author-name">${escapeHtml(isAr() ? g.nameAr : g.nameEn)}</div><div class="muted">${g.members} ${t("عضو", "members")}</div></div><button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}</button></div></div>`).join("")}
         `;
       }
 
@@ -1249,31 +1298,14 @@
         const visibleUsers = state.users.filter((u) => !isBlocked(u.id) && (!q || getUserDisplayName(u).toLowerCase().includes(q) || (u.handle || "").toLowerCase().includes(q)));
         return `
           <div class="full-chat-shell">
-            <div class="chat-list-header">
-              <div style="font-size:19px;font-weight:800;">${t("المحادثات", "Messages")}</div>
-              <button type="button" class="btn btn-secondary btn-sm" id="backHomeFromChatListBtn">${t("الرئيسية", "Home")}</button>
-            </div>
-            <div style="padding:12px 18px;border-bottom:1px solid var(--border);background-color:var(--bg-card);">
-              <input id="chatSearchInput" class="input" type="search" value="${escapeAttr(state.chatSearchQuery || "")}" placeholder="${t("ابحث عن محادثة أو شخص...", "Search chats or people...")}" />
-            </div>
+            <div class="chat-list-header"><div style="font-size:19px;font-weight:800;">${t("المحادثات", "Messages")}</div><button type="button" class="btn btn-secondary btn-sm" id="backHomeFromChatListBtn">${t("الرئيسية", "Home")}</button></div>
+            <div style="padding:12px 18px;border-bottom:1px solid var(--border);background-color:var(--bg-card);"><input id="chatSearchInput" class="input" type="search" value="${escapeAttr(state.chatSearchQuery || "")}" placeholder="${t("ابحث عن محادثة أو شخص...", "Search chats or people...")}" /></div>
             <div class="chat-list-scroll">
               ${visibleUsers.map((u) => {
-                const msgs = state.chats[u.id] || [];
-                const last = msgs[msgs.length - 1];
+                const msgs = state.chats[u.id] || []; const last = msgs[msgs.length - 1];
                 const cs = (state.chatSettings && state.chatSettings[u.id]) || {};
                 const unreadCount = cs.muted ? 0 : msgs.filter((m) => m.sender === "them" && !m.read).length;
-                return `
-                  <button type="button" class="chat-row-item" data-open-chat="${escapeAttr(u.id)}">
-                    <div style="position:relative;">${renderAvatarHtml(u)}${u.online && state.settings.showActiveStatus ? `<span class="online-dot"></span>` : ""}</div>
-                    <div class="chat-row-meta">
-                      <div class="chat-row-top"><span class="author-name">${escapeHtml(getUserDisplayName(u))}</span><span class="muted">${escapeHtml(last ? last.time : "")}</span></div>
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                        <span class="chat-row-preview ${unreadCount > 0 ? "unread" : ""}">${escapeHtml(last ? last.text || "📷" : t("ابدأ المحادثة", "Start chat"))}</span>
-                        ${unreadCount > 0 ? `<span class="circle-badge inline-badge">${unreadCount}</span>` : ""}
-                      </div>
-                    </div>
-                  </button>
-                `;
+                return `<button type="button" class="chat-row-item" data-open-chat="${escapeAttr(u.id)}"><div style="position:relative;">${renderAvatarHtml(u)}${u.online && state.settings.showActiveStatus ? `<span class="online-dot"></span>` : ""}</div><div class="chat-row-meta"><div class="chat-row-top"><span class="author-name">${escapeHtml(getUserDisplayName(u))}</span><span class="muted">${escapeHtml(last ? last.time : "")}</span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><span class="chat-row-preview ${unreadCount > 0 ? "unread" : ""}">${escapeHtml(last ? last.text || "📷" : t("ابدأ المحادثة", "Start chat"))}</span>${unreadCount > 0 ? `<span class="circle-badge inline-badge">${unreadCount}</span>` : ""}</div></div></button>`;
               }).join("")}
             </div>
           </div>
@@ -1282,37 +1314,17 @@
 
       function renderChatRoomView() {
         const targetId = state.activeChatUserId || "u_salma";
-        const partner = getUserById(targetId);
-        const msgs = state.chats[targetId] || [];
-        const cs = (state.chatSettings && state.chatSettings[targetId]) || { muted: false, theme: "default", fontSize: "md", disappearing: false, pinnedText: "" };
+        const partner = getUserById(targetId); const msgs = state.chats[targetId] || [];
+        const cs = (state.chatSettings && state.chatSettings[targetId]) || { muted: false, pinnedText: "" };
         return `
           <div class="full-chat-shell">
             <div class="chat-room-header">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                <button type="button" class="icon-btn" id="backToChatListBtn">→</button>
-                <button type="button" class="author-link-btn" data-open-user="${escapeAttr(targetId)}">
-                  ${renderAvatarHtml(partner, "sm")}
-                  <div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(partner))}</div><div class="author-sub">${partner.online && state.settings.showActiveStatus ? t("متصل الآن", "Online") : t("غير متصل", "Offline")}</div></div>
-                </button>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <button type="button" class="icon-btn" id="startCallBtn">📞</button>
-                <button type="button" class="icon-btn" id="openChatPrefsBtn">⋮</button>
-              </div>
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;"><button type="button" class="icon-btn" id="backToChatListBtn">→</button><button type="button" class="author-link-btn" data-open-user="${escapeAttr(targetId)}">${renderAvatarHtml(partner, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(partner))}</div><div class="author-sub">${partner.online && state.settings.showActiveStatus ? t("متصل الآن", "Online") : t("غير متصل", "Offline")}</div></div></button></div>
+              <div style="display:flex;align-items:center;gap:8px;"><button type="button" class="icon-btn" id="startCallBtn">📞</button></div>
             </div>
             ${cs.pinnedText ? `<div class="chat-pinned-bar"><span>📌 ${escapeHtml(cs.pinnedText)}</span><button type="button" class="btn btn-secondary btn-sm" id="unpinChatMsgBtn">${t("إلغاء", "Unpin")}</button></div>` : ""}
             <div class="chat-messages-area" id="chatMessagesScroll">
-              ${msgs.map((m) => `
-                <div class="msg-bubble ${m.sender === "me" ? "me" : "them"}">
-                  ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}
-                  ${m.type === "image" && m.mediaUrl ? `<img src="${escapeAttr(m.mediaUrl)}" alt="" data-lightbox="${escapeAttr(m.mediaUrl)}" />` : ""}
-                  <div class="msg-footer">
-                    <span>${escapeHtml(m.time || "")}</span>
-                    <span class="msg-pin-mini" data-pin-msg="${escapeAttr(m.text || "📷")}">📌</span>
-                    ${m.sender === "me" ? `<span class="msg-pin-mini" data-del-msg="${escapeAttr(m.id)}">🗑️</span>` : ""}
-                  </div>
-                </div>
-              `).join("")}
+              ${msgs.map((m) => `<div class="msg-bubble ${m.sender === "me" ? "me" : "them"}">${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}${m.type === "image" && m.mediaUrl ? `<img src="${escapeAttr(m.mediaUrl)}" alt="" data-lightbox="${escapeAttr(m.mediaUrl)}" data-lightbox-type="image" />` : ""}<div class="msg-footer"><span>${escapeHtml(m.time || "")}</span><span class="msg-pin-mini" data-pin-msg="${escapeAttr(m.text || "📷")}">📌</span>${m.sender === "me" ? `<span class="msg-pin-mini" data-del-msg="${escapeAttr(m.id)}">🗑️</span>` : ""}</div></div>`).join("")}
             </div>
             <div class="chat-composer-bar">
               <div class="quick-emoji-row">${["👍","❤️","😂","🔥","👏","✨"].map((em) => `<button type="button" class="quick-emoji-btn" data-insert-emoji="${em}">${em}</button>`).join("")}</div>
@@ -1333,10 +1345,7 @@
         const matchedPosts = state.posts.filter((p) => !isBlocked(p.authorId) && (!q || ((p.textAr || "") + " " + (p.textEn || "") + " " + (p.text || "")).toLowerCase().includes(q)));
         return `
           <div class="card"><input id="globalSearchInput" class="input" type="search" value="${escapeAttr(state.searchQuery || "")}" placeholder="${t("ابحث في نديم عن أشخاص أو منشورات...", "Search Nadeem for people or posts...")}" autofocus /></div>
-          <div class="card">
-            <div class="section-title"><span>${t("الأشخاص", "People")} (${matchedUsers.length})</span></div>
-            ${matchedUsers.map((u) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button><button type="button" class="btn btn-sm btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة", "Add")}</button></div>`).join("")}
-          </div>
+          <div class="card"><div class="section-title"><span>${t("الأشخاص", "People")} (${matchedUsers.length})</span></div>${matchedUsers.map((u) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button><button type="button" class="btn btn-sm btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة", "Add")}</button></div>`).join("")}</div>
           ${matchedPosts.map(renderPostCard).join("")}
         `;
       }
@@ -1347,33 +1356,25 @@
         const mediaPosts = myPosts.filter((p) => (p.mediaType === "image" || p.mediaType === "video") && p.mediaUrl);
         const friends = state.users.filter((u) => u.following && !isBlocked(u.id));
         const bannerStyle = me.coverUrl ? `background-image:url('${escapeAttr(me.coverUrl)}');` : "";
-
         return `
           <div class="card fb-profile-card">
-            <div class="fb-cover" style="${bannerStyle}">
-              <button type="button" class="btn btn-sm fb-cover-btn" id="editCoverQuickBtn">📷 ${t("تعديل صورة الغلاف", "Edit Cover Photo")}</button>
-            </div>
-
+            <div class="fb-cover" style="${bannerStyle}"><button type="button" class="btn btn-sm fb-cover-btn" id="editCoverQuickBtn">📷 ${t("تعديل صورة الغلاف", "Edit Cover Photo")}</button></div>
             <div class="fb-profile-head">
               <div class="fb-identity-row">
                 <div class="fb-avatar-and-name">
-                  <div class="fb-avatar-wrap">
-                    ${renderAvatarHtml(me, "lg")}
-                  </div>
+                  <div class="fb-avatar-wrap">${renderAvatarHtml(me, "lg")}</div>
                   <div class="fb-identity">
                     <div class="fb-name">${escapeHtml(getUserDisplayName(me))}</div>
                     <div class="fb-friends-count">${friends.length} ${t("أصدقاء", "friends")} • ${escapeHtml(me.handle)}</div>
                     ${getUserBio(me) ? `<div class="fb-bio-line">${escapeHtml(getUserBio(me))}</div>` : ""}
                   </div>
                 </div>
-
                 <div class="fb-actions">
                   <button type="button" class="btn btn-primary" id="openComposerFromProfileBtn">+ ${t("إضافة إلى القصة / منشور", "Add to Story / Post")}</button>
                   <button type="button" class="btn btn-secondary" id="editProfileBtn">✏️ ${t("تعديل الملف الشخصي", "Edit Profile")}</button>
                 </div>
               </div>
             </div>
-
             <div class="fb-nav-bar">
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "posts" ? "active" : ""}" data-profile-sub="posts">${t("المنشورات", "Posts")}</button>
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "about" ? "active" : ""}" data-profile-sub="about">${t("لمحة", "About")}</button>
@@ -1382,104 +1383,73 @@
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "privacy" ? "active" : ""}" data-profile-sub="privacy">${t("إعدادات الملف", "Profile Settings")}</button>
             </div>
           </div>
-
           ${state.profileSubTab === "posts" ? `
             <div class="fb-grid-layout">
               <div style="display:flex;flex-direction:column;gap:16px;">
-                <div class="card">
-                  <div class="section-title"><span>${t("مقدمة", "Intro")}</span></div>
-                  <div class="profile-detail-list">
-                    <div class="profile-detail-item">💼 ${t("العمل:", "Work:")} <strong>${escapeHtml(getUserRole(me) || t("غير محدد", "Not set"))}</strong></div>
-                    <div class="profile-detail-item">🎓 ${t("الدراسة:", "Education:")} <strong>${escapeHtml((isAr() ? me.educationAr : me.educationEn) || t("غير محدد", "Not set"))}</strong></div>
-                    <div class="profile-detail-item">📍 ${t("الإقامة:", "Lives in:")} <strong>${escapeHtml(getUserCity(me) || t("غير محدد", "Not set"))}</strong></div>
-                    <div class="profile-detail-item">🔗 <strong>${escapeHtml(me.website || "")}</strong></div>
-                  </div>
-                </div>
-
-                <div class="card">
-                  <div class="section-title">
-                    <span>${t("الأصدقاء", "Friends")}</span>
-                    <span class="muted">${friends.length} ${t("أصدقاء", "friends")}</span>
-                  </div>
-                  <div class="fb-mini-friends">
-                    ${friends.length ? friends.slice(0, 6).map((u) => `
-                      <button type="button" class="fb-mini-friend" data-open-user="${escapeAttr(u.id)}">
-                        <div class="fb-mini-friend-thumb">${u.avatarUrl ? `<img src="${escapeAttr(u.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(u).slice(0, 1))}</div>
-                        <span class="fb-mini-friend-name">${escapeHtml(getUserDisplayName(u))}</span>
-                      </button>
-                    `).join("") : `<div class="muted">${t("لا يوجد أصدقاء بعد.", "No friends yet.")}</div>`}
-                  </div>
-                </div>
+                <div class="card"><div class="section-title"><span>${t("مقدمة", "Intro")}</span></div><div class="profile-detail-list"><div class="profile-detail-item">💼 ${t("العمل:", "Work:")} <strong>${escapeHtml(getUserRole(me) || t("غير محدد", "Not set"))}</strong></div><div class="profile-detail-item">🎓 ${t("الدراسة:", "Education:")} <strong>${escapeHtml((isAr() ? me.educationAr : me.educationEn) || t("غير محدد", "Not set"))}</strong></div><div class="profile-detail-item">📍 ${t("الإقامة:", "Lives in:")} <strong>${escapeHtml(getUserCity(me) || t("غير محدد", "Not set"))}</strong></div><div class="profile-detail-item">🔗 <strong>${escapeHtml(me.website || "")}</strong></div></div></div>
+                <div class="card"><div class="section-title"><span>${t("الأصدقاء", "Friends")}</span><span class="muted">${friends.length} ${t("أصدقاء", "friends")}</span></div><div class="fb-mini-friends">${friends.slice(0, 6).map((u) => `<button type="button" class="fb-mini-friend" data-open-user="${escapeAttr(u.id)}"><div class="fb-mini-friend-thumb">${u.avatarUrl ? `<img src="${escapeAttr(u.avatarUrl)}" alt="" />` : escapeHtml(getUserDisplayName(u).slice(0, 1))}</div><span class="fb-mini-friend-name">${escapeHtml(getUserDisplayName(u))}</span></button>`).join("")}</div></div>
               </div>
-
-              <div style="display:flex;flex-direction:column;gap:14px;">
-                <div class="card">
-                  <div class="composer-row">
-                    ${renderAvatarHtml(me, "sm")}
-                    <button type="button" class="composer-trigger" id="openComposerProfileInline">${t("بماذا تفكر؟", "What's on your mind?")}</button>
-                  </div>
-                </div>
-                ${myPosts.length ? myPosts.map(renderPostCard).join("") : `<div class="card empty-state">${t("لا توجد منشورات بعد.", "No posts yet.")}</div>`}
-              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;"><div class="card"><div class="composer-row">${renderAvatarHtml(me, "sm")}<button type="button" class="composer-trigger" id="openComposerProfileInline">${t("بماذا تفكر؟", "What's on your mind?")}</button></div></div>${myPosts.length ? myPosts.map(renderPostCard).join("") : `<div class="card empty-state">${t("لا توجد منشورات بعد.", "No posts yet.")}</div>`}</div>
             </div>
           ` : ""}
-
-          ${state.profileSubTab === "about" ? `
-            <div class="card">
-              <div class="section-title"><span>${t("نظرة عامة وحول الحساب", "About")}</span><button type="button" class="btn btn-secondary btn-sm" id="editAboutBtn">${t("تعديل", "Edit")}</button></div>
-              <div class="profile-detail-list">
-                <div class="profile-detail-item">💼 ${t("العمل:", "Work:")} <strong>${escapeHtml(getUserRole(me) || "—")}</strong></div>
-                <div class="profile-detail-item">🎓 ${t("الدراسة:", "Education:")} <strong>${escapeHtml((isAr() ? me.educationAr : me.educationEn) || "—")}</strong></div>
-                <div class="profile-detail-item">📍 ${t("الإقامة:", "Lives in:")} <strong>${escapeHtml(getUserCity(me) || "—")}</strong></div>
-                <div class="profile-detail-item">🏠 ${t("المسقط:", "From:")} <strong>${escapeHtml((isAr() ? me.hometownAr : me.hometownEn) || "—")}</strong></div>
-                <div class="profile-detail-item">✨ ${t("الحالة:", "Relationship:")} <strong>${escapeHtml((isAr() ? me.relationshipAr : me.relationshipEn) || "—")}</strong></div>
-                <div class="profile-detail-item">🔗 ${t("الموقع:", "Website:")} <strong>${escapeHtml(me.website || "—")}</strong></div>
-                <div class="profile-detail-item">✉️ ${t("البريد:", "Email:")} <strong>${escapeHtml(me.email || "—")}</strong></div>
-              </div>
-            </div>
-          ` : ""}
-
-          ${state.profileSubTab === "friends" ? `
-            <div class="card">
-              <div class="section-title"><span>${t("الأصدقاء", "Friends")} (${friends.length})</span></div>
-              <div class="friends-grid">
-                ${friends.map((u) => `<div class="friend-card"><div class="friend-card-top">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></div><div class="friend-card-actions"><button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div>`).join("")}
-              </div>
-            </div>
-          ` : ""}
-
-          ${state.profileSubTab === "photos" ? `
-            <div class="card">
-              <div class="section-title"><span>${t("الصور والوسائط", "Photos & Media")} (${mediaPosts.length})</span></div>
-              <div class="media-grid">
-                ${mediaPosts.length ? mediaPosts.map((p) => `<div class="media-tile"><img src="${escapeAttr(p.mediaUrl)}" alt="" data-lightbox="${escapeAttr(p.mediaUrl)}" /></div>`).join("") : `<div class="muted">${t("لا توجد صور منشورة بعد.", "No photos yet.")}</div>`}
-              </div>
-            </div>
-          ` : ""}
-
-          ${state.profileSubTab === "privacy" ? `
-            <div class="card">
-              <div class="section-title"><span>${t("إعدادات الملف الشخصي والخصوصية", "Profile Privacy & Timeline Settings")}</span></div>
-              <div class="setting-row"><div><div class="author-name">${t("الجمهور الافتراضي للمنشورات", "Default Post Audience")}</div></div><select id="profDefaultAudience" class="select" style="width:auto;"><option value="public" ${state.settings.defaultPostAudience === "public" ? "selected" : ""}>${t("العامة", "Public")}</option><option value="friends" ${state.settings.defaultPostAudience === "friends" ? "selected" : ""}>${t("الأصدقاء", "Friends")}</option><option value="only_me" ${state.settings.defaultPostAudience === "only_me" ? "selected" : ""}>${t("أنا فقط", "Only me")}</option></select></div>
-              <div class="setting-row"><div><div class="author-name">${t("السماح للأصدقاء بالنشر على يومياتك", "Allow Friends to Post on Timeline")}</div></div><label class="switch"><input type="checkbox" id="profAllowWall" ${state.settings.allowWallPosts ? "checked" : ""} /><span class="slider"></span></label></div>
-              <div class="setting-row"><div><div class="author-name">${t("مراجعة الإشارات (Tags) قبل الظهور", "Review Tags Before Appearing")}</div></div><label class="switch"><input type="checkbox" id="profReviewTags" ${state.settings.reviewTagsBeforeShow ? "checked" : ""} /><span class="slider"></span></label></div>
-              <div class="setting-row"><div><div class="author-name">${t("قفل الملف الشخصي", "Lock Profile")}</div></div><label class="switch"><input type="checkbox" id="profLockToggle" ${state.settings.privateAccount ? "checked" : ""} /><span class="slider"></span></label></div>
-            </div>
-          ` : ""}
+          ${state.profileSubTab === "about" ? `<div class="card"><div class="section-title"><span>${t("نظرة عامة وحول الحساب", "About")}</span><button type="button" class="btn btn-secondary btn-sm" id="editAboutBtn">${t("تعديل", "Edit")}</button></div><div class="profile-detail-list"><div class="profile-detail-item">💼 ${escapeHtml(getUserRole(me) || "—")}</div><div class="profile-detail-item">🎓 ${escapeHtml((isAr() ? me.educationAr : me.educationEn) || "—")}</div><div class="profile-detail-item">📍 ${escapeHtml(getUserCity(me) || "—")}</div><div class="profile-detail-item">✉️ ${escapeHtml(me.email || "—")}</div></div></div>` : ""}
+          ${state.profileSubTab === "friends" ? `<div class="card"><div class="section-title"><span>${t("الأصدقاء", "Friends")} (${friends.length})</span></div><div class="friends-grid">${friends.map((u) => `<div class="friend-card"><div class="friend-card-top">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></div><div class="friend-card-actions"><button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div>`).join("")}</div></div>` : ""}
+          ${state.profileSubTab === "photos" ? `<div class="card"><div class="section-title"><span>${t("الصور والوسائط", "Photos & Media")} (${mediaPosts.length})</span></div><div class="media-grid">${mediaPosts.length ? mediaPosts.map((p) => `<div class="media-tile"><img src="${escapeAttr(p.mediaUrl)}" alt="" data-lightbox="${escapeAttr(p.mediaUrl)}" data-lightbox-type="image" /></div>`).join("") : `<div class="muted">${t("لا توجد صور منشورة بعد.", "No photos yet.")}</div>`}</div></div>` : ""}
+          ${state.profileSubTab === "privacy" ? `<div class="card"><div class="section-title"><span>${t("إعدادات الملف الشخصي والخصوصية", "Profile Privacy")}</span></div><div class="setting-row"><div><div class="author-name">${t("الجمهور الافتراضي للمنشورات", "Default Post Audience")}</div></div><select id="profDefaultAudience" class="select" style="width:auto;"><option value="public" ${state.settings.defaultPostAudience === "public" ? "selected" : ""}>${t("العامة", "Public")}</option><option value="friends" ${state.settings.defaultPostAudience === "friends" ? "selected" : ""}>${t("الأصدقاء", "Friends")}</option><option value="only_me" ${state.settings.defaultPostAudience === "only_me" ? "selected" : ""}>${t("أنا فقط", "Only me")}</option></select></div><div class="setting-row"><div><div class="author-name">${t("قفل الملف الشخصي", "Lock Profile")}</div></div><label class="switch"><input type="checkbox" id="profLockToggle" ${state.settings.privateAccount ? "checked" : ""} /><span class="slider"></span></label></div></div>` : ""}
         `;
       }
 
       function renderSettingsTab() {
         const s = state.settings;
         const rCfg = NadeemDB.getRemoteConfig();
+        const secMeta = NadeemSecurity.getMeta();
+        const pinCfg = PinterestBridge.getConfig();
         const serverUrl = window.NadeemApiClient ? window.NadeemApiClient.getBaseUrl() : "https://nadeem-backend.onrender.com";
         return `
+          <div class="card">
+            <div class="section-title"><span>🔒 ${t("الأمان والخصوصية", "Security & Privacy")}</span></div>
+            <div class="setting-row">
+              <div><div class="author-name">${t("تمويه المحتوى الحساس", "Blur Sensitive Media")}</div><div class="muted">${t("إخفاء الصور والرسائل حتى التمرير", "Blur media & messages until hover")}</div></div>
+              <label class="switch"><input type="checkbox" id="secBlurToggle" ${secMeta.blurSensitive ? "checked" : ""} /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="author-name">${t("إظهار حالة الاتصال", "Show Active Status")}</div></div>
+              <label class="switch"><input type="checkbox" id="secActiveToggle" ${s.showActiveStatus ? "checked" : ""} /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="author-name">${t("القفل التلقائي عند الخمول", "Auto-Lock Timeout")}</div></div>
+              <select id="secAutoLockSelect" class="select" style="width:auto;">
+                <option value="0" ${secMeta.autoLockMinutes === 0 ? "selected" : ""}>${t("معطل", "Off")}</option>
+                <option value="1" ${secMeta.autoLockMinutes === 1 ? "selected" : ""}>1 ${t("دقيقة", "min")}</option>
+                <option value="5" ${secMeta.autoLockMinutes === 5 ? "selected" : ""}>5 ${t("دقائق", "mins")}</option>
+                <option value="15" ${secMeta.autoLockMinutes === 15 ? "selected" : ""}>15 ${t("دقيقة", "mins")}</option>
+              </select>
+            </div>
+            <form id="setPinForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <input id="newPinInput" class="input" style="flex:1;min-width:160px;" type="password" inputmode="numeric" maxlength="8" placeholder="${secMeta.pinHash ? t("تغيير رمز PIN (4-8 أرقام)", "Change PIN (4-8 digits)") : t("تعيين رمز PIN (4-8 أرقام)", "Set PIN (4-8 digits)")}" />
+              <button type="submit" class="btn btn-primary btn-sm">${t("حفظ PIN", "Save PIN")}</button>
+              ${secMeta.pinHash ? `<button type="button" class="btn btn-secondary btn-sm" id="clearPinBtn">${t("إلغاء PIN", "Clear")}</button><button type="button" class="btn btn-secondary btn-sm" id="lockNowBtn">🔒 ${t("قفل الآن", "Lock")}</button>` : ""}
+            </form>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="revokeSessionsBtn">${t("تسجيل الخروج من جميع الجلسات", "Revoke All Sessions")}</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="panicWipeBtn">⚠️ ${t("مسح طارئ للبيانات", "Panic Wipe")}</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title"><span>📌 ${t("إعدادات ربط Pinterest", "Pinterest Bridge Settings")}</span></div>
+            <div class="form-group"><label class="form-label" for="pinProxyInput">${t("رابط وسيط API (اختياري)", "Proxy API URL (optional)")}</label><input id="pinProxyInput" class="input" type="url" value="${escapeAttr(pinCfg.proxyEndpoint || "")}" placeholder="https://your-server.com/api/pinterest" /></div>
+            <div class="form-group"><label class="form-label" for="pinTokenInput">${t("رمز الوصول (اختياري)", "Access Token (optional)")}</label><input id="pinTokenInput" class="input" type="password" value="${escapeAttr(pinCfg.accessToken || "")}" /></div>
+            <button type="button" class="btn btn-pinterest btn-sm" id="savePinterestCfgBtn">${t("حفظ إعدادات Pinterest", "Save Pinterest")}</button>
+          </div>
+
           <div class="card">
             <div class="section-title"><span>${t("المظهر واللغة", "Appearance & Language")}</span></div>
             <div class="setting-row"><div><div class="author-name">${t("لغة التطبيق", "App Language")}</div></div><select id="settingLangSelect" class="select" style="width:auto;"><option value="ar" ${s.lang === "ar" ? "selected" : ""}>العربية</option><option value="en" ${s.lang === "en" ? "selected" : ""}>English</option></select></div>
             <div class="setting-row"><div><div class="author-name">${t("الوضع الليلي", "Dark Mode")}</div></div><label class="switch"><input type="checkbox" id="settingThemeToggle" ${s.theme === "dark" ? "checked" : ""} /><span class="slider"></span></label></div>
             <div class="setting-row"><div><div class="author-name">${t("الأصوات", "Sound Effects")}</div></div><label class="switch"><input type="checkbox" id="settingSoundToggle" ${s.soundEffects ? "checked" : ""} /><span class="slider"></span></label></div>
           </div>
+
           <div class="card">
             <div class="section-title"><span>${t("قاعدة البيانات والمزامنة", "Database & Sync")}</span></div>
             <div class="form-group"><label class="form-label" for="backendServerUrlInput">${t("رابط خادم الباك-إند", "Backend URL")}</label><input id="backendServerUrlInput" class="input" type="url" value="${escapeAttr(serverUrl)}" /></div>
@@ -1492,6 +1462,7 @@
             <div class="form-group"><label class="form-label" for="remoteEndpointInput">${t("نقطة مزامنة خارجية", "External Endpoint")}</label><input id="remoteEndpointInput" class="input" type="url" value="${escapeAttr(rCfg.endpoint || "")}" /></div>
             <button type="button" class="btn btn-secondary btn-sm" id="saveRemoteSyncBtn">${t("حفظ الإعداد", "Save")}</button>
           </div>
+
           <div class="card">
             <div class="menu-action-list">
               <button type="button" class="menu-action-item" id="openBlockedListBtn"><span>🚫 ${t("قائمة المحظورين", "Blocked Users")} (${state.blockedUserIds.length})</span><span>›</span></button>
@@ -1513,10 +1484,7 @@
               <div class="form-group"><label class="form-label" for="${prefix}Text">${t("نص على الصورة", "Overlay")}</label><input id="${prefix}Text" class="input" type="text" value="${escapeAttr(textVal || "")}" /></div>
               <div class="form-group"><label class="form-label" for="${prefix}Color">${t("اللون", "Color")}</label><input id="${prefix}Color" class="input" type="color" value="${escapeAttr(colorVal || "#ffffff")}" style="height:42px;padding:3px;" /></div>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-secondary btn-sm" id="${prefix}ApplyBtn">🎨 ${t("تطبيق", "Apply")}</button>
-              <button type="button" class="btn btn-danger-soft btn-sm" id="${prefix}ClearBtn">🗑️ ${t("إزالة", "Remove")}</button>
-            </div>
+            <div style="display:flex;gap:8px;"><button type="button" class="btn btn-secondary btn-sm" id="${prefix}ApplyBtn">🎨 ${t("تطبيق", "Apply")}</button><button type="button" class="btn btn-danger-soft btn-sm" id="${prefix}ClearBtn">🗑️ ${t("إزالة", "Remove")}</button></div>
           </div>
         `;
       }
@@ -1524,53 +1492,43 @@
       function renderModal() {
         const m = state.modal;
         if (!m) return "";
+        if (m.type === "addPin") {
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إضافة Pin (صورة أو فيديو)", "Add Pin")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="addPinForm"><div class="form-group"><label class="form-label" for="pinTitleInput">${t("العنوان", "Title")}</label><input id="pinTitleInput" class="input" type="text" required /></div><div class="form-group"><label class="form-label" for="pinTypeSelect">${t("النوع", "Type")}</label><select id="pinTypeSelect" class="select"><option value="image">${t("صورة", "Image")}</option><option value="video">${t("فيديو", "Video")}</option></select></div><div class="form-group"><label class="form-label" for="pinMediaUrlInput">${t("رابط الصورة أو الفيديو", "Media URL")}</label><input id="pinMediaUrlInput" class="input" type="url" required /></div><button type="submit" class="btn btn-pinterest btn-block">${t("إضافة", "Add")}</button></form></div></div>`;
+        }
         if (m.type === "composer") {
           return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إنشاء منشور جديد", "Create Post")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="composerForm"><div class="form-group"><textarea id="postContentInput" class="textarea" placeholder="${t("اكتب منشورك هنا...", "Write your post...")}" required></textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><select id="postCategorySelect" class="select"><option value="general">${t("عام", "General")}</option><option value="tech">${t("تقنية", "Tech")}</option><option value="photography">${t("تصوير", "Photo")}</option></select></div><div class="form-group"><select id="postFeelingSelect" class="select"><option value="">${t("بدون شعور", "None")}</option><option value="سعيد 😊">${t("سعيد 😊", "Happy 😊")}</option><option value="متحمس 🚀">${t("متحمس 🚀", "Excited 🚀")}</option></select></div></div><div class="form-group"><input id="postMediaInput" class="input" type="file" accept="image/*,video/*" /></div>${editorDraft.composerMediaType === "image" && editorDraft.composerMediaUrl ? renderImageEditorControls("compImg", editorDraft.composerMediaUrl, editorDraft.composerRotation, editorDraft.composerText, editorDraft.composerTextPos, editorDraft.composerTextColor) : ""}<button type="submit" class="btn btn-primary btn-block">${t("نشر الآن", "Publish")}</button></form></div></div>`;
         }
         if (m.type === "editProfile") {
           const me = state.currentUser;
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("تعديل الملف الشخصي", "Edit Profile")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="editProfileForm"><div class="form-group"><label class="form-label" for="profAvatarInput">${t("الصورة الشخصية", "Avatar")}</label><input id="profAvatarInput" class="input" type="file" accept="image/*" /></div>${editorDraft.profileAvatarUrl ? renderImageEditorControls("profAv", editorDraft.profileAvatarUrl, editorDraft.profileAvatarRotation, editorDraft.profileAvatarText, editorDraft.profileAvatarPos, editorDraft.profileAvatarColor) : ""}<div class="form-group"><label class="form-label" for="profCoverInput">${t("صورة الغلاف", "Cover")}</label><input id="profCoverInput" class="input" type="file" accept="image/*" /></div>${editorDraft.profileCoverUrl ? renderImageEditorControls("profCov", editorDraft.profileCoverUrl, editorDraft.profileCoverRotation, editorDraft.profileCoverText, editorDraft.profileCoverPos, editorDraft.profileCoverColor) : ""}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profNameAr">${t("الاسم بالعربية", "Name (AR)")}</label><input id="profNameAr" class="input" type="text" value="${escapeAttr(me.nameAr || "")}" required /></div><div class="form-group"><label class="form-label" for="profNameEn">${t("الاسم بالإنجليزية", "Name (EN)")}</label><input id="profNameEn" class="input" type="text" value="${escapeAttr(me.nameEn || "")}" required /></div></div><div class="form-group"><label class="form-label" for="profBio">${t("النبذة", "Bio")}</label><textarea id="profBio" class="textarea">${escapeAttr(getUserBio(me))}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profCity">${t("المدينة", "City")}</label><input id="profCity" class="input" type="text" value="${escapeAttr(getUserCity(me))}" /></div><div class="form-group"><label class="form-label" for="profWork">${t("العمل", "Work")}</label><input id="profWork" class="input" type="text" value="${escapeAttr(getUserRole(me))}" /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profEducation">${t("الدراسة", "Education")}</label><input id="profEducation" class="input" type="text" value="${escapeAttr((isAr() ? me.educationAr : me.educationEn) || "")}" /></div><div class="form-group"><label class="form-label" for="profHometown">${t("المسقط", "Hometown")}</label><input id="profHometown" class="input" type="text" value="${escapeAttr((isAr() ? me.hometownAr : me.hometownEn) || "")}" /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profRelationship">${t("الحالة الاجتماعية", "Relationship")}</label><input id="profRelationship" class="input" type="text" value="${escapeAttr((isAr() ? me.relationshipAr : me.relationshipEn) || "")}" /></div><div class="form-group"><label class="form-label" for="profWebsite">${t("الموقع الإلكتروني", "Website")}</label><input id="profWebsite" class="input" type="url" value="${escapeAttr(me.website || "")}" /></div></div><button type="submit" class="btn btn-primary btn-block">${t("حفظ", "Save")}</button></form></div></div>`;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("تعديل الملف الشخصي", "Edit Profile")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="editProfileForm"><div class="form-group"><label class="form-label" for="profAvatarInput">${t("الصورة الشخصية", "Avatar")}</label><input id="profAvatarInput" class="input" type="file" accept="image/*" /></div>${editorDraft.profileAvatarUrl ? renderImageEditorControls("profAv", editorDraft.profileAvatarUrl, editorDraft.profileAvatarRotation, editorDraft.profileAvatarText, editorDraft.profileAvatarPos, editorDraft.profileAvatarColor) : ""}<div class="form-group"><label class="form-label" for="profCoverInput">${t("صورة الغلاف", "Cover")}</label><input id="profCoverInput" class="input" type="file" accept="image/*" /></div>${editorDraft.profileCoverUrl ? renderImageEditorControls("profCov", editorDraft.profileCoverUrl, editorDraft.profileCoverRotation, editorDraft.profileCoverText, editorDraft.profileCoverPos, editorDraft.profileCoverColor) : ""}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profNameAr">${t("الاسم بالعربية", "Name (AR)")}</label><input id="profNameAr" class="input" type="text" value="${escapeAttr(me.nameAr || "")}" required /></div><div class="form-group"><label class="form-label" for="profNameEn">${t("الاسم بالإنجليزية", "Name (EN)")}</label><input id="profNameEn" class="input" type="text" value="${escapeAttr(me.nameEn || "")}" required /></div></div><div class="form-group"><label class="form-label" for="profBio">${t("النبذة", "Bio")}</label><textarea id="profBio" class="textarea">${escapeAttr(getUserBio(me))}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="form-group"><label class="form-label" for="profCity">${t("المدينة", "City")}</label><input id="profCity" class="input" type="text" value="${escapeAttr(getUserCity(me))}" /></div><div class="form-group"><label class="form-label" for="profWork">${t("العمل", "Work")}</label><input id="profWork" class="input" type="text" value="${escapeAttr(getUserRole(me))}" /></div></div><button type="submit" class="btn btn-primary btn-block">${t("حفظ", "Save")}</button></form></div></div>`;
         }
         if (m.type === "storyCreator") return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إضافة قصة", "Add Story")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="storyForm"><div class="form-group"><input id="storyTextInput" class="input" type="text" placeholder="${t("نص القصة...", "Story text...")}" required /></div><button type="submit" class="btn btn-primary btn-block">${t("نشر", "Share")}</button></form></div></div>`;
         if (m.type === "comments") {
-          const post = state.posts.find((p) => p.id === m.postId);
-          if (!post) return "";
+          const post = state.posts.find((p) => p.id === m.postId); if (!post) return "";
           return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("التعليقات", "Comments")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">${(post.comments || []).map((c) => `<div class="card" style="padding:11px;"><div class="author-name">${escapeHtml(c.authorName)}</div><div>${escapeHtml(c.text)}</div></div>`).join("")}</div><form id="addCommentForm" style="display:flex;gap:8px;"><input id="commentTextInput" class="input" type="text" required /><button type="submit" class="btn btn-primary">${t("إرسال", "Send")}</button></form></div></div>`;
         }
         if (m.type === "postMenu") {
-          const post = state.posts.find((p) => p.id === m.postId);
-          if (!post) return "";
+          const post = state.posts.find((p) => p.id === m.postId); if (!post) return "";
           const isOwn = post.authorId === state.currentUser.id;
           return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("خيارات المنشور", "Options")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div class="menu-action-list">${isOwn ? `<button type="button" class="menu-action-item danger" id="menuDeletePostBtn">🗑️ ${t("حذف", "Delete")}</button>` : `<button type="button" class="menu-action-item danger" id="menuReportPostBtn">🚩 ${t("بلاغ", "Report")}</button><button type="button" class="menu-action-item danger" id="menuBlockAuthorBtn">🚫 ${t("حظر", "Block")}</button>`}</div></div></div>`;
         }
-        if (m.type === "notifications") {
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("الإشعارات", "Notifications")}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" id="markAllNotifsReadBtn">${t("قراءة الكل", "Mark read")}</button><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div></div>${state.notifications.map((n) => `<div style="padding:11px;border-bottom:1px solid var(--border);">${escapeHtml(isAr() ? n.textAr : n.textEn)}</div>`).join("")}</div></div>`;
-        }
-        if (m.type === "blockedList") {
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("المحظورون", "Blocked")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div>${state.blockedUserIds.map((uid) => `<div style="display:flex;justify-content:space-between;padding:8px 0;"><span>${escapeHtml(getUserDisplayName(getUserById(uid)))}</span><button type="button" class="btn btn-secondary btn-sm" data-block-user="${escapeAttr(uid)}">${t("إلغاء", "Unblock")}</button></div>`).join("") || `<div class="muted">${t("لا يوجد محظورون.", "None")}</div>`}</div></div>`;
-        }
-        if (m.type === "userPreview") {
-          const u = getUserById(m.userId);
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة صديق", "Add Friend")}</button><button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div></div>`;
-        }
-        if (m.type === "callOverlay") {
-          const partner = getUserById(m.userId || state.activeChatUserId);
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" style="text-align:center;">${renderAvatarHtml(partner, "lg")}<div style="margin:12px 0;font-weight:800;">${escapeHtml(getUserDisplayName(partner))}</div><button type="button" class="btn btn-danger-soft btn-block" id="endCallBtn">${t("إنهاء", "End")}</button></div></div>`;
-        }
+        if (m.type === "notifications") return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("الإشعارات", "Notifications")}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" id="markAllNotifsReadBtn">${t("قراءة الكل", "Mark read")}</button><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div></div>${state.notifications.map((n) => `<div style="padding:11px;border-bottom:1px solid var(--border);">${escapeHtml(isAr() ? n.textAr : n.textEn)}</div>`).join("")}</div></div>`;
+        if (m.type === "blockedList") return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("المحظورون", "Blocked")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div>${state.blockedUserIds.map((uid) => `<div style="display:flex;justify-content:space-between;padding:8px 0;"><span>${escapeHtml(getUserDisplayName(getUserById(uid)))}</span><button type="button" class="btn btn-secondary btn-sm" data-block-user="${escapeAttr(uid)}">${t("إلغاء", "Unblock")}</button></div>`).join("") || `<div class="muted">${t("لا يوجد محظورون.", "None")}</div>`}</div></div>`;
+        if (m.type === "userPreview") { const u = getUserById(m.userId); return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة صديق", "Add Friend")}</button><button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div></div>`; }
+        if (m.type === "callOverlay") { const partner = getUserById(m.userId || state.activeChatUserId); return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" style="text-align:center;">${renderAvatarHtml(partner, "lg")}<div style="margin:12px 0;font-weight:800;">${escapeHtml(getUserDisplayName(partner))}</div><button type="button" class="btn btn-danger-soft btn-block" id="endCallBtn">${t("إنهاء", "End")}</button></div></div>`; }
         return "";
       }
 
       function renderStoryViewer() {
         if (!state.activeStoryId) return "";
-        const story = state.stories.find((s) => s.id === state.activeStoryId);
-        if (!story) return "";
+        const story = state.stories.find((s) => s.id === state.activeStoryId); if (!story) return "";
         const author = getUserById(story.authorId);
         return `<div class="story-viewer-overlay"><div class="story-progress-track"><div class="story-progress-fill"></div></div><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;gap:8px;align-items:center;">${renderAvatarHtml(author, "sm")}<span>${escapeHtml(getUserDisplayName(author))}</span></div><button type="button" class="icon-btn" id="closeStoryViewerBtn">✕</button></div><div class="story-stage" style="background:${escapeAttr(story.bg)};"><div style="font-size:24px;font-weight:800;">${escapeHtml(isAr() ? story.textAr : story.textEn)}</div></div><div></div></div>`;
       }
 
       function renderLightbox() {
         if (!state.lightboxSrc) return "";
-        return `<div class="lightbox-overlay"><img src="${escapeAttr(state.lightboxSrc)}" alt="" /><button type="button" class="btn btn-secondary" id="closeLightboxBtn">${t("إغلاق", "Close")}</button></div>`;
+        return `<div class="lightbox-overlay">${state.lightboxType === "video" ? `<video src="${escapeAttr(state.lightboxSrc)}" controls autoplay></video>` : `<img src="${escapeAttr(state.lightboxSrc)}" alt="" />`}<button type="button" class="btn btn-secondary" id="closeLightboxBtn">${t("إغلاق", "Close")}</button></div>`;
       }
 
       function render() {
@@ -1578,7 +1536,8 @@
         const shell = document.getElementById("app");
         if (!shell) return;
         shell.classList.toggle("wide-home", state.isAuthenticated && state.activeTab === "home");
-        shell.innerHTML = `${renderAppContent()}${renderModal()}${renderStoryViewer()}${renderLightbox()}${toastMessage ? `<div class="toast-banner">${escapeHtml(toastMessage)}</div>` : ""}`;
+        shell.classList.toggle("privacy-blur", Boolean(NadeemSecurity.getMeta().blurSensitive));
+        shell.innerHTML = `${renderAppContent()}${renderModal()}${renderStoryViewer()}${renderLightbox()}${state.isAuthenticated && NadeemSecurity.isLocked() ? renderLockScreen() : ""}${toastMessage ? `<div class="toast-banner">${escapeHtml(toastMessage)}</div>` : ""}`;
         bindEvents();
         if (state.isAuthenticated && state.activeTab === "chat" && state.chatViewMode === "room") {
           const box = document.getElementById("chatMessagesScroll");
@@ -1602,10 +1561,21 @@
       }
 
       function bindEvents() {
+        const unlockForm = document.getElementById("unlockPinForm");
+        if (unlockForm) unlockForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const res = await NadeemSecurity.verifyPin(document.getElementById("unlockPinInput").value);
+          if (!res.ok) { showToast(res.error); return; }
+          render();
+        });
+
+        const quickLockBtn = document.getElementById("quickLockBtn");
+        if (quickLockBtn) quickLockBtn.addEventListener("click", () => { if (NadeemSecurity.lockNow()) render(); });
+
         const loginEmailForm = document.getElementById("loginEmailForm");
         if (loginEmailForm) loginEmailForm.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const email = document.getElementById("loginEmail").value.trim();
+          const email = document.getElementById("loginEmail").value.trim().toLowerCase();
           const pw = document.getElementById("loginPassword").value;
           if (!pw || pw.length < 4) { showToast(t("أدخل كلمة مرور صالحة", "Enter a valid password")); return; }
           try {
@@ -1613,18 +1583,12 @@
             if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
-            if (err && err.status === 401) {
-              showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials"));
-              return;
-            }
+            if (err && err.status === 401) { showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials")); return; }
             state.currentUser.email = email;
           }
-          state.accountPassword = pw;
-          state.isAuthenticated = true;
-          state.activeTab = "home";
-          saveState(); render();
-          flushPendingPosts();
-          syncPostsFromServer();
+          NadeemSecurity.recordEmail(email);
+          state.accountPassword = pw; state.isAuthenticated = true; state.activeTab = "home";
+          saveState(); render(); flushPendingPosts(); syncPostsFromServer();
         });
 
         const loginPhoneForm = document.getElementById("loginPhoneForm");
@@ -1639,28 +1603,18 @@
             if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
-            if (err && err.status === 401) {
-              showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials"));
-              return;
-            }
+            if (err && err.status === 401) { showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials")); return; }
             state.currentUser.phone = phone;
           }
-          state.accountPassword = pw;
-          state.isAuthenticated = true;
-          state.otpSent = false;
-          saveState(); render();
-          flushPendingPosts();
-          syncPostsFromServer();
+          state.accountPassword = pw; state.isAuthenticated = true; state.otpSent = false;
+          saveState(); render(); flushPendingPosts(); syncPostsFromServer();
         });
 
         const sendOtpBtn = document.getElementById("sendOtpBtn");
         if (sendOtpBtn) sendOtpBtn.addEventListener("click", () => {
           const pw = (document.getElementById("loginPhonePassword") && document.getElementById("loginPhonePassword").value) || "";
           if (pw.length < 4) { showToast(t("أدخل كلمة المرور أولاً", "Enter password first")); return; }
-          state.accountPassword = pw;
-          state.otpSent = true;
-          render();
-          showToast(state.demoOtp);
+          state.accountPassword = pw; state.otpSent = true; render(); showToast(state.demoOtp);
         });
 
         const signupForm = document.getElementById("signupForm");
@@ -1672,38 +1626,70 @@
           if (pw !== pwConfirm) { showToast(t("كلمتا المرور غير متطابقتين", "Passwords do not match")); return; }
           const n = document.getElementById("signupName").value.trim();
           const handle = document.getElementById("signupHandle").value.trim();
-          const email = document.getElementById("signupEmail").value.trim();
+          const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+          if (NadeemSecurity.isEmailAlreadyRegisteredLocally(email)) {
+            showToast(t("هذا البريد الإلكتروني مسجل بالفعل", "Email already registered"));
+            return;
+          }
           try {
             const authRes = await NadeemApiClient.register({ name: n, handle, email, password: pw });
             if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
-            if (err && (err.status === 409 || err.status === 400)) {
-              showToast(err.message);
-              return;
-            }
-            state.currentUser.nameAr = n;
-            state.currentUser.nameEn = n;
-            state.currentUser.handle = handle;
-            state.currentUser.email = email;
+            if (err && (err.status === 409 || err.status === 400)) { showToast(err.message); return; }
+            state.currentUser.nameAr = n; state.currentUser.nameEn = n; state.currentUser.handle = handle; state.currentUser.email = email;
           }
-          state.accountPassword = pw;
-          state.isAuthenticated = true;
-          saveState(); render();
-          syncPostsFromServer();
+          NadeemSecurity.recordEmail(email);
+          state.accountPassword = pw; state.isAuthenticated = true;
+          saveState(); render(); syncPostsFromServer();
         });
 
         document.querySelectorAll("[data-auth-tab]").forEach((b) => b.addEventListener("click", () => { state.authTab = b.getAttribute("data-auth-tab"); render(); }));
-
         document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
           state.activeTab = btn.getAttribute("data-nav");
           if (state.activeTab === "chat") state.chatViewMode = "list";
           saveState(); render();
         }));
 
+        const pinForm = document.getElementById("pinterestSearchForm");
+        if (pinForm) pinForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          state.pinterestQuery = document.getElementById("pinterestSearchInput").value.trim();
+          state.pinterestFilter = document.getElementById("pinterestFilterSelect").value;
+          state.pinterestLoading = true; render();
+          try { state.pinterestItems = await PinterestBridge.fetchPins(state.pinterestQuery); }
+          catch (err) { showToast(err.message); }
+          state.pinterestLoading = false; saveState(); render();
+        });
+        const openAddPin = document.getElementById("openAddPinModalBtn");
+        if (openAddPin) openAddPin.addEventListener("click", () => { state.modal = { type: "addPin" }; render(); });
+        const addPinForm = document.getElementById("addPinForm");
+        if (addPinForm) addPinForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const newPin = {
+            id: "pin_" + Date.now(),
+            title: document.getElementById("pinTitleInput").value.trim(),
+            type: document.getElementById("pinTypeSelect").value,
+            mediaUrl: document.getElementById("pinMediaUrlInput").value.trim(),
+            sourceUrl: "https://www.pinterest.com/"
+          };
+          state.pinterestItems.unshift(newPin); state.modal = null; saveState(); render(); showToast(t("تمت إضافة Pin", "Pin added"));
+        });
+        document.querySelectorAll("[data-share-pin]").forEach((b) => b.addEventListener("click", () => {
+          const pin = (state.pinterestItems || []).find((x) => x.id === b.getAttribute("data-share-pin"));
+          if (!pin) return;
+          const post = {
+            id: "p_" + Date.now(), authorId: state.currentUser.id, category: "pinterest", audience: "public", feeling: "📌 Pinterest",
+            textAr: pin.title, textEn: pin.title, mediaType: pin.type === "video" ? "video" : "image", mediaUrl: pin.mediaUrl,
+            likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false,
+            time: t("الآن", "Just now"), pendingSync: false, comments: []
+          };
+          state.posts.unshift(post); state.activeTab = "home"; saveState(); render(); showToast(t("تم نشر Pin في نديم", "Shared to Nadeem"));
+          if (NadeemApiClient.getToken()) NadeemApiClient.createPost(post).catch(() => {});
+        }));
+
         const topSearchBtn = document.getElementById("topSearchBtn");
         if (topSearchBtn) topSearchBtn.addEventListener("click", () => { state.activeTab = "search"; render(); });
-
         const openNotifsBtn = document.getElementById("openNotificationsBtn");
         if (openNotifsBtn) openNotifsBtn.addEventListener("click", () => { state.modal = { type: "notifications" }; render(); });
         const markAll = document.getElementById("markAllNotifsReadBtn");
@@ -1711,7 +1697,6 @@
 
         const openComposer = () => { editorDraft.composerMediaType = "none"; editorDraft.composerMediaUrl = ""; state.modal = { type: "composer" }; render(); };
         ["openComposerBtn", "openComposerFromProfileBtn", "openComposerProfileInline"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", openComposer); });
-
         const postMediaInput = document.getElementById("postMediaInput");
         if (postMediaInput) postMediaInput.addEventListener("change", () => { const f = postMediaInput.files && postMediaInput.files[0]; if (f) readMediaFile(f, (mt, u) => { editorDraft.composerMediaType = mt; editorDraft.composerMediaUrl = u; render(); }); });
         bindEditorControls("compImg", () => editorDraft.composerMediaUrl, (v) => editorDraft.composerMediaUrl = v, () => editorDraft.composerRotation, (v) => editorDraft.composerRotation = v, () => editorDraft.composerText, (v) => editorDraft.composerText = v, () => editorDraft.composerTextPos, (v) => editorDraft.composerTextPos = v, () => editorDraft.composerTextColor, (v) => editorDraft.composerTextColor = v, 1080);
@@ -1727,22 +1712,13 @@
             likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false,
             time: t("الآن", "Just now"), pendingSync: Boolean(NadeemApiClient.getToken()), comments: []
           };
-          state.posts.unshift(newPost);
-          state.modal = null; saveState(); render();
-
+          state.posts.unshift(newPost); state.modal = null; saveState(); render();
           if (NadeemApiClient.getToken()) {
-            NadeemApiClient.createPost(newPost)
-              .then((res) => {
-                const serverPost = res && (res.post || res);
-                if (serverPost && serverPost.id) newPost.id = serverPost.id;
-                newPost.pendingSync = false;
-                saveState(); render();
-              })
-              .catch(() => {
-                newPost.pendingSync = true;
-                saveState();
-                showToast(t("تم الحفظ محلياً وسيُزامن تلقائياً", "Saved locally; will sync automatically"));
-              });
+            NadeemApiClient.createPost(newPost).then((res) => {
+              const serverPost = res && (res.post || res);
+              if (serverPost && serverPost.id) newPost.id = serverPost.id;
+              newPost.pendingSync = false; saveState(); render();
+            }).catch(() => { newPost.pendingSync = true; saveState(); showToast(t("تم الحفظ محلياً وسيُزامن تلقائياً", "Saved locally; will sync automatically")); });
           }
         });
 
@@ -1800,11 +1776,7 @@
         if (globalSearch) globalSearch.addEventListener("input", (e) => { state.searchQuery = e.target.value; render(); const r = document.getElementById("globalSearchInput"); if (r) { r.focus(); r.setSelectionRange(r.value.length, r.value.length); } });
 
         document.querySelectorAll("[data-profile-sub]").forEach((b) => b.addEventListener("click", () => { state.profileSubTab = b.getAttribute("data-profile-sub"); render(); }));
-        const openEditProf = () => {
-          editorDraft.profileAvatarUrl = state.currentUser.avatarUrl || "";
-          editorDraft.profileCoverUrl = state.currentUser.coverUrl || "";
-          state.modal = { type: "editProfile" }; render();
-        };
+        const openEditProf = () => { editorDraft.profileAvatarUrl = state.currentUser.avatarUrl || ""; editorDraft.profileCoverUrl = state.currentUser.coverUrl || ""; state.modal = { type: "editProfile" }; render(); };
         ["editProfileBtn", "editCoverQuickBtn", "editAboutBtn"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", openEditProf); });
         const profAvIn = document.getElementById("profAvatarInput");
         if (profAvIn) profAvIn.addEventListener("change", () => { const f = profAvIn.files && profAvIn.files[0]; if (f) readMediaFile(f, (_, u) => { editorDraft.profileAvatarUrl = u; render(); }); });
@@ -1820,40 +1792,40 @@
           const bio = document.getElementById("profBio").value.trim();
           const city = document.getElementById("profCity").value.trim();
           const work = document.getElementById("profWork").value.trim();
-          const edu = document.getElementById("profEducation").value.trim();
-          const home = document.getElementById("profHometown").value.trim();
-          const rel = document.getElementById("profRelationship").value.trim();
-          const web = document.getElementById("profWebsite").value.trim();
-          if (isAr()) {
-            state.currentUser.bioAr = bio; state.currentUser.cityAr = city; state.currentUser.workAr = work;
-            state.currentUser.educationAr = edu; state.currentUser.hometownAr = home; state.currentUser.relationshipAr = rel;
-          } else {
-            state.currentUser.bioEn = bio; state.currentUser.cityEn = city; state.currentUser.workEn = work;
-            state.currentUser.educationEn = edu; state.currentUser.hometownEn = home; state.currentUser.relationshipEn = rel;
-          }
-          state.currentUser.website = web;
-          state.currentUser.avatarUrl = editorDraft.profileAvatarUrl || "";
-          state.currentUser.coverUrl = editorDraft.profileCoverUrl || "";
+          if (isAr()) { state.currentUser.bioAr = bio; state.currentUser.cityAr = city; state.currentUser.workAr = work; }
+          else { state.currentUser.bioEn = bio; state.currentUser.cityEn = city; state.currentUser.workEn = work; }
+          state.currentUser.avatarUrl = editorDraft.profileAvatarUrl || ""; state.currentUser.coverUrl = editorDraft.profileCoverUrl || "";
           state.modal = null; saveState(); render(); showToast(t("تم تحديث الملف", "Profile updated"));
+          if (NadeemApiClient.getToken()) NadeemApiClient.updateProfile({ name: isAr() ? state.currentUser.nameAr : state.currentUser.nameEn, handle: state.currentUser.handle, profile: state.currentUser }).catch(() => {});
+        });
 
-          if (NadeemApiClient.getToken()) {
-            NadeemApiClient.updateProfile({
-              name: isAr() ? state.currentUser.nameAr : state.currentUser.nameEn,
-              handle: state.currentUser.handle,
-              profile: state.currentUser
-            }).catch(() => {});
-          }
+        const secBlur = document.getElementById("secBlurToggle");
+        if (secBlur) secBlur.addEventListener("change", (e) => { NadeemSecurity.setBlurSensitive(e.target.checked); render(); });
+        const secActive = document.getElementById("secActiveToggle");
+        if (secActive) secActive.addEventListener("change", (e) => { state.settings.showActiveStatus = e.target.checked; saveState(); });
+        const secAuto = document.getElementById("secAutoLockSelect");
+        if (secAuto) secAuto.addEventListener("change", (e) => { NadeemSecurity.setAutoLockMinutes(e.target.value); showToast(t("تم تحديث القفل التلقائي", "Auto-lock updated")); });
+        const setPinForm = document.getElementById("setPinForm");
+        if (setPinForm) setPinForm.addEventListener("submit", async (e) => { e.preventDefault(); const res = await NadeemSecurity.setPin(document.getElementById("newPinInput").value); if (!res.ok) { showToast(res.error); return; } render(); showToast(t("تم حفظ رمز PIN", "PIN saved")); });
+        const clearPinBtn = document.getElementById("clearPinBtn");
+        if (clearPinBtn) clearPinBtn.addEventListener("click", () => { NadeemSecurity.clearPin(); render(); showToast(t("تم إلغاء PIN", "PIN cleared")); });
+        const lockNowBtn = document.getElementById("lockNowBtn");
+        if (lockNowBtn) lockNowBtn.addEventListener("click", () => { NadeemSecurity.lockNow(); render(); });
+        const revBtn = document.getElementById("revokeSessionsBtn");
+        if (revBtn) revBtn.addEventListener("click", () => { NadeemSecurity.revokeAllSessions(); state.isAuthenticated = false; saveState(); render(); showToast(t("تم إنهاء الجلسات", "Sessions revoked")); });
+        const panicBtn = document.getElementById("panicWipeBtn");
+        if (panicBtn) panicBtn.addEventListener("click", () => { NadeemSecurity.panicWipe(); state = createInitialState(); render(); showToast(t("تم مسح البيانات", "Data wiped")); });
+
+        const savePinCfgBtn = document.getElementById("savePinterestCfgBtn");
+        if (savePinCfgBtn) savePinCfgBtn.addEventListener("click", () => {
+          PinterestBridge.setConfig({ proxyEndpoint: document.getElementById("pinProxyInput").value, accessToken: document.getElementById("pinTokenInput").value });
+          showToast(t("تم حفظ إعدادات Pinterest", "Pinterest saved"));
         });
 
         const profAud = document.getElementById("profDefaultAudience");
         if (profAud) profAud.addEventListener("change", (e) => { state.settings.defaultPostAudience = e.target.value; saveState(); });
-        const profWall = document.getElementById("profAllowWall");
-        if (profWall) profWall.addEventListener("change", (e) => { state.settings.allowWallPosts = e.target.checked; saveState(); });
-        const profTags = document.getElementById("profReviewTags");
-        if (profTags) profTags.addEventListener("change", (e) => { state.settings.reviewTagsBeforeShow = e.target.checked; saveState(); });
         const profLock = document.getElementById("profLockToggle");
         if (profLock) profLock.addEventListener("change", (e) => { state.settings.privateAccount = e.target.checked; saveState(); });
-
         const langSel = document.getElementById("settingLangSelect");
         if (langSel) langSel.addEventListener("change", (e) => { state.settings.lang = e.target.value; saveState(); render(); });
         const themeTog = document.getElementById("settingThemeToggle");
@@ -1862,12 +1834,7 @@
         if (soundTog) soundTog.addEventListener("change", (e) => { state.settings.soundEffects = e.target.checked; saveState(); });
 
         const testBtn = document.getElementById("testBackendHealthBtn");
-        if (testBtn) testBtn.addEventListener("click", async () => {
-          const inp = document.getElementById("backendServerUrlInput");
-          if (inp && inp.value.trim()) NadeemApiClient.configure({ baseUrl: inp.value.trim() });
-          try { const r = await NadeemApiClient.health(); showToast("OK: " + (r && r.status ? r.status : "online")); }
-          catch (err) { showToast(err.message); }
-        });
+        if (testBtn) testBtn.addEventListener("click", async () => { const inp = document.getElementById("backendServerUrlInput"); if (inp && inp.value.trim()) NadeemApiClient.configure({ baseUrl: inp.value.trim() }); try { const r = await NadeemApiClient.health(); showToast("OK: " + (r && r.status ? r.status : "online")); } catch (err) { showToast(err.message); } });
         const pushBtn = document.getElementById("syncPushServerBtn");
         if (pushBtn) pushBtn.addEventListener("click", async () => { try { await NadeemApiClient.pushSnapshot({ userId: state.currentUser.id, posts: state.posts, groups: state.groups, profile: state.currentUser }); showToast(t("تمت المزامنة", "Synced")); } catch (err) { showToast(err.message); } });
         const pullBtn = document.getElementById("syncPullServerBtn");
@@ -1881,7 +1848,7 @@
         const logoutBtn = document.getElementById("logoutBtn");
         if (logoutBtn) logoutBtn.addEventListener("click", () => { NadeemApiClient.clearToken(); state.isAuthenticated = false; saveState(); render(); });
 
-        document.querySelectorAll("[data-lightbox]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); state.lightboxSrc = el.getAttribute("data-lightbox"); render(); }));
+        document.querySelectorAll("[data-lightbox]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); state.lightboxSrc = el.getAttribute("data-lightbox"); state.lightboxType = el.getAttribute("data-lightbox-type") || "image"; render(); }));
         const closeLb = document.getElementById("closeLightboxBtn");
         if (closeLb) closeLb.addEventListener("click", () => { state.lightboxSrc = null; render(); });
         const closeMod = document.getElementById("closeModalBtn");
@@ -1893,24 +1860,14 @@
       (async function initApp() {
         try {
           const idbData = await NadeemDB.getStateFromIDB();
-          if (!safeGetItem(STORAGE_KEY) && idbData && typeof idbData === "object") {
-            state = { ...createInitialState(), ...idbData, modal: null };
-          }
+          if (!safeGetItem(STORAGE_KEY) && idbData && typeof idbData === "object") state = { ...createInitialState(), ...idbData, modal: null };
         } catch (_) {}
         render();
-
         if (NadeemApiClient.getToken()) {
           try {
             const meRes = await NadeemApiClient.me();
-            if (meRes && meRes.user) {
-              applyServerUserToState(meRes.user);
-              state.isAuthenticated = true;
-              saveState();
-              render();
-            }
-          } catch (err) {
-            if (err && err.status === 401) NadeemApiClient.clearToken();
-          }
+            if (meRes && meRes.user) { applyServerUserToState(meRes.user); state.isAuthenticated = true; saveState(); render(); }
+          } catch (err) { if (err && err.status === 401) NadeemApiClient.clearToken(); }
         }
         flushPendingPosts();
         syncPostsFromServer();
