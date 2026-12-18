@@ -1,12 +1,14 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+app.use(express.static(__dirname, { index: false }));
 
 // بيانات تجريبية في الذاكرة (للتجربة والتطوير)
 const DEMO_USER_ID = "11111111-1111-4111-8111-111111111111";
@@ -93,6 +95,11 @@ function purgeExpiredMessages() {
   const now = Date.now();
   db.messages = db.messages.filter((m) => !m.expiresAt || new Date(m.expiresAt).getTime() > now);
 }
+
+// الصفحة الرئيسية (واجهة نديم)
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
 // فحص صحة الخادم
 app.get("/api/health", (req, res) => {
