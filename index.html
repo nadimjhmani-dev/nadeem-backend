@@ -37,7 +37,7 @@
       --radius-md: 14px;
       --radius-lg: 20px;
       --radius-full: 9999px;
-      --nav-height: 74px;
+      --nav-height: 70px;
       --header-height: 68px;
       --shell-max-width: 1240px;
       --tab-mauve-bg: #f3ebff;
@@ -90,7 +90,7 @@
 
     .top-header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background-color: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; gap: 14px; }
     .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-logo { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #4c1d95, #7e22ce); color: #ffffff; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid var(--tab-mauve-border); }
+    .brand-logo { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #1877f2, #4c1d95); color: #ffffff; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid var(--tab-mauve-border); }
     .brand-title { font-size: 21px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .icon-btn { position: relative; width: 44px; height: 44px; border-radius: var(--radius-full); background-color: var(--bg-subtle); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 19px; transition: transform 0.14s ease, background-color 0.14s ease; }
@@ -290,10 +290,12 @@
     .menu-action-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background-color: var(--bg-subtle); color: var(--text-main); font-size: 14.5px; font-weight: 700; text-align: start; }
     .menu-action-item.danger { background-color: var(--danger-soft); color: var(--danger); }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--shell-max-width); height: var(--nav-height); background-color: var(--tab-mauve-bg); border-top: 1px solid var(--tab-mauve-border); display: grid; grid-template-columns: repeat(7, 1fr); padding: 5px 8px; gap: 4px; z-index: 35; }
-    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 800; color: var(--tab-mauve-muted); padding: 4px 2px; border-radius: 11px; }
-    .nav-btn .nav-icon { position: relative; font-size: 20px; line-height: 1; }
-    .nav-btn.active { background-color: var(--tab-mauve-active-bg); color: var(--tab-mauve-active-text); box-shadow: var(--shadow-sm); }
+    /* ===== Facebook-like Bottom Navigation (5 Tabs) ===== */
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--shell-max-width); height: var(--nav-height); background-color: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 8px; gap: 4px; z-index: 35; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06); }
+    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); padding: 4px 2px; border-radius: 10px; border-bottom: 3px solid transparent; transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease; }
+    .nav-btn .nav-icon { position: relative; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .nav-btn svg { width: 26px; height: 26px; display: block; }
+    .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background-color: var(--primary-soft); }
 
     .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
     .modal-sheet { width: 100%; max-width: 760px; max-height: 90dvh; background-color: var(--bg-card); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); padding: 18px 22px 28px; overflow-y: auto; box-shadow: var(--shadow-md); }
@@ -379,6 +381,24 @@
       function safeRemoveItem(key) {
         try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
         delete memoryFallback[key];
+      }
+
+      function renderFbNavIcon(name, active) {
+        const fill = active ? "currentColor" : "none";
+        const stroke = "currentColor";
+        if (name === "home") {
+          return `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5L3 12.2v12.3h7.2v-7.6h7.6v7.6H25V12.2L14 3.5z" fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round"/></svg>`;
+        }
+        if (name === "pinterest") {
+          return `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7.5 4.5h13a1.5 1.5 0 0 1 1.5 1.5v18.2l-8-5.1-8 5.1V6a1.5 1.5 0 0 1 1.5-1.5z" fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round"/></svg>`;
+        }
+        if (name === "friends") {
+          return `<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="10.5" cy="10.5" r="3.6" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M4 22.5c0-3.4 2.9-5.8 6.5-5.8s6.5 2.4 6.5 5.8" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="11.5" r="2.8" fill="${fill}" stroke="${stroke}" stroke-width="1.9"/><path d="M17.8 22.5c.3-2.5 2.2-4.4 4.7-4.7 1.1.7 1.8 1.9 1.8 3.3v1.4" fill="${fill}" stroke="${stroke}" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+        }
+        if (name === "chat") {
+          return `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4C8.2 4 3.5 8.2 3.5 13.4c0 2.9 1.4 5.5 3.7 7.2v4.1l3.8-2.1c1 .3 2 .4 3 .4 5.8 0 10.5-4.2 10.5-9.4S19.8 4 14 4z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+        }
+        return `<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="9.5" r="4.3" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M5.5 23.2c0-4.1 3.8-7.1 8.5-7.1s8.5 3 8.5 7.1" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/></svg>`;
       }
 
       const NadeemDB = (() => {
@@ -796,13 +816,27 @@
         };
       }
 
+      function normalizeNavigationState(target) {
+        const validTabs = ["home", "pinterest", "friends", "chat", "profile", "search"];
+        if (target.activeTab === "settings" || target.activeTab === "groups") {
+          target.activeTab = "profile";
+          target.profileSubTab = "settings";
+        } else if (!validTabs.includes(target.activeTab)) {
+          target.activeTab = "home";
+        }
+        const validProfileSubs = ["posts", "about", "friends", "photos", "privacy", "settings"];
+        if (!validProfileSubs.includes(target.profileSubTab)) {
+          target.profileSubTab = "posts";
+        }
+      }
+
       function loadState() {
         const base = createInitialState();
         try {
           const raw = safeGetItem(STORAGE_KEY);
           if (!raw) return base;
           const parsed = JSON.parse(raw);
-          return {
+          const merged = {
             ...base, ...parsed,
             modal: null, activeStoryId: null, lightboxSrc: null,
             pinterestItems: Array.isArray(parsed.pinterestItems) && parsed.pinterestItems.length ? parsed.pinterestItems : base.pinterestItems,
@@ -811,6 +845,8 @@
             settings: { ...base.settings, ...(parsed.settings || {}) },
             currentUser: { ...base.currentUser, ...(parsed.currentUser || {}) }
           };
+          normalizeNavigationState(merged);
+          return merged;
         } catch (e) { return base; }
       }
 
@@ -867,6 +903,7 @@
 
       function saveState() {
         try {
+          normalizeNavigationState(state);
           safeSetItem(STORAGE_KEY, JSON.stringify(state));
           NadeemDB.putStateToIDB(state);
           const rCfg = NadeemDB.getRemoteConfig();
@@ -1081,6 +1118,7 @@
 
       function renderAppContent() {
         if (!state.isAuthenticated) return renderAuthScreen();
+        normalizeNavigationState(state);
 
         const unreadNotifs = getUnreadNotificationsCount();
         const unreadChats = getUnreadChatsCount();
@@ -1093,19 +1131,15 @@
         if (state.activeTab === "home") bodyHtml = renderHomeFeed();
         else if (state.activeTab === "pinterest") bodyHtml = renderPinterestTab();
         else if (state.activeTab === "friends") bodyHtml = renderFriendsTab();
-        else if (state.activeTab === "groups") bodyHtml = renderGroupsTab();
         else if (state.activeTab === "chat") bodyHtml = renderChatListView();
         else if (state.activeTab === "search") bodyHtml = renderSearchTab();
-        else if (state.activeTab === "profile") bodyHtml = renderProfileTab();
-        else if (state.activeTab === "settings") bodyHtml = renderSettingsTab();
+        else bodyHtml = renderProfileTab();
 
         const headerTitle = state.activeTab === "pinterest" ? "Pinterest"
           : state.activeTab === "chat" ? t("المحادثات", "Messages")
           : state.activeTab === "friends" ? t("الأصدقاء", "Friends")
-          : state.activeTab === "groups" ? t("المجموعات", "Groups")
           : state.activeTab === "search" ? t("البحث", "Search")
-          : state.activeTab === "profile" ? t("الملف الشخصي", "Profile")
-          : state.activeTab === "settings" ? t("الإعدادات", "Settings")
+          : state.activeTab === "profile" ? t("حسابي", "My Account")
           : t("نديم", "Nadeem");
 
         return `
@@ -1133,13 +1167,11 @@
           </main>
 
           <nav class="bottom-nav" aria-label="${t("التنقل الرئيسي", "Primary Navigation")}">
-            <button type="button" class="nav-btn ${state.activeTab === "home" ? "active" : ""}" data-nav="home"><span class="nav-icon">🏠</span><span>${t("الرئيسية", "Home")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "pinterest" ? "active" : ""}" data-nav="pinterest"><span class="nav-icon">📌</span><span>Pins</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "friends" ? "active" : ""}" data-nav="friends"><span class="nav-icon">🤝${pendingRequestsCount > 0 ? `<span class="circle-badge">${pendingRequestsCount}</span>` : ""}</span><span>${t("الأصدقاء", "Friends")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "groups" ? "active" : ""}" data-nav="groups"><span class="nav-icon">👥</span><span>${t("المجموعات", "Groups")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat"><span class="nav-icon">💬${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span><span>${t("الدردشة", "Chat")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">👤</span><span>${t("حسابي", "Profile")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "settings" ? "active" : ""}" data-nav="settings"><span class="nav-icon">⚙️</span><span>${t("الإعدادات", "Settings")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "home" ? "active" : ""}" data-nav="home"><span class="nav-icon">${renderFbNavIcon("home", state.activeTab === "home")}</span><span>${t("الرئيسية", "Home")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "pinterest" ? "active" : ""}" data-nav="pinterest"><span class="nav-icon">${renderFbNavIcon("pinterest", state.activeTab === "pinterest")}</span><span>Pins</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "friends" ? "active" : ""}" data-nav="friends"><span class="nav-icon">${renderFbNavIcon("friends", state.activeTab === "friends")}${pendingRequestsCount > 0 ? `<span class="circle-badge">${pendingRequestsCount}</span>` : ""}</span><span>${t("الأصدقاء", "Friends")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat"><span class="nav-icon">${renderFbNavIcon("chat", state.activeTab === "chat")}${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span><span>${t("الدردشة", "Chat")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">${renderFbNavIcon("profile", state.activeTab === "profile")}</span><span>${t("حسابي", "Account")}</span></button>
           </nav>
         `;
       }
@@ -1286,10 +1318,23 @@
         `;
       }
 
-      function renderGroupsTab() {
+      function renderGroupsSection() {
         return `
-          <div class="card"><div class="section-title"><span>${t("إنشاء مجموعة جديدة", "Create New Group")}</span></div><form id="createGroupForm" style="display:flex;gap:10px;"><input id="newGroupNameInput" class="input" type="text" placeholder="${t("اسم المجموعة...", "Group name...")}" required /><button type="submit" class="btn btn-primary">${t("إنشاء", "Create")}</button></form></div>
-          ${state.groups.map((g) => `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;"><div><div class="author-name">${escapeHtml(isAr() ? g.nameAr : g.nameEn)}</div><div class="muted">${g.members} ${t("عضو", "members")}</div></div><button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}</button></div></div>`).join("")}
+          <div class="card">
+            <div class="section-title"><span>👥 ${t("المجموعات", "Groups")} (${state.groups.length})</span></div>
+            <form id="createGroupForm" style="display:flex;gap:10px;margin-bottom:14px;">
+              <input id="newGroupNameInput" class="input" type="text" placeholder="${t("اسم المجموعة...", "Group name...")}" required />
+              <button type="submit" class="btn btn-primary">${t("إنشاء", "Create")}</button>
+            </form>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${state.groups.map((g) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border);">
+                  <div><div class="author-name">${escapeHtml(isAr() ? g.nameAr : g.nameEn)}</div><div class="muted">${g.members} ${t("عضو", "members")}</div></div>
+                  <button type="button" class="btn btn-sm ${g.joined ? "btn-secondary" : "btn-primary"}" data-toggle-group="${escapeAttr(g.id)}">${g.joined ? t("منضم ✓", "Joined ✓") : t("انضمام", "Join")}</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
         `;
       }
 
@@ -1380,7 +1425,7 @@
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "about" ? "active" : ""}" data-profile-sub="about">${t("لمحة", "About")}</button>
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "friends" ? "active" : ""}" data-profile-sub="friends">${t("الأصدقاء", "Friends")}</button>
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "photos" ? "active" : ""}" data-profile-sub="photos">${t("الصور", "Photos")}</button>
-              <button type="button" class="fb-nav-tab ${state.profileSubTab === "privacy" ? "active" : ""}" data-profile-sub="privacy">${t("إعدادات الملف", "Profile Settings")}</button>
+              <button type="button" class="fb-nav-tab ${state.profileSubTab === "settings" ? "active" : ""}" data-profile-sub="settings">⚙️ ${t("الإعدادات", "Settings")}</button>
             </div>
           </div>
           ${state.profileSubTab === "posts" ? `
@@ -1395,7 +1440,7 @@
           ${state.profileSubTab === "about" ? `<div class="card"><div class="section-title"><span>${t("نظرة عامة وحول الحساب", "About")}</span><button type="button" class="btn btn-secondary btn-sm" id="editAboutBtn">${t("تعديل", "Edit")}</button></div><div class="profile-detail-list"><div class="profile-detail-item">💼 ${escapeHtml(getUserRole(me) || "—")}</div><div class="profile-detail-item">🎓 ${escapeHtml((isAr() ? me.educationAr : me.educationEn) || "—")}</div><div class="profile-detail-item">📍 ${escapeHtml(getUserCity(me) || "—")}</div><div class="profile-detail-item">✉️ ${escapeHtml(me.email || "—")}</div></div></div>` : ""}
           ${state.profileSubTab === "friends" ? `<div class="card"><div class="section-title"><span>${t("الأصدقاء", "Friends")} (${friends.length})</span></div><div class="friends-grid">${friends.map((u) => `<div class="friend-card"><div class="friend-card-top">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></div><div class="friend-card-actions"><button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div>`).join("")}</div></div>` : ""}
           ${state.profileSubTab === "photos" ? `<div class="card"><div class="section-title"><span>${t("الصور والوسائط", "Photos & Media")} (${mediaPosts.length})</span></div><div class="media-grid">${mediaPosts.length ? mediaPosts.map((p) => `<div class="media-tile"><img src="${escapeAttr(p.mediaUrl)}" alt="" data-lightbox="${escapeAttr(p.mediaUrl)}" data-lightbox-type="image" /></div>`).join("") : `<div class="muted">${t("لا توجد صور منشورة بعد.", "No photos yet.")}</div>`}</div></div>` : ""}
-          ${state.profileSubTab === "privacy" ? `<div class="card"><div class="section-title"><span>${t("إعدادات الملف الشخصي والخصوصية", "Profile Privacy")}</span></div><div class="setting-row"><div><div class="author-name">${t("الجمهور الافتراضي للمنشورات", "Default Post Audience")}</div></div><select id="profDefaultAudience" class="select" style="width:auto;"><option value="public" ${state.settings.defaultPostAudience === "public" ? "selected" : ""}>${t("العامة", "Public")}</option><option value="friends" ${state.settings.defaultPostAudience === "friends" ? "selected" : ""}>${t("الأصدقاء", "Friends")}</option><option value="only_me" ${state.settings.defaultPostAudience === "only_me" ? "selected" : ""}>${t("أنا فقط", "Only me")}</option></select></div><div class="setting-row"><div><div class="author-name">${t("قفل الملف الشخصي", "Lock Profile")}</div></div><label class="switch"><input type="checkbox" id="profLockToggle" ${state.settings.privateAccount ? "checked" : ""} /><span class="slider"></span></label></div></div>` : ""}
+          ${state.profileSubTab === "settings" ? renderSettingsTab() : ""}
         `;
       }
 
@@ -1406,8 +1451,18 @@
         const pinCfg = PinterestBridge.getConfig();
         const serverUrl = window.NadeemApiClient ? window.NadeemApiClient.getBaseUrl() : "https://nadeem-backend.onrender.com";
         return `
+          ${renderGroupsSection()}
+
           <div class="card">
             <div class="section-title"><span>🔒 ${t("الأمان والخصوصية", "Security & Privacy")}</span></div>
+            <div class="setting-row">
+              <div><div class="author-name">${t("الجمهور الافتراضي للمنشورات", "Default Post Audience")}</div></div>
+              <select id="profDefaultAudience" class="select" style="width:auto;"><option value="public" ${s.defaultPostAudience === "public" ? "selected" : ""}>${t("العامة", "Public")}</option><option value="friends" ${s.defaultPostAudience === "friends" ? "selected" : ""}>${t("الأصدقاء", "Friends")}</option><option value="only_me" ${s.defaultPostAudience === "only_me" ? "selected" : ""}>${t("أنا فقط", "Only me")}</option></select>
+            </div>
+            <div class="setting-row">
+              <div><div class="author-name">${t("قفل الملف الشخصي", "Lock Profile")}</div></div>
+              <label class="switch"><input type="checkbox" id="profLockToggle" ${s.privateAccount ? "checked" : ""} /><span class="slider"></span></label>
+            </div>
             <div class="setting-row">
               <div><div class="author-name">${t("تمويه المحتوى الحساس", "Blur Sensitive Media")}</div><div class="muted">${t("إخفاء الصور والرسائل حتى التمرير", "Blur media & messages until hover")}</div></div>
               <label class="switch"><input type="checkbox" id="secBlurToggle" ${secMeta.blurSensitive ? "checked" : ""} /><span class="slider"></span></label>
@@ -1646,7 +1701,12 @@
 
         document.querySelectorAll("[data-auth-tab]").forEach((b) => b.addEventListener("click", () => { state.authTab = b.getAttribute("data-auth-tab"); render(); }));
         document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
-          state.activeTab = btn.getAttribute("data-nav");
+          const nav = btn.getAttribute("data-nav");
+          if (nav === "profile" && state.activeTab === "profile" && state.profileSubTab === "settings") {
+            state.profileSubTab = "posts";
+          } else {
+            state.activeTab = nav;
+          }
           if (state.activeTab === "chat") state.chatViewMode = "list";
           saveState(); render();
         }));
@@ -1860,7 +1920,10 @@
       (async function initApp() {
         try {
           const idbData = await NadeemDB.getStateFromIDB();
-          if (!safeGetItem(STORAGE_KEY) && idbData && typeof idbData === "object") state = { ...createInitialState(), ...idbData, modal: null };
+          if (!safeGetItem(STORAGE_KEY) && idbData && typeof idbData === "object") {
+            state = { ...createInitialState(), ...idbData, modal: null };
+            normalizeNavigationState(state);
+          }
         } catch (_) {}
         render();
         if (NadeemApiClient.getToken()) {
