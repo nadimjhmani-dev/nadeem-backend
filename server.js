@@ -1,14 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "10mb" }));
 
 // بيانات تجريبية في الذاكرة (للتجربة والتطوير)
 const DEMO_USER_ID = "11111111-1111-4111-8111-111111111111";
@@ -50,6 +48,8 @@ const db = {
   ],
   messages: [],
   groups: [],
+  reports: [],
+  syncSnapshots: {},
   notifications: [
     {
       id: crypto.randomUUID(),
@@ -101,6 +101,41 @@ app.get("/api/health", (req, res) => {
     service: "nadeem-api",
     time: new Date().toISOString()
   });
+});
+
+// مزامنة البيانات (Push / Pull)
+app.post("/api/sync/push", (req, res) => {
+  const payload = req.body || {};
+  const userId = String(payload.userId || "u_me");
+  const snapshot = {
+    userId,
+    updatedAt: payload.updatedAt || new Date().toISOString(),
+    posts: Array.isArray(payload.posts) ? payload.posts : [],
+    groups: Array.isArray(payload.groups) ? payload.groups : [],
+    profile: payload.profile || null
+  };
+  db.syncSnapshots[userId] = snapshot;
+  res.json({ ok: true, snapshot });
+});
+
+app.get("/api/sync/pull", (req, res) => {
+  const userId = String(req.query.userId || "u_me");
+  const snapshot = db.syncSnapshots[userId] || null;
+  res.json({ ok: true, snapshot });
+});
+
+// البلاغات
+app.post("/api/reports", (req, res) => {
+  const { postId = "", reason = "user_report", reporterId = "u_me" } = req.body || {};
+  const report = {
+    id: crypto.randomUUID(),
+    postId,
+    reason,
+    reporterId,
+    createdAt: new Date().toISOString()
+  };
+  db.reports.unshift(report);
+  res.status(201).json({ ok: true, data: { report } });
 });
 
 // المصادقة
@@ -264,21 +299,6 @@ app.post("/api/social/block/:targetId", requireAuth, (req, res) => {
     blocked = false;
   }
   res.json({ ok: true, data: { targetId, blocked } });
-});
-
-// خدمة الملفات الثابتة وواجهة index.html على المسار الرئيسي
-app.use(express.static(__dirname));
-
-app.get("/", (req, res) => {
-  const indexPath = path.join(__dirname, "index.html");
-  if (fs.existsSync(indexPath)) {
-    return res.sendFile(indexPath);
-  }
-  return res.json({
-    ok: true,
-    service: "nadeem-api",
-    time: new Date().toISOString()
-  });
 });
 
 app.listen(PORT, () => {
