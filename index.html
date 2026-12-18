@@ -160,6 +160,7 @@
 
     .more-dots-btn { width: 38px; height: 38px; border-radius: var(--radius-full); background-color: var(--bg-subtle); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
     .post-feeling { font-size: 13px; color: var(--primary); background-color: var(--primary-soft); display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: var(--radius-full); margin-bottom: 10px; font-weight: 700; }
+    .post-sync-pill { font-size: 12px; color: var(--warning); background-color: rgba(245, 158, 11, 0.14); display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-full); margin-inline-start: 6px; font-weight: 700; }
     .post-text { font-size: 16px; white-space: pre-wrap; word-break: break-word; margin-bottom: 14px; }
     .post-media-box { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background-color: var(--bg-subtle); margin-bottom: 14px; }
     .post-media-box img { width: 100%; height: auto; max-height: 640px; object-fit: contain; cursor: zoom-in; }
@@ -305,6 +306,7 @@
       const DB_STORE = "app_state";
       const REMOTE_SYNC_KEY = "nadeem_remote_db_config_v7";
       const SERVER_URL_KEY = "nadeem_server_base_url_v1";
+      const AUTH_TOKEN_KEY = "nadeem_access_token_v1";
 
       const memoryFallback = {};
       function safeGetItem(key) {
@@ -315,6 +317,10 @@
         try { if (window.localStorage) { window.localStorage.setItem(key, value); return true; } } catch (e) {}
         memoryFallback[key] = value;
         return false;
+      }
+      function safeRemoveItem(key) {
+        try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
+        delete memoryFallback[key];
       }
 
       const NadeemDB = (() => {
@@ -424,12 +430,23 @@
             safeSetItem(SERVER_URL_KEY, baseUrl);
           }
         }
+        function getToken() {
+          return safeGetItem(AUTH_TOKEN_KEY) || "";
+        }
+        function setToken(token) {
+          if (token) safeSetItem(AUTH_TOKEN_KEY, String(token));
+        }
+        function clearToken() {
+          safeRemoveItem(AUTH_TOKEN_KEY);
+        }
         async function request(path, options = {}) {
           const cleanPath = path.startsWith("/") ? path : `/${path}`;
           const url = `${baseUrl}${cleanPath}`;
           const method = (options.method || "GET").toUpperCase();
           const headers = Object.assign({}, options.headers || {});
           if (method !== "GET" && method !== "HEAD" && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+          const token = getToken();
+          if (token && !headers["Authorization"]) headers["Authorization"] = `Bearer ${token}`;
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 25000);
           try {
@@ -437,7 +454,11 @@
             const text = await res.text();
             let data = null;
             try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
-            if (!res.ok) throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+            if (!res.ok) {
+              const err = new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+              err.status = res.status;
+              throw err;
+            }
             return data;
           } finally { clearTimeout(timeoutId); }
         }
@@ -445,7 +466,14 @@
         return {
           configure,
           getBaseUrl: () => baseUrl,
+          getToken,
+          setToken,
+          clearToken,
           health: () => request("/api/health"),
+          register: (payload) => request("/api/auth/register", { method: "POST", body: JSON.stringify(payload) }),
+          login: (payload) => request("/api/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+          me: () => request("/api/auth/me"),
+          updateProfile: (payload) => request("/api/auth/profile", { method: "PUT", body: JSON.stringify(payload) }),
           getPosts: () => request("/api/posts"),
           createPost: (payload) => request("/api/posts", { method: "POST", body: JSON.stringify(payload) }),
           submitReport: (payload) => request("/api/reports", { method: "POST", body: JSON.stringify(payload) }),
@@ -605,7 +633,7 @@
               textAr: "أهلاً بكم في نديم! شاركونا أحدث أعمالكم ولحظاتكم اليومية.",
               textEn: "Welcome to Nadeem! Share your latest work and daily moments.",
               mediaType: "none", mediaUrl: "", likes: 24, liked: false, userReaction: null,
-              reactions: { like: 24, love: 8, haha: 2, wow: 3 }, trending: true, time: "منذ 15 د",
+              reactions: { like: 24, love: 8, haha: 2, wow: 3 }, trending: true, time: "منذ 15 د", pendingSync: false,
               comments: [{ id: "c1", authorName: "طارق منصور", text: "بداية رائعة جداً!" }]
             },
             {
@@ -613,7 +641,7 @@
               textAr: "واجهة واسعة ومرتبة تدعم العربية والإنجليزية والوضع الليلي والمحادثات الفورية.",
               textEn: "Wide clean interface with Arabic/English, dark mode, and instant chat.",
               mediaType: "none", mediaUrl: "", likes: 41, liked: false, userReaction: null,
-              reactions: { like: 41, love: 12, haha: 4, wow: 6 }, trending: true, time: "منذ 45 د", comments: []
+              reactions: { like: 41, love: 12, haha: 4, wow: 6 }, trending: true, time: "منذ 45 د", pendingSync: false, comments: []
             }
           ],
           chats: {
@@ -655,7 +683,41 @@
       let toastMessage = "", toastTimer = null;
       let isNetworkOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
 
-      window.addEventListener("online", () => { isNetworkOnline = true; render(); });
+      async function flushPendingPosts() {
+        if (!NadeemApiClient.getToken() || !isNetworkOnline) return;
+        const pending = (state.posts || []).filter((p) => p && p.pendingSync);
+        if (!pending.length) return;
+        for (const post of pending) {
+          try {
+            const res = await NadeemApiClient.createPost(post);
+            const serverPost = res && (res.post || res);
+            if (serverPost && serverPost.id) post.id = serverPost.id;
+            post.pendingSync = false;
+          } catch (_) {}
+        }
+        saveState();
+        render();
+      }
+
+      async function syncPostsFromServer() {
+        try {
+          const res = await NadeemApiClient.getPosts();
+          const remotePosts = Array.isArray(res) ? res : (res && Array.isArray(res.posts) ? res.posts : []);
+          if (!remotePosts.length) return;
+          const byId = new Map();
+          remotePosts.forEach((p) => {
+            if (p && p.id) byId.set(p.id, Object.assign({}, p, { pendingSync: false }));
+          });
+          (state.posts || []).forEach((p) => {
+            if (!byId.has(p.id)) byId.set(p.id, p);
+          });
+          state.posts = Array.from(byId.values());
+          saveState();
+          render();
+        } catch (_) {}
+      }
+
+      window.addEventListener("online", () => { isNetworkOnline = true; render(); flushPendingPosts(); syncPostsFromServer(); });
       window.addEventListener("offline", () => { isNetworkOnline = false; render(); });
 
       function updateVisualViewportHeight() {
@@ -803,7 +865,7 @@
       function reportPost(postId, reason) {
         state.modal = null; saveState();
         showToast(t("تم استلام بلاغك وسيتم مراجعته", "Report submitted for review"));
-        if (window.NadeemApiClient && window.NadeemApiClient.submitReport) {
+        if (window.NadeemApiClient && window.NadeemApiClient.submitReport && NadeemApiClient.getToken()) {
           window.NadeemApiClient.submitReport({ postId, reason, reporterId: state.currentUser.id }).catch(() => {});
         }
       }
@@ -859,6 +921,21 @@
         const reader = new FileReader();
         reader.onload = () => callback(isVideo ? "video" : "image", reader.result);
         reader.readAsDataURL(file);
+      }
+
+      function applyServerUserToState(serverUser) {
+        if (!serverUser) return;
+        if (serverUser.id) state.currentUser.id = serverUser.id;
+        if (serverUser.name) {
+          state.currentUser.nameAr = serverUser.name;
+          state.currentUser.nameEn = serverUser.name;
+        }
+        if (serverUser.handle) state.currentUser.handle = serverUser.handle;
+        if (serverUser.email) state.currentUser.email = serverUser.email;
+        if (serverUser.phone) state.currentUser.phone = serverUser.phone;
+        if (serverUser.profile && typeof serverUser.profile === "object") {
+          Object.assign(state.currentUser, serverUser.profile);
+        }
       }
 
       function renderAuthScreen() {
@@ -1106,7 +1183,7 @@
       function renderPostCard(post) {
         const author = getUserById(post.authorId);
         const isOwn = post.authorId === state.currentUser.id;
-        const postText = isAr() ? (post.textAr || post.textEn || "") : (post.textEn || post.textAr || "");
+        const postText = isAr() ? (post.textAr || post.textEn || post.text || "") : (post.textEn || post.textAr || post.text || "");
         const rx = post.reactions || { like: post.likes || 0, love: 0, haha: 0, wow: 0 };
         const activeRx = post.userReaction || (post.liked ? "like" : null);
         const totalReacts = (rx.like || 0) + (rx.love || 0) + (rx.haha || 0) + (rx.wow || 0);
@@ -1127,6 +1204,7 @@
               <button type="button" class="more-dots-btn" data-post-menu="${escapeAttr(post.id)}" aria-label="${t("خيارات المنشور", "Post options")}">•••</button>
             </div>
             ${post.feeling ? `<div class="post-feeling">${escapeHtml(post.feeling)}</div>` : ""}
+            ${post.pendingSync ? `<span class="post-sync-pill">⏳ ${t("بانتظار المزامنة", "Pending sync")}</span>` : ""}
             ${postText ? `<div class="post-text">${escapeHtml(postText)}</div>` : ""}
             ${post.mediaType === "image" && post.mediaUrl ? `<div class="post-media-box"><img src="${escapeAttr(post.mediaUrl)}" alt="" data-lightbox="${escapeAttr(post.mediaUrl)}" /></div>` : ""}
             ${post.mediaType === "video" && post.mediaUrl ? `<div class="post-media-box"><video src="${escapeAttr(post.mediaUrl)}" controls ${state.settings.autoPlayMedia && !state.settings.dataSaver ? "autoplay muted loop" : "preload=\"metadata\""}></video></div>` : ""}
@@ -1252,7 +1330,7 @@
       function renderSearchTab() {
         const q = (state.searchQuery || "").trim().toLowerCase();
         const matchedUsers = state.users.filter((u) => !isBlocked(u.id) && (!q || getUserDisplayName(u).toLowerCase().includes(q) || (u.handle || "").toLowerCase().includes(q)));
-        const matchedPosts = state.posts.filter((p) => !isBlocked(p.authorId) && (!q || ((p.textAr || "") + " " + (p.textEn || "")).toLowerCase().includes(q)));
+        const matchedPosts = state.posts.filter((p) => !isBlocked(p.authorId) && (!q || ((p.textAr || "") + " " + (p.textEn || "") + " " + (p.text || "")).toLowerCase().includes(q)));
         return `
           <div class="card"><input id="globalSearchInput" class="input" type="search" value="${escapeAttr(state.searchQuery || "")}" placeholder="${t("ابحث في نديم عن أشخاص أو منشورات...", "Search Nadeem for people or posts...")}" autofocus /></div>
           <div class="card">
@@ -1525,27 +1603,56 @@
 
       function bindEvents() {
         const loginEmailForm = document.getElementById("loginEmailForm");
-        if (loginEmailForm) loginEmailForm.addEventListener("submit", (e) => {
+        if (loginEmailForm) loginEmailForm.addEventListener("submit", async (e) => {
           e.preventDefault();
+          const email = document.getElementById("loginEmail").value.trim();
           const pw = document.getElementById("loginPassword").value;
           if (!pw || pw.length < 4) { showToast(t("أدخل كلمة مرور صالحة", "Enter a valid password")); return; }
-          state.currentUser.email = document.getElementById("loginEmail").value.trim();
+          try {
+            const authRes = await NadeemApiClient.login({ email, password: pw });
+            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            applyServerUserToState(authRes && authRes.user);
+          } catch (err) {
+            if (err && err.status === 401) {
+              showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials"));
+              return;
+            }
+            state.currentUser.email = email;
+          }
           state.accountPassword = pw;
           state.isAuthenticated = true;
           state.activeTab = "home";
           saveState(); render();
+          flushPendingPosts();
+          syncPostsFromServer();
         });
+
         const loginPhoneForm = document.getElementById("loginPhoneForm");
-        if (loginPhoneForm) loginPhoneForm.addEventListener("submit", (e) => {
+        if (loginPhoneForm) loginPhoneForm.addEventListener("submit", async (e) => {
           e.preventDefault();
+          const phone = document.getElementById("loginPhone").value.trim();
           const pw = document.getElementById("loginPhonePassword").value;
           if (!pw || pw.length < 4) { showToast(t("أدخل كلمة مرور صالحة", "Enter a valid password")); return; }
           if (document.getElementById("otpInput").value.trim() !== state.demoOtp) { showToast(t("رمز غير صحيح", "Invalid OTP")); return; }
+          try {
+            const authRes = await NadeemApiClient.login({ phone, password: pw });
+            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            applyServerUserToState(authRes && authRes.user);
+          } catch (err) {
+            if (err && err.status === 401) {
+              showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials"));
+              return;
+            }
+            state.currentUser.phone = phone;
+          }
           state.accountPassword = pw;
           state.isAuthenticated = true;
           state.otpSent = false;
           saveState(); render();
+          flushPendingPosts();
+          syncPostsFromServer();
         });
+
         const sendOtpBtn = document.getElementById("sendOtpBtn");
         if (sendOtpBtn) sendOtpBtn.addEventListener("click", () => {
           const pw = (document.getElementById("loginPhonePassword") && document.getElementById("loginPhonePassword").value) || "";
@@ -1555,22 +1662,37 @@
           render();
           showToast(state.demoOtp);
         });
+
         const signupForm = document.getElementById("signupForm");
-        if (signupForm) signupForm.addEventListener("submit", (e) => {
+        if (signupForm) signupForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const pw = document.getElementById("signupPassword").value;
           const pwConfirm = document.getElementById("signupPasswordConfirm").value;
           if (pw.length < 6) { showToast(t("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "Password must be at least 6 characters")); return; }
           if (pw !== pwConfirm) { showToast(t("كلمتا المرور غير متطابقتين", "Passwords do not match")); return; }
           const n = document.getElementById("signupName").value.trim();
-          state.currentUser.nameAr = n;
-          state.currentUser.nameEn = n;
-          state.currentUser.handle = document.getElementById("signupHandle").value.trim();
-          state.currentUser.email = document.getElementById("signupEmail").value.trim();
+          const handle = document.getElementById("signupHandle").value.trim();
+          const email = document.getElementById("signupEmail").value.trim();
+          try {
+            const authRes = await NadeemApiClient.register({ name: n, handle, email, password: pw });
+            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            applyServerUserToState(authRes && authRes.user);
+          } catch (err) {
+            if (err && (err.status === 409 || err.status === 400)) {
+              showToast(err.message);
+              return;
+            }
+            state.currentUser.nameAr = n;
+            state.currentUser.nameEn = n;
+            state.currentUser.handle = handle;
+            state.currentUser.email = email;
+          }
           state.accountPassword = pw;
           state.isAuthenticated = true;
           saveState(); render();
+          syncPostsFromServer();
         });
+
         document.querySelectorAll("[data-auth-tab]").forEach((b) => b.addEventListener("click", () => { state.authTab = b.getAttribute("data-auth-tab"); render(); }));
 
         document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
@@ -1598,13 +1720,30 @@
         if (composerForm) composerForm.addEventListener("submit", (e) => {
           e.preventDefault();
           const txt = document.getElementById("postContentInput").value.trim();
-          state.posts.unshift({
+          const newPost = {
             id: "p_" + Date.now(), authorId: state.currentUser.id, category: document.getElementById("postCategorySelect").value,
             audience: state.settings.defaultPostAudience || "public", feeling: document.getElementById("postFeelingSelect").value,
             textAr: txt, textEn: txt, mediaType: editorDraft.composerMediaUrl ? editorDraft.composerMediaType : "none", mediaUrl: editorDraft.composerMediaUrl || "",
-            likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false, time: t("الآن", "Just now"), comments: []
-          });
+            likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false,
+            time: t("الآن", "Just now"), pendingSync: Boolean(NadeemApiClient.getToken()), comments: []
+          };
+          state.posts.unshift(newPost);
           state.modal = null; saveState(); render();
+
+          if (NadeemApiClient.getToken()) {
+            NadeemApiClient.createPost(newPost)
+              .then((res) => {
+                const serverPost = res && (res.post || res);
+                if (serverPost && serverPost.id) newPost.id = serverPost.id;
+                newPost.pendingSync = false;
+                saveState(); render();
+              })
+              .catch(() => {
+                newPost.pendingSync = true;
+                saveState();
+                showToast(t("تم الحفظ محلياً وسيُزامن تلقائياً", "Saved locally; will sync automatically"));
+              });
+          }
         });
 
         ["openStoryCreatorBtnTop", "storyAddTile"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", () => { state.modal = { type: "storyCreator" }; render(); }); });
@@ -1696,6 +1835,14 @@
           state.currentUser.avatarUrl = editorDraft.profileAvatarUrl || "";
           state.currentUser.coverUrl = editorDraft.profileCoverUrl || "";
           state.modal = null; saveState(); render(); showToast(t("تم تحديث الملف", "Profile updated"));
+
+          if (NadeemApiClient.getToken()) {
+            NadeemApiClient.updateProfile({
+              name: isAr() ? state.currentUser.nameAr : state.currentUser.nameEn,
+              handle: state.currentUser.handle,
+              profile: state.currentUser
+            }).catch(() => {});
+          }
         });
 
         const profAud = document.getElementById("profDefaultAudience");
@@ -1732,7 +1879,7 @@
         const blkBtn = document.getElementById("openBlockedListBtn");
         if (blkBtn) blkBtn.addEventListener("click", () => { state.modal = { type: "blockedList" }; render(); });
         const logoutBtn = document.getElementById("logoutBtn");
-        if (logoutBtn) logoutBtn.addEventListener("click", () => { state.isAuthenticated = false; saveState(); render(); });
+        if (logoutBtn) logoutBtn.addEventListener("click", () => { NadeemApiClient.clearToken(); state.isAuthenticated = false; saveState(); render(); });
 
         document.querySelectorAll("[data-lightbox]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); state.lightboxSrc = el.getAttribute("data-lightbox"); render(); }));
         const closeLb = document.getElementById("closeLightboxBtn");
@@ -1751,6 +1898,22 @@
           }
         } catch (_) {}
         render();
+
+        if (NadeemApiClient.getToken()) {
+          try {
+            const meRes = await NadeemApiClient.me();
+            if (meRes && meRes.user) {
+              applyServerUserToState(meRes.user);
+              state.isAuthenticated = true;
+              saveState();
+              render();
+            }
+          } catch (err) {
+            if (err && err.status === 401) NadeemApiClient.clearToken();
+          }
+        }
+        flushPendingPosts();
+        syncPostsFromServer();
       })();
     })();
   </script>
