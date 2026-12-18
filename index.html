@@ -85,6 +85,10 @@
     button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     img, video { display: block; max-width: 100%; }
 
+    /* Admin-only visibility rule */
+    .admin-only { display: none !important; }
+    body.is-admin-moderator .admin-only { display: block !important; }
+
     .app-shell { width: 100%; max-width: var(--shell-max-width); min-height: 100dvh; margin: 0 auto; background-color: var(--bg-app); display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-md); }
     .app-shell.wide-home { max-width: 1320px; }
 
@@ -185,7 +189,6 @@
     .friend-card-top { display: flex; align-items: center; gap: 11px; }
     .friend-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* ===== Pinterest Masonry / Grid ===== */
     .pin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .pin-grid { column-count: 3; column-gap: 14px; }
     @media (max-width: 960px) { .pin-grid { column-count: 2; } }
@@ -222,7 +225,6 @@
     .quick-emoji-row { display: flex; gap: 8px; overflow-x: auto; }
     .quick-emoji-btn { font-size: 19px; padding: 4px 9px; border-radius: 9px; background-color: var(--bg-subtle); }
 
-    /* ===== Facebook-exact Profile Layout ===== */
     .fb-profile-card { padding: 0; overflow: hidden; }
     .fb-cover { height: 340px; background: linear-gradient(135deg, #1877f2, #0ea5e9 55%, #4c1d95); background-size: cover; background-position: center; position: relative; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
     .fb-cover-btn { position: absolute; bottom: 16px; inset-inline-end: 18px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
@@ -290,7 +292,6 @@
     .menu-action-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background-color: var(--bg-subtle); color: var(--text-main); font-size: 14.5px; font-weight: 700; text-align: start; }
     .menu-action-item.danger { background-color: var(--danger-soft); color: var(--danger); }
 
-    /* ===== Facebook-like Bottom Navigation (5 Tabs) ===== */
     .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--shell-max-width); height: var(--nav-height); background-color: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 8px; gap: 4px; z-index: 35; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06); }
     .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); padding: 4px 2px; border-radius: 10px; border-bottom: 3px solid transparent; transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease; }
     .nav-btn .nav-icon { position: relative; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
@@ -312,7 +313,11 @@
     .toast-banner { position: fixed; bottom: calc(var(--nav-height) + 18px); left: 50%; transform: translateX(-50%); background-color: #111827; color: #ffffff; padding: 11px 20px; border-radius: var(--radius-full); font-size: 13.5px; font-weight: 700; z-index: 90; box-shadow: var(--shadow-md); max-width: calc(100% - 32px); text-align: center; }
     .empty-state { text-align: center; padding: 36px 18px; color: var(--text-muted); font-size: 14.5px; }
 
-    /* ===== Privacy & Security Layer ===== */
+    .report-status-pill { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: var(--radius-full); }
+    .report-status-open { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
+    .report-status-resolved { background: var(--success-soft); color: var(--success); }
+    .report-status-dismissed { background: var(--bg-subtle); color: var(--text-muted); }
+
     .privacy-blur .post-media-box,
     .privacy-blur .pin-media-wrap,
     .privacy-blur .msg-bubble,
@@ -325,29 +330,8 @@
     .privacy-blur .msg-bubble:hover {
       filter: blur(0);
     }
-    .lock-screen-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: var(--bg-app);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      text-align: center;
-    }
+    .lock-screen-overlay { position: fixed; inset: 0; z-index: 120; background: var(--bg-app); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lock-card { width: 100%; max-width: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 14px; text-align: center; }
   </style>
 </head>
 <body>
@@ -367,6 +351,9 @@
       const SEC_KEY = "nadeem_security_meta_v1";
       const REGISTERED_EMAILS_KEY = "nadeem_known_emails_v1";
       const PINTEREST_CFG_KEY = "nadeem_pinterest_cfg_v1";
+
+      // عدّل هذا البريد أو الدور لتحديد حساب المشرف الأساسي (يفضل أيضاً التحقق من role في الخادم)
+      const ADMIN_EMAILS = ["nadeem@example.com"];
 
       const memoryFallback = {};
       function safeGetItem(key) {
@@ -495,6 +482,7 @@
 
       const NadeemApiClient = (() => {
         let baseUrl = "https://nadeem-backend.onrender.com";
+
         function loadSavedBaseUrl() {
           try {
             const saved = safeGetItem(SERVER_URL_KEY);
@@ -502,49 +490,93 @@
           } catch (_) {}
           if (window.__NADEEM_SERVER_URL__) baseUrl = String(window.__NADEEM_SERVER_URL__).trim().replace(/\/+$/, "");
         }
+
         function configure(opts = {}) {
           if (opts && opts.baseUrl) {
             baseUrl = String(opts.baseUrl).trim().replace(/\/+$/, "");
             safeSetItem(SERVER_URL_KEY, baseUrl);
           }
         }
-        function getToken() { return safeGetItem(AUTH_TOKEN_KEY) || ""; }
-        function setToken(token) { if (token) safeSetItem(AUTH_TOKEN_KEY, String(token)); }
-        function clearToken() { safeRemoveItem(AUTH_TOKEN_KEY); }
+
+        function normalizeToken(raw) {
+          const clean = String(raw || "").trim();
+          if (!clean || clean === "null" || clean === "undefined") return "";
+          return clean.replace(/^Bearer\s+/i, "").trim();
+        }
+
+        function getToken() {
+          const fromStorage = normalizeToken(safeGetItem(AUTH_TOKEN_KEY));
+          if (fromStorage) return fromStorage;
+          if (window.__NADEEM_ACCESS_TOKEN__) {
+            const fromWin = normalizeToken(window.__NADEEM_ACCESS_TOKEN__);
+            if (fromWin) return fromWin;
+          }
+          return "";
+        }
+
+        function hasAuthToken() { return Boolean(getToken()); }
+
+        function setToken(token) {
+          const clean = normalizeToken(token);
+          if (clean) {
+            safeSetItem(AUTH_TOKEN_KEY, clean);
+            window.__NADEEM_ACCESS_TOKEN__ = clean;
+          }
+        }
+
+        function clearToken() {
+          safeRemoveItem(AUTH_TOKEN_KEY);
+          try { delete window.__NADEEM_ACCESS_TOKEN__; } catch (_) {}
+        }
+
         async function request(path, options = {}) {
           const cleanPath = path.startsWith("/") ? path : `/${path}`;
           const url = `${baseUrl}${cleanPath}`;
           const method = (options.method || "GET").toUpperCase();
           const headers = Object.assign({}, options.headers || {});
           if (method !== "GET" && method !== "HEAD" && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+
           const token = getToken();
-          if (token && !headers["Authorization"]) headers["Authorization"] = `Bearer ${token}`;
+          if (token && !headers["Authorization"] && !headers["authorization"]) {
+            headers["Authorization"] = `Bearer ${token}`;
+          }
+
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 25000);
           try {
-            const res = await fetch(url, Object.assign({}, options, { method, headers, signal: controller.signal }));
+            const res = await fetch(url, Object.assign({}, options, {
+              method,
+              headers,
+              credentials: options.credentials || "include",
+              signal: controller.signal
+            }));
             const text = await res.text();
             let data = null;
             try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
             if (!res.ok) {
               const err = new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
               err.status = res.status;
+              if (res.status === 401 && options.clearOnUnauthorized && cleanPath !== "/api/auth/login") {
+                clearToken();
+              }
               throw err;
             }
             return data;
           } finally { clearTimeout(timeoutId); }
         }
+
         loadSavedBaseUrl();
         return {
-          configure, getBaseUrl: () => baseUrl, getToken, setToken, clearToken,
-          health: () => request("/api/health"),
-          register: (payload) => request("/api/auth/register", { method: "POST", body: JSON.stringify(payload) }),
-          login: (payload) => request("/api/auth/login", { method: "POST", body: JSON.stringify(payload) }),
-          me: () => request("/api/auth/me"),
+          configure, getBaseUrl: () => baseUrl, getToken, hasAuthToken, setToken, clearToken, request,
+          health: () => request("/api/health", { clearOnUnauthorized: false }),
+          register: (payload) => request("/api/auth/register", { method: "POST", body: JSON.stringify(payload), clearOnUnauthorized: false }),
+          login: (payload) => request("/api/auth/login", { method: "POST", body: JSON.stringify(payload), clearOnUnauthorized: false }),
+          me: () => request("/api/auth/me", { clearOnUnauthorized: false }),
           updateProfile: (payload) => request("/api/auth/profile", { method: "PUT", body: JSON.stringify(payload) }),
-          getPosts: () => request("/api/posts"),
+          getPosts: () => request("/api/posts", { clearOnUnauthorized: false }),
           createPost: (payload) => request("/api/posts", { method: "POST", body: JSON.stringify(payload) }),
-          submitReport: (payload) => request("/api/reports", { method: "POST", body: JSON.stringify(payload) }),
+          submitReport: (payload) => request("/api/reports", { method: "POST", body: JSON.stringify(payload), clearOnUnauthorized: false }),
+          getReports: () => request("/api/reports", { clearOnUnauthorized: false }),
           pushSnapshot: (payload) => request("/api/sync/push", { method: "POST", body: JSON.stringify(payload) }),
           pullSnapshot: (userId) => request(`/api/sync/pull?userId=${encodeURIComponent(userId || "u_me")}`)
         };
@@ -752,8 +784,9 @@
           activeChatUserId: "u_salma", activeStoryId: null, lightboxSrc: null, lightboxType: "image", modal: null,
           pinterestQuery: "", pinterestFilter: "all", pinterestItems: PinterestBridge.defaultPins.slice(), pinterestLoading: false,
           savedPostIds: ["p1"], blockedUserIds: [], friendRequests: ["u_tariq"], sentRequests: [],
+          reports: [],
           currentUser: {
-            id: "u_me", nameAr: "نديم العلي", nameEn: "Nadeem Al-Ali", handle: "@nadeem",
+            id: "u_me", role: "admin", nameAr: "نديم العلي", nameEn: "Nadeem Al-Ali", handle: "@nadeem",
             email: "nadeem@example.com", phone: "+966500000000", avatarUrl: "", coverUrl: "",
             bioAr: "مطور ومنشئ محتوى على منصة نديم.", bioEn: "Creator and builder on Nadeem.",
             cityAr: "الرياض", cityEn: "Riyadh", workAr: "مطور ويب وتطبيقات", workEn: "Web & App Developer",
@@ -767,9 +800,9 @@
             notifLikes: true, notifFollows: true, notifMessages: true, notifGroups: true
           },
           users: [
-            { id: "u_salma", nameAr: "سلمى حسن", nameEn: "Salma Hassan", handle: "@salma.h", avatarUrl: "", bioAr: "مصورة فوتوغرافية ومهتمة بالتصميم.", bioEn: "Photographer and design enthusiast.", cityAr: "عمّان", cityEn: "Amman", workAr: "مصورة ومصممة", workEn: "Photographer & Designer", mutualFriends: 12, followers: 512, following: 180, online: true, following: true },
-            { id: "u_tariq", nameAr: "طارق منصور", nameEn: "Tariq Mansour", handle: "@tariq.m", avatarUrl: "", bioAr: "مطور واجهات وتقنيات حديثة.", bioEn: "Frontend & modern tech builder.", cityAr: "دبي", cityEn: "Dubai", workAr: "مهندس برمجيات", workEn: "Software Engineer", mutualFriends: 7, followers: 830, following: 210, online: true, following: false },
-            { id: "u_layla", nameAr: "ليلى كريم", nameEn: "Layla Karim", handle: "@layla.k", avatarUrl: "", bioAr: "كاتبة ومهتمة بالقراءة وأسلوب الحياة.", bioEn: "Writer interested in books and lifestyle.", cityAr: "القاهرة", cityEn: "Cairo", workAr: "كاتبة محتوى", workEn: "Content Writer", mutualFriends: 19, followers: 390, following: 145, online: false, following: true }
+            { id: "u_salma", role: "user", nameAr: "سلمى حسن", nameEn: "Salma Hassan", handle: "@salma.h", avatarUrl: "", bioAr: "مصورة فوتوغرافية ومهتمة بالتصميم.", bioEn: "Photographer and design enthusiast.", cityAr: "عمّان", cityEn: "Amman", workAr: "مصورة ومصممة", workEn: "Photographer & Designer", mutualFriends: 12, followers: 512, following: 180, online: true, following: true },
+            { id: "u_tariq", role: "user", nameAr: "طارق منصور", nameEn: "Tariq Mansour", handle: "@tariq.m", avatarUrl: "", bioAr: "مطور واجهات وتقنيات حديثة.", bioEn: "Frontend & modern tech builder.", cityAr: "دبي", cityEn: "Dubai", workAr: "مهندس برمجيات", workEn: "Software Engineer", mutualFriends: 7, followers: 830, following: 210, online: true, following: false },
+            { id: "u_layla", role: "user", nameAr: "ليلى كريم", nameEn: "Layla Karim", handle: "@layla.k", avatarUrl: "", bioAr: "كاتبة ومهتمة بالقراءة وأسلوب الحياة.", bioEn: "Writer interested in books and lifestyle.", cityAr: "القاهرة", cityEn: "Cairo", workAr: "كاتبة محتوى", workEn: "Content Writer", mutualFriends: 19, followers: 390, following: 145, online: false, following: true }
           ],
           groups: [
             { id: "g1", nameAr: "مجتمع مطوري الويب", nameEn: "Web Developers Community", members: 1240, joined: true },
@@ -777,9 +810,9 @@
             { id: "g3", nameAr: "نادي القراءة والمشاريع", nameEn: "Reading & Makers Hub", members: 540, joined: false }
           ],
           stories: [
-            { id: "s1", authorId: "u_salma", textAr: "لقطة صباحية جديدة ✨", textEn: "Fresh morning shot ✨", bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: "منذ 25 د" },
-            { id: "s2", authorId: "u_tariq", textAr: "نعمل على تحسين تجربة نديم 🚀", textEn: "Polishing Nadeem experience 🚀", bg: "linear-gradient(135deg, #0f766e, #10b981)", time: "منذ ساعة" },
-            { id: "s3", authorId: "u_layla", textAr: "اقتباس اليوم: البساطة تصنع الوضوح.", textEn: "Quote of the day: Simplicity brings clarity.", bg: "linear-gradient(135deg, #7c3aed, #db2777)", time: "منذ ساعتين" }
+            { id: "s1", authorId: "u_salma", textAr: "لقطة صباحية جديدة ✨", textEn: "Fresh morning shot ✨", bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: "منذ 25 د", createdAt: Date.now() - 25 * 60000 },
+            { id: "s2", authorId: "u_tariq", textAr: "نعمل على تحسين تجربة نديم 🚀", textEn: "Polishing Nadeem experience 🚀", bg: "linear-gradient(135deg, #0f766e, #10b981)", time: "منذ ساعة", createdAt: Date.now() - 60 * 60000 },
+            { id: "s3", authorId: "u_layla", textAr: "اقتباس اليوم: البساطة تصنع الوضوح.", textEn: "Quote of the day: Simplicity brings clarity.", bg: "linear-gradient(135deg, #7c3aed, #db2777)", time: "منذ ساعتين", createdAt: Date.now() - 120 * 60000 }
           ],
           posts: [
             {
@@ -787,7 +820,7 @@
               textAr: "أهلاً بكم في نديم! شاركونا أحدث أعمالكم ولحظاتكم اليومية.",
               textEn: "Welcome to Nadeem! Share your latest work and daily moments.",
               mediaType: "none", mediaUrl: "", likes: 24, liked: false, userReaction: null,
-              reactions: { like: 24, love: 8, haha: 2, wow: 3 }, trending: true, time: "منذ 15 د", pendingSync: false,
+              reactions: { like: 24, love: 8, haha: 2, wow: 3 }, trending: true, time: "منذ 15 د", createdAt: Date.now() - 15 * 60000, pendingSync: false,
               comments: [{ id: "c1", authorName: "طارق منصور", text: "بداية رائعة جداً!" }]
             },
             {
@@ -795,7 +828,7 @@
               textAr: "واجهة واسعة ومرتبة تدعم العربية والإنجليزية والوضع الليلي والمحادثات الفورية.",
               textEn: "Wide clean interface with Arabic/English, dark mode, and instant chat.",
               mediaType: "none", mediaUrl: "", likes: 41, liked: false, userReaction: null,
-              reactions: { like: 41, love: 12, haha: 4, wow: 6 }, trending: true, time: "منذ 45 د", pendingSync: false, comments: []
+              reactions: { like: 41, love: 12, haha: 4, wow: 6 }, trending: true, time: "منذ 45 د", createdAt: Date.now() - 45 * 60000, pendingSync: false, comments: []
             }
           ],
           chats: {
@@ -816,6 +849,27 @@
         };
       }
 
+      function isAdminUser() {
+        const me = state && state.currentUser;
+        if (!me) return false;
+        const email = String(me.email || "").trim().toLowerCase();
+        return me.role === "admin" || ADMIN_EMAILS.includes(email);
+      }
+
+      function formatRelativeTime(createdAt, fallbackLabel) {
+        if (!createdAt) return fallbackLabel || "";
+        const ts = typeof createdAt === "number" ? createdAt : Date.parse(createdAt);
+        if (!Number.isFinite(ts)) return fallbackLabel || "";
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return isAr() ? "الآن" : "Just now";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return isAr() ? `منذ ${diffMin} د` : `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return isAr() ? `منذ ${diffHr} س` : `${diffHr}h ago`;
+        const diffDay = Math.floor(diffHr / 24);
+        return isAr() ? `منذ ${diffDay} ي` : `${diffDay}d ago`;
+      }
+
       function normalizeNavigationState(target) {
         const validTabs = ["home", "pinterest", "friends", "chat", "profile", "search"];
         if (target.activeTab === "settings" || target.activeTab === "groups") {
@@ -824,8 +878,11 @@
         } else if (!validTabs.includes(target.activeTab)) {
           target.activeTab = "home";
         }
-        const validProfileSubs = ["posts", "about", "friends", "photos", "privacy", "settings"];
+        const validProfileSubs = ["posts", "about", "friends", "photos", "reports", "settings"];
         if (!validProfileSubs.includes(target.profileSubTab)) {
+          target.profileSubTab = "posts";
+        }
+        if (target.profileSubTab === "reports" && !isAdminUser()) {
           target.profileSubTab = "posts";
         }
       }
@@ -839,6 +896,7 @@
           const merged = {
             ...base, ...parsed,
             modal: null, activeStoryId: null, lightboxSrc: null,
+            reports: Array.isArray(parsed.reports) ? parsed.reports : [],
             pinterestItems: Array.isArray(parsed.pinterestItems) && parsed.pinterestItems.length ? parsed.pinterestItems : base.pinterestItems,
             friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : base.friendRequests,
             sentRequests: Array.isArray(parsed.sentRequests) ? parsed.sentRequests : base.sentRequests,
@@ -855,7 +913,7 @@
       let isNetworkOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
 
       async function flushPendingPosts() {
-        if (!NadeemApiClient.getToken() || !isNetworkOnline) return;
+        if (!NadeemApiClient.hasAuthToken() || !isNetworkOnline) return;
         const pending = (state.posts || []).filter((p) => p && p.pendingSync);
         if (!pending.length) return;
         for (const post of pending) {
@@ -882,10 +940,34 @@
         } catch (_) {}
       }
 
-      window.addEventListener("online", () => { isNetworkOnline = true; render(); flushPendingPosts(); syncPostsFromServer(); });
+      async function silentSyncReportsForAdmin() {
+        if (!isAdminUser() || !NadeemApiClient.hasAuthToken() || !isNetworkOnline) return;
+        try {
+          const res = await NadeemApiClient.getReports();
+          const list = Array.isArray(res) ? res : (res && Array.isArray(res.reports) ? res.reports : []);
+          if (!list.length) return;
+          const map = new Map();
+          (state.reports || []).forEach((r) => map.set(r.id, r));
+          list.forEach((r) => { if (r && r.id) map.set(r.id, Object.assign({}, map.get(r.id), r)); });
+          state.reports = Array.from(map.values());
+          saveState(); render();
+        } catch (_) {}
+      }
+
+      window.addEventListener("online", () => {
+        isNetworkOnline = true; render();
+        flushPendingPosts(); syncPostsFromServer(); silentSyncReportsForAdmin();
+      });
       window.addEventListener("offline", () => { isNetworkOnline = false; render(); });
       ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => NadeemSecurity.touchActivity(), { passive: true }));
-      setInterval(() => { if (state.isAuthenticated && NadeemSecurity.checkAutoLock()) render(); }, 15000);
+      setInterval(() => {
+        if (state.isAuthenticated && NadeemSecurity.checkAutoLock()) { render(); return; }
+        if (state.isAuthenticated && state.activeTab === "home") render();
+      }, 60000);
+      setInterval(() => {
+        if (!state.isAuthenticated || !isNetworkOnline) return;
+        flushPendingPosts(); syncPostsFromServer(); silentSyncReportsForAdmin();
+      }, 5 * 60 * 1000);
 
       function updateVisualViewportHeight() {
         const vv = window.visualViewport;
@@ -925,6 +1007,7 @@
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
         document.documentElement.setAttribute("data-theme", state.settings.theme === "dark" ? "dark" : "light");
+        document.body.classList.toggle("is-admin-moderator", Boolean(state.isAuthenticated && isAdminUser()));
         updateVisualViewportHeight();
       }
 
@@ -948,6 +1031,10 @@
       function getUserRole(user) { return isAr() ? (user.workAr || user.workEn || "") : (user.workEn || user.workAr || ""); }
       function isBlocked(userId) { return Array.isArray(state.blockedUserIds) && state.blockedUserIds.includes(userId); }
 
+      function getOpenReportsCount() {
+        if (!isAdminUser()) return 0;
+        return (state.reports || []).filter((r) => r && r.status === "open").length;
+      }
       function getUnreadNotificationsCount() { return state.notifications.filter((n) => n.unread && !isBlocked(n.actorId)).length; }
       function getUnreadChatsCount() {
         let count = 0;
@@ -999,12 +1086,50 @@
         else { state.blockedUserIds.push(userId); if (state.activeChatUserId === userId) { state.activeChatUserId = "u_salma"; state.chatViewMode = "list"; } saveState(); showToast(t("تم حظر ", "Blocked ") + getUserDisplayName(user)); }
       }
       function deletePost(postId) { state.posts = state.posts.filter((p) => p.id !== postId); state.savedPostIds = state.savedPostIds.filter((id) => id !== postId); state.modal = null; saveState(); showToast(t("تم حذف المنشور", "Post deleted")); }
-      function reportPost(postId, reason) {
-        state.modal = null; saveState(); showToast(t("تم استلام بلاغك وسيتم مراجعته", "Report submitted for review"));
-        if (window.NadeemApiClient && window.NadeemApiClient.submitReport && NadeemApiClient.getToken()) {
-          window.NadeemApiClient.submitReport({ postId, reason, reporterId: state.currentUser.id }).catch(() => {});
+
+      function submitReportRecord({ targetType, targetId, reason, details }) {
+        const cleanReason = String(reason || "other").trim();
+        const cleanDetails = String(details || "").trim();
+        let targetLabel = targetId;
+        if (targetType === "post") {
+          const p = state.posts.find((x) => x.id === targetId);
+          targetLabel = p ? (p.textAr || p.textEn || p.id).slice(0, 80) : targetId;
+        } else if (targetType === "profile") {
+          const u = getUserById(targetId);
+          targetLabel = `${getUserDisplayName(u)} (${u.handle || u.id})`;
+        }
+
+        const reportObj = {
+          id: "rep_" + Date.now(),
+          targetType: targetType === "profile" ? "profile" : "post",
+          targetId,
+          targetLabel,
+          reason: cleanReason,
+          details: cleanDetails,
+          reporterId: state.currentUser.id,
+          reporterName: getUserDisplayName(state.currentUser),
+          status: "open",
+          createdAt: new Date().toISOString()
+        };
+        state.reports.unshift(reportObj);
+        state.modal = null;
+        saveState();
+        showToast(t("تم إرسال البلاغ للمشرف للمراجعة", "Report sent to admin"));
+
+        if (NadeemApiClient.hasAuthToken() && isNetworkOnline) {
+          NadeemApiClient.submitReport(reportObj).catch(() => {});
         }
       }
+
+      function updateReportStatus(reportId, status) {
+        if (!isAdminUser()) return;
+        const rep = (state.reports || []).find((r) => r.id === reportId);
+        if (!rep) return;
+        rep.status = status;
+        saveState();
+        showToast(t("تم تحديث حالة البلاغ", "Report status updated"));
+      }
+
       function toggleGroupJoin(groupId) {
         const grp = state.groups.find((g) => g.id === groupId);
         if (!grp) return;
@@ -1048,6 +1173,7 @@
       function applyServerUserToState(serverUser) {
         if (!serverUser) return;
         if (serverUser.id) state.currentUser.id = serverUser.id;
+        if (serverUser.role) state.currentUser.role = serverUser.role;
         if (serverUser.name) { state.currentUser.nameAr = serverUser.name; state.currentUser.nameEn = serverUser.name; }
         if (serverUser.handle) state.currentUser.handle = serverUser.handle;
         if (serverUser.email) state.currentUser.email = serverUser.email;
@@ -1123,6 +1249,7 @@
         const unreadNotifs = getUnreadNotificationsCount();
         const unreadChats = getUnreadChatsCount();
         const pendingRequestsCount = (state.friendRequests || []).length;
+        const openReportsCount = getOpenReportsCount();
         const isChatRoomMode = state.activeTab === "chat" && state.chatViewMode === "room";
 
         if (isChatRoomMode) return `<div class="main-content chat-full-active">${renderChatRoomView()}</div>`;
@@ -1171,7 +1298,7 @@
             <button type="button" class="nav-btn ${state.activeTab === "pinterest" ? "active" : ""}" data-nav="pinterest"><span class="nav-icon">${renderFbNavIcon("pinterest", state.activeTab === "pinterest")}</span><span>Pins</span></button>
             <button type="button" class="nav-btn ${state.activeTab === "friends" ? "active" : ""}" data-nav="friends"><span class="nav-icon">${renderFbNavIcon("friends", state.activeTab === "friends")}${pendingRequestsCount > 0 ? `<span class="circle-badge">${pendingRequestsCount}</span>` : ""}</span><span>${t("الأصدقاء", "Friends")}</span></button>
             <button type="button" class="nav-btn ${state.activeTab === "chat" ? "active" : ""}" data-nav="chat"><span class="nav-icon">${renderFbNavIcon("chat", state.activeTab === "chat")}${unreadChats > 0 ? `<span class="circle-badge">${unreadChats > 99 ? "99+" : unreadChats}</span>` : ""}</span><span>${t("الدردشة", "Chat")}</span></button>
-            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">${renderFbNavIcon("profile", state.activeTab === "profile")}</span><span>${t("حسابي", "Account")}</span></button>
+            <button type="button" class="nav-btn ${state.activeTab === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">${renderFbNavIcon("profile", state.activeTab === "profile")}${openReportsCount > 0 ? `<span class="circle-badge">${openReportsCount}</span>` : ""}</span><span>${t("حسابي", "Account")}</span></button>
           </nav>
         `;
       }
@@ -1291,10 +1418,11 @@
         const activeRx = post.userReaction || (post.liked ? "like" : null);
         const totalReacts = (rx.like || 0) + (rx.love || 0) + (rx.haha || 0) + (rx.wow || 0);
         const isSaved = state.savedPostIds.includes(post.id);
+        const timeLabel = formatRelativeTime(post.createdAt, post.time);
         return `
           <article class="card" data-post-id="${escapeAttr(post.id)}">
             <div class="post-header">
-              <div class="author-info"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(post.authorId)}">${renderAvatarHtml(author)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(author))}</div><div class="author-sub">${escapeHtml(author.handle)} • ${escapeHtml(post.time || "")}</div></div></button></div>
+              <div class="author-info"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(post.authorId)}">${renderAvatarHtml(author)}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(author))}</div><div class="author-sub">${escapeHtml(author.handle)} • ${escapeHtml(timeLabel)}</div></div></button></div>
               <button type="button" class="more-dots-btn" data-post-menu="${escapeAttr(post.id)}">•••</button>
             </div>
             ${post.feeling ? `<div class="post-feeling">${escapeHtml(post.feeling)}</div>` : ""}
@@ -1312,7 +1440,7 @@
               <button type="button" class="action-btn ${activeRx ? "liked" : ""}" data-react-post="${escapeAttr(post.id)}" data-react-type="like">👍 ${t("إعجاب", "Like")} (${totalReacts})</button>
               <button type="button" class="action-btn" data-comment-post="${escapeAttr(post.id)}">💬 ${t("تعليق", "Comment")} (${(post.comments || []).length})</button>
               <button type="button" class="action-btn ${isSaved ? "saved" : ""}" data-save-post="${escapeAttr(post.id)}">${isSaved ? "🔖" : "📑"} ${isSaved ? t("محفوظ", "Saved") : t("حفظ", "Save")}</button>
-              ${!isOwn ? `<button type="button" class="action-btn" data-report-post="${escapeAttr(post.id)}">🚩 ${t("بلاغ", "Report")}</button>` : ""}
+              ${!isOwn ? `<button type="button" class="action-btn" data-open-report-post="${escapeAttr(post.id)}">🚩 ${t("بلاغ", "Report")}</button>` : ""}
             </div>
           </article>
         `;
@@ -1334,6 +1462,39 @@
                 </div>
               `).join("")}
             </div>
+          </div>
+        `;
+      }
+
+      function renderAdminReportsTab() {
+        if (!isAdminUser()) return "";
+        const list = state.reports || [];
+        return `
+          <div class="card">
+            <div class="section-title">
+              <span>🛡️ ${t("البلاغات (المشرف فقط)", "Admin Reports")} (${list.length})</span>
+              <span class="muted">${t("مرئية لحساب المشرف فقط", "Visible to admin only")}</span>
+            </div>
+            ${list.length ? list.map((r) => {
+              const stClass = r.status === "resolved" ? "report-status-resolved" : r.status === "dismissed" ? "report-status-dismissed" : "report-status-open";
+              const stLabel = r.status === "resolved" ? t("تم التعامل", "Resolved") : r.status === "dismissed" ? t("مرفوض", "Dismissed") : t("مفتوح", "Open");
+              return `
+                <div style="padding:14px;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <div class="author-name">${r.targetType === "profile" ? "👤 " + t("بلاغ ملف شخصي", "Profile Report") : "📝 " + t("بلاغ محتوى", "Content Report")}</div>
+                    <span class="report-status-pill ${stClass}">${stLabel}</span>
+                  </div>
+                  <div class="muted">${t("السبب:", "Reason:")} <strong>${escapeHtml(r.reason)}</strong> • ${t("المُبلِّغ:", "By:")} ${escapeHtml(r.reporterName || r.reporterId)}</div>
+                  <div style="font-size:14px;">${escapeHtml(r.targetLabel || r.targetId)}</div>
+                  ${r.details ? `<div class="muted">${escapeHtml(r.details)}</div>` : ""}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" data-report-status="${escapeAttr(r.id)}" data-status="resolved">${t("تم التعامل", "Resolve")}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-report-status="${escapeAttr(r.id)}" data-status="dismissed">${t("رفض البلاغ", "Dismiss")}</button>
+                    ${r.targetType === "post" ? `<button type="button" class="btn btn-danger-soft btn-sm" data-admin-delete-post="${escapeAttr(r.targetId)}">${t("حذف المنشور", "Delete Post")}</button>` : `<button type="button" class="btn btn-danger-soft btn-sm" data-block-user="${escapeAttr(r.targetId)}">${t("حظر الحساب", "Block User")}</button>`}
+                  </div>
+                </div>
+              `;
+            }).join("") : `<div class="empty-state">${t("لا توجد بلاغات حالياً.", "No reports yet.")}</div>`}
           </div>
         `;
       }
@@ -1390,7 +1551,7 @@
         const matchedPosts = state.posts.filter((p) => !isBlocked(p.authorId) && (!q || ((p.textAr || "") + " " + (p.textEn || "") + " " + (p.text || "")).toLowerCase().includes(q)));
         return `
           <div class="card"><input id="globalSearchInput" class="input" type="search" value="${escapeAttr(state.searchQuery || "")}" placeholder="${t("ابحث في نديم عن أشخاص أو منشورات...", "Search Nadeem for people or posts...")}" autofocus /></div>
-          <div class="card"><div class="section-title"><span>${t("الأشخاص", "People")} (${matchedUsers.length})</span></div>${matchedUsers.map((u) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button><button type="button" class="btn btn-sm btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة", "Add")}</button></div>`).join("")}</div>
+          <div class="card"><div class="section-title"><span>${t("الأشخاص", "People")} (${matchedUsers.length})</span></div>${matchedUsers.map((u) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);"><button type="button" class="author-link-btn" data-open-user="${escapeAttr(u.id)}">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></button><div style="display:flex;gap:6px;"><button type="button" class="btn btn-sm btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة", "Add")}</button><button type="button" class="btn btn-sm btn-secondary" data-open-report-profile="${escapeAttr(u.id)}">🚩</button></div></div>`).join("")}</div>
           ${matchedPosts.map(renderPostCard).join("")}
         `;
       }
@@ -1401,6 +1562,7 @@
         const mediaPosts = myPosts.filter((p) => (p.mediaType === "image" || p.mediaType === "video") && p.mediaUrl);
         const friends = state.users.filter((u) => u.following && !isBlocked(u.id));
         const bannerStyle = me.coverUrl ? `background-image:url('${escapeAttr(me.coverUrl)}');` : "";
+        const openReportsCount = getOpenReportsCount();
         return `
           <div class="card fb-profile-card">
             <div class="fb-cover" style="${bannerStyle}"><button type="button" class="btn btn-sm fb-cover-btn" id="editCoverQuickBtn">📷 ${t("تعديل صورة الغلاف", "Edit Cover Photo")}</button></div>
@@ -1410,7 +1572,7 @@
                   <div class="fb-avatar-wrap">${renderAvatarHtml(me, "lg")}</div>
                   <div class="fb-identity">
                     <div class="fb-name">${escapeHtml(getUserDisplayName(me))}</div>
-                    <div class="fb-friends-count">${friends.length} ${t("أصدقاء", "friends")} • ${escapeHtml(me.handle)}</div>
+                    <div class="fb-friends-count">${friends.length} ${t("أصدقاء", "friends")} • ${escapeHtml(me.handle)} ${isAdminUser() ? "• 🛡️ Admin" : ""}</div>
                     ${getUserBio(me) ? `<div class="fb-bio-line">${escapeHtml(getUserBio(me))}</div>` : ""}
                   </div>
                 </div>
@@ -1425,6 +1587,7 @@
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "about" ? "active" : ""}" data-profile-sub="about">${t("لمحة", "About")}</button>
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "friends" ? "active" : ""}" data-profile-sub="friends">${t("الأصدقاء", "Friends")}</button>
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "photos" ? "active" : ""}" data-profile-sub="photos">${t("الصور", "Photos")}</button>
+              ${isAdminUser() ? `<button type="button" class="fb-nav-tab ${state.profileSubTab === "reports" ? "active" : ""}" data-profile-sub="reports">🛡️ ${t("البلاغات", "Reports")} ${openReportsCount > 0 ? `(${openReportsCount})` : ""}</button>` : ""}
               <button type="button" class="fb-nav-tab ${state.profileSubTab === "settings" ? "active" : ""}" data-profile-sub="settings">⚙️ ${t("الإعدادات", "Settings")}</button>
             </div>
           </div>
@@ -1440,6 +1603,7 @@
           ${state.profileSubTab === "about" ? `<div class="card"><div class="section-title"><span>${t("نظرة عامة وحول الحساب", "About")}</span><button type="button" class="btn btn-secondary btn-sm" id="editAboutBtn">${t("تعديل", "Edit")}</button></div><div class="profile-detail-list"><div class="profile-detail-item">💼 ${escapeHtml(getUserRole(me) || "—")}</div><div class="profile-detail-item">🎓 ${escapeHtml((isAr() ? me.educationAr : me.educationEn) || "—")}</div><div class="profile-detail-item">📍 ${escapeHtml(getUserCity(me) || "—")}</div><div class="profile-detail-item">✉️ ${escapeHtml(me.email || "—")}</div></div></div>` : ""}
           ${state.profileSubTab === "friends" ? `<div class="card"><div class="section-title"><span>${t("الأصدقاء", "Friends")} (${friends.length})</span></div><div class="friends-grid">${friends.map((u) => `<div class="friend-card"><div class="friend-card-top">${renderAvatarHtml(u, "sm")}<div class="author-meta"><div class="author-name">${escapeHtml(getUserDisplayName(u))}</div><div class="author-sub">${escapeHtml(u.handle)}</div></div></div><div class="friend-card-actions"><button type="button" class="btn btn-secondary btn-sm" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div>`).join("")}</div></div>` : ""}
           ${state.profileSubTab === "photos" ? `<div class="card"><div class="section-title"><span>${t("الصور والوسائط", "Photos & Media")} (${mediaPosts.length})</span></div><div class="media-grid">${mediaPosts.length ? mediaPosts.map((p) => `<div class="media-tile"><img src="${escapeAttr(p.mediaUrl)}" alt="" data-lightbox="${escapeAttr(p.mediaUrl)}" data-lightbox-type="image" /></div>`).join("") : `<div class="muted">${t("لا توجد صور منشورة بعد.", "No photos yet.")}</div>`}</div></div>` : ""}
+          ${state.profileSubTab === "reports" && isAdminUser() ? renderAdminReportsTab() : ""}
           ${state.profileSubTab === "settings" ? renderSettingsTab() : ""}
         `;
       }
@@ -1505,8 +1669,8 @@
             <div class="setting-row"><div><div class="author-name">${t("الأصوات", "Sound Effects")}</div></div><label class="switch"><input type="checkbox" id="settingSoundToggle" ${s.soundEffects ? "checked" : ""} /><span class="slider"></span></label></div>
           </div>
 
-          <div class="card">
-            <div class="section-title"><span>${t("قاعدة البيانات والمزامنة", "Database & Sync")}</span></div>
+          <div class="card admin-only">
+            <div class="section-title"><span>🛡️ ${t("قاعدة البيانات والمزامنة (المشرف)", "Database & Sync (Admin)")}</span></div>
             <div class="form-group"><label class="form-label" for="backendServerUrlInput">${t("رابط خادم الباك-إند", "Backend URL")}</label><input id="backendServerUrlInput" class="input" type="url" value="${escapeAttr(serverUrl)}" /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <button type="button" class="btn btn-primary btn-sm" id="testBackendHealthBtn">${t("فحص الاتصال", "Test")}</button>
@@ -1547,6 +1711,36 @@
       function renderModal() {
         const m = state.modal;
         if (!m) return "";
+        if (m.type === "reportModal") {
+          const isProfile = m.targetType === "profile";
+          return `
+            <div class="modal-backdrop" id="modalBackdrop">
+              <div class="modal-sheet">
+                <div class="modal-header">
+                  <div class="section-title" style="margin:0;">🚩 ${isProfile ? t("إبلاغ عن ملف شخصي", "Report Profile") : t("إبلاغ عن محتوى", "Report Content")}</div>
+                  <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
+                </div>
+                <form id="submitReportForm">
+                  <div class="form-group">
+                    <label class="form-label" for="reportReasonSelect">${t("سبب البلاغ", "Reason")}</label>
+                    <select id="reportReasonSelect" class="select">
+                      <option value="spam">${t("محتوى مزعج أو إعلانات", "Spam")}</option>
+                      <option value="harassment">${t("إساءة أو مضايقة", "Harassment")}</option>
+                      <option value="hate_speech">${t("خطاب كراهية", "Hate speech")}</option>
+                      <option value="fake_account">${t("انتحال صفة أو حساب وهمي", "Fake account")}</option>
+                      <option value="other">${t("أخرى", "Other")}</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="reportDetailsInput">${t("تفاصيل إضافية (اختياري)", "Details (optional)")}</label>
+                    <textarea id="reportDetailsInput" class="textarea" placeholder="${t("اكتب ما يوضح البلاغ للمشرف...", "Add details for admin...")}"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-danger-soft btn-block">${t("إرسال البلاغ للمشرف", "Submit Report")}</button>
+                </form>
+              </div>
+            </div>
+          `;
+        }
         if (m.type === "addPin") {
           return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("إضافة Pin (صورة أو فيديو)", "Add Pin")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><form id="addPinForm"><div class="form-group"><label class="form-label" for="pinTitleInput">${t("العنوان", "Title")}</label><input id="pinTitleInput" class="input" type="text" required /></div><div class="form-group"><label class="form-label" for="pinTypeSelect">${t("النوع", "Type")}</label><select id="pinTypeSelect" class="select"><option value="image">${t("صورة", "Image")}</option><option value="video">${t("فيديو", "Video")}</option></select></div><div class="form-group"><label class="form-label" for="pinMediaUrlInput">${t("رابط الصورة أو الفيديو", "Media URL")}</label><input id="pinMediaUrlInput" class="input" type="url" required /></div><button type="submit" class="btn btn-pinterest btn-block">${t("إضافة", "Add")}</button></form></div></div>`;
         }
@@ -1565,11 +1759,15 @@
         if (m.type === "postMenu") {
           const post = state.posts.find((p) => p.id === m.postId); if (!post) return "";
           const isOwn = post.authorId === state.currentUser.id;
-          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("خيارات المنشور", "Options")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div class="menu-action-list">${isOwn ? `<button type="button" class="menu-action-item danger" id="menuDeletePostBtn">🗑️ ${t("حذف", "Delete")}</button>` : `<button type="button" class="menu-action-item danger" id="menuReportPostBtn">🚩 ${t("بلاغ", "Report")}</button><button type="button" class="menu-action-item danger" id="menuBlockAuthorBtn">🚫 ${t("حظر", "Block")}</button>`}</div></div></div>`;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("خيارات المنشور", "Options")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div class="menu-action-list">${isOwn ? `<button type="button" class="menu-action-item danger" id="menuDeletePostBtn">🗑️ ${t("حذف", "Delete")}</button>` : `<button type="button" class="menu-action-item danger" id="menuReportPostBtn">🚩 ${t("إبلاغ عن المنشور", "Report Post")}</button><button type="button" class="menu-action-item danger" id="menuReportAuthorBtn">👤 ${t("إبلاغ عن صاحب الحساب", "Report Profile")}</button><button type="button" class="menu-action-item danger" id="menuBlockAuthorBtn">🚫 ${t("حظر", "Block")}</button>`}</div></div></div>`;
         }
         if (m.type === "notifications") return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("الإشعارات", "Notifications")}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" id="markAllNotifsReadBtn">${t("قراءة الكل", "Mark read")}</button><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div></div>${state.notifications.map((n) => `<div style="padding:11px;border-bottom:1px solid var(--border);">${escapeHtml(isAr() ? n.textAr : n.textEn)}</div>`).join("")}</div></div>`;
         if (m.type === "blockedList") return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${t("المحظورون", "Blocked")}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div>${state.blockedUserIds.map((uid) => `<div style="display:flex;justify-content:space-between;padding:8px 0;"><span>${escapeHtml(getUserDisplayName(getUserById(uid)))}</span><button type="button" class="btn btn-secondary btn-sm" data-block-user="${escapeAttr(uid)}">${t("إلغاء", "Unblock")}</button></div>`).join("") || `<div class="muted">${t("لا يوجد محظورون.", "None")}</div>`}</div></div>`;
-        if (m.type === "userPreview") { const u = getUserById(m.userId); return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة صديق", "Add Friend")}</button><button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button></div></div></div>`; }
+        if (m.type === "userPreview") {
+          const u = getUserById(m.userId);
+          const isSelf = u.id === state.currentUser.id;
+          return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet"><div class="modal-header"><div class="section-title" style="margin:0;">${escapeHtml(getUserDisplayName(u))}</div><button type="button" class="icon-btn" id="closeModalBtn">✕</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;">${!isSelf ? `<button type="button" class="btn btn-primary" data-req-friend="${escapeAttr(u.id)}">${u.following ? t("صديق ✓", "Friend ✓") : t("إضافة صديق", "Add Friend")}</button><button type="button" class="btn btn-secondary" data-open-chat="${escapeAttr(u.id)}">💬 ${t("مراسلة", "Message")}</button><button type="button" class="btn btn-danger-soft" data-open-report-profile="${escapeAttr(u.id)}">🚩 ${t("إبلاغ عن الملف", "Report Profile")}</button>` : ""}</div></div></div>`;
+        }
         if (m.type === "callOverlay") { const partner = getUserById(m.userId || state.activeChatUserId); return `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" style="text-align:center;">${renderAvatarHtml(partner, "lg")}<div style="margin:12px 0;font-weight:800;">${escapeHtml(getUserDisplayName(partner))}</div><button type="button" class="btn btn-danger-soft btn-block" id="endCallBtn">${t("إنهاء", "End")}</button></div></div>`; }
         return "";
       }
@@ -1635,15 +1833,17 @@
           if (!pw || pw.length < 4) { showToast(t("أدخل كلمة مرور صالحة", "Enter a valid password")); return; }
           try {
             const authRes = await NadeemApiClient.login({ email, password: pw });
-            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            const token = authRes && (authRes.token || authRes.accessToken || (authRes.data && authRes.data.token));
+            if (token) NadeemApiClient.setToken(token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
             if (err && err.status === 401) { showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials")); return; }
             state.currentUser.email = email;
           }
+          state.currentUser.role = ADMIN_EMAILS.includes(email) ? "admin" : (state.currentUser.role || "user");
           NadeemSecurity.recordEmail(email);
           state.accountPassword = pw; state.isAuthenticated = true; state.activeTab = "home";
-          saveState(); render(); flushPendingPosts(); syncPostsFromServer();
+          saveState(); render(); flushPendingPosts(); syncPostsFromServer(); silentSyncReportsForAdmin();
         });
 
         const loginPhoneForm = document.getElementById("loginPhoneForm");
@@ -1655,14 +1855,15 @@
           if (document.getElementById("otpInput").value.trim() !== state.demoOtp) { showToast(t("رمز غير صحيح", "Invalid OTP")); return; }
           try {
             const authRes = await NadeemApiClient.login({ phone, password: pw });
-            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            const token = authRes && (authRes.token || authRes.accessToken || (authRes.data && authRes.data.token));
+            if (token) NadeemApiClient.setToken(token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
             if (err && err.status === 401) { showToast(err.message || t("بيانات الدخول غير صحيحة", "Invalid credentials")); return; }
             state.currentUser.phone = phone;
           }
           state.accountPassword = pw; state.isAuthenticated = true; state.otpSent = false;
-          saveState(); render(); flushPendingPosts(); syncPostsFromServer();
+          saveState(); render(); flushPendingPosts(); syncPostsFromServer(); silentSyncReportsForAdmin();
         });
 
         const sendOtpBtn = document.getElementById("sendOtpBtn");
@@ -1688,12 +1889,14 @@
           }
           try {
             const authRes = await NadeemApiClient.register({ name: n, handle, email, password: pw });
-            if (authRes && authRes.token) NadeemApiClient.setToken(authRes.token);
+            const token = authRes && (authRes.token || authRes.accessToken || (authRes.data && authRes.data.token));
+            if (token) NadeemApiClient.setToken(token);
             applyServerUserToState(authRes && authRes.user);
           } catch (err) {
             if (err && (err.status === 409 || err.status === 400)) { showToast(err.message); return; }
             state.currentUser.nameAr = n; state.currentUser.nameEn = n; state.currentUser.handle = handle; state.currentUser.email = email;
           }
+          state.currentUser.role = ADMIN_EMAILS.includes(email) ? "admin" : "user";
           NadeemSecurity.recordEmail(email);
           state.accountPassword = pw; state.isAuthenticated = true;
           saveState(); render(); syncPostsFromServer();
@@ -1742,10 +1945,10 @@
             id: "p_" + Date.now(), authorId: state.currentUser.id, category: "pinterest", audience: "public", feeling: "📌 Pinterest",
             textAr: pin.title, textEn: pin.title, mediaType: pin.type === "video" ? "video" : "image", mediaUrl: pin.mediaUrl,
             likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false,
-            time: t("الآن", "Just now"), pendingSync: false, comments: []
+            time: t("الآن", "Just now"), createdAt: Date.now(), pendingSync: false, comments: []
           };
           state.posts.unshift(post); state.activeTab = "home"; saveState(); render(); showToast(t("تم نشر Pin في نديم", "Shared to Nadeem"));
-          if (NadeemApiClient.getToken()) NadeemApiClient.createPost(post).catch(() => {});
+          if (NadeemApiClient.hasAuthToken()) NadeemApiClient.createPost(post).catch(() => {});
         }));
 
         const topSearchBtn = document.getElementById("topSearchBtn");
@@ -1770,21 +1973,21 @@
             audience: state.settings.defaultPostAudience || "public", feeling: document.getElementById("postFeelingSelect").value,
             textAr: txt, textEn: txt, mediaType: editorDraft.composerMediaUrl ? editorDraft.composerMediaType : "none", mediaUrl: editorDraft.composerMediaUrl || "",
             likes: 0, liked: false, userReaction: null, reactions: { like: 0, love: 0, haha: 0, wow: 0 }, trending: false,
-            time: t("الآن", "Just now"), pendingSync: Boolean(NadeemApiClient.getToken()), comments: []
+            time: t("الآن", "Just now"), createdAt: Date.now(), pendingSync: Boolean(NadeemApiClient.hasAuthToken()), comments: []
           };
           state.posts.unshift(newPost); state.modal = null; saveState(); render();
-          if (NadeemApiClient.getToken()) {
+          if (NadeemApiClient.hasAuthToken()) {
             NadeemApiClient.createPost(newPost).then((res) => {
               const serverPost = res && (res.post || res);
               if (serverPost && serverPost.id) newPost.id = serverPost.id;
               newPost.pendingSync = false; saveState(); render();
-            }).catch(() => { newPost.pendingSync = true; saveState(); showToast(t("تم الحفظ محلياً وسيُزامن تلقائياً", "Saved locally; will sync automatically")); });
+            }).catch(() => { newPost.pendingSync = true; saveState(); });
           }
         });
 
         ["openStoryCreatorBtnTop", "storyAddTile"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", () => { state.modal = { type: "storyCreator" }; render(); }); });
         const storyForm = document.getElementById("storyForm");
-        if (storyForm) storyForm.addEventListener("submit", (e) => { e.preventDefault(); const txt = document.getElementById("storyTextInput").value.trim(); state.stories.unshift({ id: "s_" + Date.now(), authorId: state.currentUser.id, textAr: txt, textEn: txt, bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: t("الآن", "Just now") }); state.modal = null; saveState(); render(); });
+        if (storyForm) storyForm.addEventListener("submit", (e) => { e.preventDefault(); const txt = document.getElementById("storyTextInput").value.trim(); state.stories.unshift({ id: "s_" + Date.now(), authorId: state.currentUser.id, textAr: txt, textEn: txt, bg: "linear-gradient(135deg, #4f46e5, #0ea5e9)", time: t("الآن", "Just now"), createdAt: Date.now() }); state.modal = null; saveState(); render(); });
         document.querySelectorAll("[data-open-story]").forEach((el) => el.addEventListener("click", () => { state.activeStoryId = el.getAttribute("data-open-story"); render(); }));
         const closeStory = document.getElementById("closeStoryViewerBtn");
         if (closeStory) closeStory.addEventListener("click", () => { state.activeStoryId = null; render(); });
@@ -1797,8 +2000,41 @@
         document.querySelectorAll("[data-post-menu]").forEach((b) => b.addEventListener("click", () => { state.modal = { type: "postMenu", postId: b.getAttribute("data-post-menu") }; render(); }));
         const delPost = document.getElementById("menuDeletePostBtn");
         if (delPost && state.modal) delPost.addEventListener("click", () => { deletePost(state.modal.postId); render(); });
+
+        document.querySelectorAll("[data-open-report-post]").forEach((b) => b.addEventListener("click", () => {
+          state.modal = { type: "reportModal", targetType: "post", targetId: b.getAttribute("data-open-report-post") }; render();
+        }));
+        document.querySelectorAll("[data-open-report-profile]").forEach((b) => b.addEventListener("click", () => {
+          state.modal = { type: "reportModal", targetType: "profile", targetId: b.getAttribute("data-open-report-profile") }; render();
+        }));
         const repPost = document.getElementById("menuReportPostBtn");
-        if (repPost && state.modal) repPost.addEventListener("click", () => { reportPost(state.modal.postId, "report"); render(); });
+        if (repPost && state.modal) repPost.addEventListener("click", () => { state.modal = { type: "reportModal", targetType: "post", targetId: state.modal.postId }; render(); });
+        const repAuthor = document.getElementById("menuReportAuthorBtn");
+        if (repAuthor && state.modal) repAuthor.addEventListener("click", () => {
+          const p = state.posts.find((x) => x.id === state.modal.postId);
+          state.modal = p ? { type: "reportModal", targetType: "profile", targetId: p.authorId } : null;
+          render();
+        });
+        const submitReportForm = document.getElementById("submitReportForm");
+        if (submitReportForm && state.modal) submitReportForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          submitReportRecord({
+            targetType: state.modal.targetType,
+            targetId: state.modal.targetId,
+            reason: document.getElementById("reportReasonSelect").value,
+            details: document.getElementById("reportDetailsInput").value
+          });
+          render();
+        });
+
+        document.querySelectorAll("[data-report-status]").forEach((b) => b.addEventListener("click", () => {
+          updateReportStatus(b.getAttribute("data-report-status"), b.getAttribute("data-status")); render();
+        }));
+        document.querySelectorAll("[data-admin-delete-post]").forEach((b) => b.addEventListener("click", () => {
+          if (!isAdminUser()) return;
+          deletePost(b.getAttribute("data-admin-delete-post")); render();
+        }));
+
         const blkAuth = document.getElementById("menuBlockAuthorBtn");
         if (blkAuth && state.modal) blkAuth.addEventListener("click", () => { const p = state.posts.find((x) => x.id === state.modal.postId); state.modal = null; if (p) toggleBlockUser(p.authorId); render(); });
 
@@ -1856,7 +2092,7 @@
           else { state.currentUser.bioEn = bio; state.currentUser.cityEn = city; state.currentUser.workEn = work; }
           state.currentUser.avatarUrl = editorDraft.profileAvatarUrl || ""; state.currentUser.coverUrl = editorDraft.profileCoverUrl || "";
           state.modal = null; saveState(); render(); showToast(t("تم تحديث الملف", "Profile updated"));
-          if (NadeemApiClient.getToken()) NadeemApiClient.updateProfile({ name: isAr() ? state.currentUser.nameAr : state.currentUser.nameEn, handle: state.currentUser.handle, profile: state.currentUser }).catch(() => {});
+          if (NadeemApiClient.hasAuthToken()) NadeemApiClient.updateProfile({ name: isAr() ? state.currentUser.nameAr : state.currentUser.nameEn, handle: state.currentUser.handle, profile: state.currentUser }).catch(() => {});
         });
 
         const secBlur = document.getElementById("secBlurToggle");
@@ -1894,15 +2130,15 @@
         if (soundTog) soundTog.addEventListener("change", (e) => { state.settings.soundEffects = e.target.checked; saveState(); });
 
         const testBtn = document.getElementById("testBackendHealthBtn");
-        if (testBtn) testBtn.addEventListener("click", async () => { const inp = document.getElementById("backendServerUrlInput"); if (inp && inp.value.trim()) NadeemApiClient.configure({ baseUrl: inp.value.trim() }); try { const r = await NadeemApiClient.health(); showToast("OK: " + (r && r.status ? r.status : "online")); } catch (err) { showToast(err.message); } });
+        if (testBtn) testBtn.addEventListener("click", async () => { if (!isAdminUser()) return; const inp = document.getElementById("backendServerUrlInput"); if (inp && inp.value.trim()) NadeemApiClient.configure({ baseUrl: inp.value.trim() }); try { const r = await NadeemApiClient.health(); showToast("OK: " + (r && r.status ? r.status : "online")); } catch (err) { showToast(err.message); } });
         const pushBtn = document.getElementById("syncPushServerBtn");
-        if (pushBtn) pushBtn.addEventListener("click", async () => { try { await NadeemApiClient.pushSnapshot({ userId: state.currentUser.id, posts: state.posts, groups: state.groups, profile: state.currentUser }); showToast(t("تمت المزامنة", "Synced")); } catch (err) { showToast(err.message); } });
+        if (pushBtn) pushBtn.addEventListener("click", async () => { if (!isAdminUser()) return; try { await NadeemApiClient.pushSnapshot({ userId: state.currentUser.id, posts: state.posts, groups: state.groups, profile: state.currentUser }); showToast(t("تمت المزامنة", "Synced")); } catch (err) { showToast(err.message); } });
         const pullBtn = document.getElementById("syncPullServerBtn");
-        if (pullBtn) pullBtn.addEventListener("click", async () => { try { const r = await NadeemApiClient.pullSnapshot(state.currentUser.id); if (r && r.snapshot) { state.posts = r.snapshot.posts || state.posts; saveState(); render(); showToast(t("تم السحب", "Pulled")); } } catch (err) { showToast(err.message); } });
+        if (pullBtn) pullBtn.addEventListener("click", async () => { if (!isAdminUser()) return; try { const r = await NadeemApiClient.pullSnapshot(state.currentUser.id); if (r && r.snapshot) { state.posts = r.snapshot.posts || state.posts; saveState(); render(); showToast(t("تم السحب", "Pulled")); } } catch (err) { showToast(err.message); } });
         const saveRem = document.getElementById("saveRemoteSyncBtn");
-        if (saveRem) saveRem.addEventListener("click", () => { const ep = document.getElementById("remoteEndpointInput").value.trim(); NadeemDB.setRemoteConfig({ endpoint: ep, autoSync: Boolean(ep) }); showToast(t("تم الحفظ", "Saved")); });
+        if (saveRem) saveRem.addEventListener("click", () => { if (!isAdminUser()) return; const ep = document.getElementById("remoteEndpointInput").value.trim(); NadeemDB.setRemoteConfig({ endpoint: ep, autoSync: Boolean(ep) }); showToast(t("تم الحفظ", "Saved")); });
         const expBtn = document.getElementById("exportBackupJsonBtn");
-        if (expBtn) expBtn.addEventListener("click", () => NadeemDB.exportJSONFile(state));
+        if (expBtn) expBtn.addEventListener("click", () => { if (!isAdminUser()) return; NadeemDB.exportJSONFile(state); });
         const blkBtn = document.getElementById("openBlockedListBtn");
         if (blkBtn) blkBtn.addEventListener("click", () => { state.modal = { type: "blockedList" }; render(); });
         const logoutBtn = document.getElementById("logoutBtn");
@@ -1926,14 +2162,15 @@
           }
         } catch (_) {}
         render();
-        if (NadeemApiClient.getToken()) {
+        if (NadeemApiClient.hasAuthToken()) {
           try {
             const meRes = await NadeemApiClient.me();
             if (meRes && meRes.user) { applyServerUserToState(meRes.user); state.isAuthenticated = true; saveState(); render(); }
-          } catch (err) { if (err && err.status === 401) NadeemApiClient.clearToken(); }
+          } catch (_) {}
         }
         flushPendingPosts();
         syncPostsFromServer();
+        silentSyncReportsForAdmin();
       })();
     })();
   </script>
